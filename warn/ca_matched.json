@@ -1,0 +1,3156 @@
+[
+ {
+  "k": "942967523-501",
+  "name": "DREYER'S GRAND ICE CREAM INC.",
+  "st": "CA",
+  "city": "Walnut Creek",
+  "naics": "311500",
+  "people": 2841,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "WILLIS TOWERS WATSON INS. SERVICES",
+  "car": [
+   "Anthem Blue Cross Life And Health Insurance Company",
+   "Kaiser Foundation Health Plan Inc",
+   "Unitedhealthcare Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 1985,
+  "share": 70,
+  "notices": [
+   {
+    "notice": "2026-09-22",
+    "effective": "2026-11-19",
+    "kind": "Closure Temporary",
+    "n": 221,
+    "where": "7301 District Boulevard  Bakersfield CA 93313",
+    "county": "Kern County"
+   },
+   {
+    "notice": "2026-09-22",
+    "effective": "2026-11-19",
+    "kind": "Closure Temporary",
+    "n": 221,
+    "where": "970 E Continental Ave  Tulare CA 93274",
+    "county": "Tulare County"
+   },
+   {
+    "notice": "2026-10-19",
+    "effective": "2026-12-19",
+    "kind": "Closure Temporary",
+    "n": 715,
+    "where": "7301 District Boulevard  Bakersfield CA 93313",
+    "county": "Kern County"
+   },
+   {
+    "notice": "2026-10-19",
+    "effective": "2026-12-19",
+    "kind": "Closure Temporary",
+    "n": 448,
+    "where": "970 E Continental  Tulare CA 93274",
+    "county": "Tulare County"
+   },
+   {
+    "notice": "2026-10-20",
+    "effective": "2026-12-19",
+    "kind": "Closure Temporary",
+    "n": 380,
+    "where": "7301 District Boulevard  Bakersfield CA 93313",
+    "county": "Kern County"
+   }
+  ],
+  "l3": 2750,
+  "sl": null
+ },
+ {
+  "k": "263224545-501",
+  "name": "24 HR HOMECARE LLC",
+  "st": "CA",
+  "city": "El Segundo",
+  "naics": "812990",
+  "people": 292,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "IMA, INC.",
+  "car": [
+   "Delta Dental Of California"
+  ],
+  "renew": "01",
+  "cut": 1627,
+  "share": 557,
+  "notices": [
+   {
+    "notice": "2026-08-31",
+    "effective": "2026-09-15",
+    "kind": "Layoff Permanent",
+    "n": 738,
+    "where": "200 N. Pacific Coast Highway, Suite 300  El Segundo CA 90245",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-01",
+    "effective": "2026-12-17",
+    "kind": "Layoff Permanent",
+    "n": 875,
+    "where": "200 N. Pacific Coast Highway, Suite 300  El Segundo CA 90245",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-28",
+    "effective": "2027-01-01",
+    "kind": "Layoff Permanent",
+    "n": 14,
+    "where": "200 N. Pacific Coast Highway, Suite 300  El Segundo CA 90245",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 227,
+  "sl": null
+ },
+ {
+  "k": "770467272-501",
+  "name": "NETFLIX, INC.",
+  "st": "CA",
+  "city": "Los Gatos",
+  "naics": "532282",
+  "people": 8883,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MERCER HEALTH AND BENEFITS, LLC",
+  "car": [
+   "Cigna Health And Life Insurance Company",
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Inc."
+  ],
+  "renew": "01",
+  "cut": 553,
+  "share": 6,
+  "notices": [
+   {
+    "notice": "2026-08-13",
+    "effective": "2026-07-14",
+    "kind": "Layoff Permanent",
+    "n": 59,
+    "where": "5808 W. Sunset Blvd  Los Angeles CA 90028",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-16",
+    "effective": "2026-09-14",
+    "kind": "Layoff Permanent",
+    "n": 267,
+    "where": "5808 Sunset Blvd  Los Angeles CA 90028",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-16",
+    "effective": "2026-09-14",
+    "kind": "Layoff Permanent",
+    "n": 227,
+    "where": "121 Albright Way  Los Gatos CA 95032",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 8002,
+  "sl": null
+ },
+ {
+  "k": "330081996-501",
+  "name": "FENDER MUSICAL INSTRUMENTS CORPORATION",
+  "st": "AZ",
+  "city": "Scottsdale",
+  "naics": "321900",
+  "people": 4102,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "GBS ARIZONA, INC.",
+  "car": [
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 533,
+  "share": 13,
+  "notices": [
+   {
+    "notice": "2026-10-15",
+    "effective": "2026-12-14",
+    "kind": "Closure Temporary",
+    "n": 533,
+    "where": "311 Cessna Circle  Corona CA 92878",
+    "county": "Riverside County"
+   }
+  ],
+  "l3": 1556,
+  "sl": null
+ },
+ {
+  "k": "710427007-526",
+  "name": "FEDERAL EXPRESS CORPORATION",
+  "st": "TN",
+  "city": "Collierville",
+  "naics": "481000",
+  "people": 47435,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "",
+  "car": [],
+  "renew": "01",
+  "cut": 478,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-07-28",
+    "effective": "2026-09-28",
+    "kind": "Closure Permanent",
+    "n": 54,
+    "where": "12212 Industrial Blvd.  Victorville CA 92395",
+    "county": "San Bernardino County"
+   },
+   {
+    "notice": "2026-07-29",
+    "effective": "2026-09-29",
+    "kind": "Closure Permanent",
+    "n": 62,
+    "where": "111 Bird Center Dr  Palm Springs CA 92262",
+    "county": "Riverside County"
+   },
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-03-01",
+    "kind": "Closure Permanent",
+    "n": 89,
+    "where": "2451 Palm D.  Signal Hill CA 90755",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-03-01",
+    "kind": "Closure Permanent",
+    "n": 126,
+    "where": "3333 Grand Ave  Los Angeles CA 90007",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-02-01",
+    "kind": "Closure Permanent",
+    "n": 37,
+    "where": "705 Fiero Lane  San Luis Obispo CA 93401",
+    "county": "San Luis Obispo County"
+   },
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-02-01",
+    "kind": "Closure Permanent",
+    "n": 36,
+    "where": "3070 Skyway Dr  Santa Maria CA 93455",
+    "county": "Santa Barbara County"
+   },
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-02-01",
+    "kind": "Closure Permanent",
+    "n": 74,
+    "where": "3150 N. Paseo Mercado  Oxnard CA 93036",
+    "county": "Ventura County"
+   }
+  ],
+  "l3": 40448,
+  "sl": null
+ },
+ {
+  "k": "953685934-511",
+  "name": "QUALCOMM INCORPORATED",
+  "st": "CA",
+  "city": "San Diego",
+  "naics": "517000",
+  "people": 14212,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "WILLIS TOWERS WATSON US LLC",
+  "car": [
+   "Unitedhealthcare Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 442,
+  "share": 3,
+  "notices": [
+   {
+    "notice": "2026-11-13",
+    "effective": "2027-01-12",
+    "kind": "Layoff Permanent",
+    "n": 442,
+    "where": "5775 Morehouse Dr  San Diego CA 92121",
+    "county": "San Diego County"
+   }
+  ],
+  "l3": 15060,
+  "sl": null
+ },
+ {
+  "k": "260130381-501",
+  "name": "DOLE PACKAGED FOODS, LLC",
+  "st": "CA",
+  "city": "Westlake Village",
+  "naics": "611000",
+  "people": 881,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MERCER HEALTH AND BENEFITS, LLC",
+  "car": [
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "renew": "01",
+  "cut": 404,
+  "share": 46,
+  "notices": [
+   {
+    "notice": "2026-11-17",
+    "effective": "2027-01-20",
+    "kind": "Closure Permanent",
+    "n": 404,
+    "where": "7916 Bellevue Rd.  Atwater CA 95301",
+    "county": "Merced County"
+   }
+  ],
+  "l3": 914,
+  "sl": [
+   "Anthem Blue Cross Life And Health Insurance Company",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ]
+ },
+ {
+  "k": "381886260-501",
+  "name": "JABIL INC.",
+  "st": "FL",
+  "city": "St. Petersburg",
+  "naics": "335900",
+  "people": 10391,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MARSH & MCLENNAN AGENCY",
+  "car": [
+   "Aetna Life Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 382,
+  "share": 4,
+  "notices": [
+   {
+    "notice": "2026-08-20",
+    "effective": "2026-11-23",
+    "kind": "Closure Temporary",
+    "n": 382,
+    "where": "30 Great Oaks Boulevard  San Jose CA 95119",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 9239,
+  "sl": null
+ },
+ {
+  "k": "942805249-501",
+  "name": "ORACLE AMERICA, INC.",
+  "st": "CA",
+  "city": "Redwood City",
+  "naics": "541519",
+  "people": 59281,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "WILLIS TOWERS WATSON",
+  "car": [
+   "Kaiser California",
+   "Kaiser Colorado",
+   "Kaiser Georgia",
+   "Kaiser Mid-Atlantic"
+  ],
+  "renew": "01",
+  "cut": 378,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-09-14",
+    "effective": "2026-11-13",
+    "kind": "Layoff Permanent",
+    "n": 279,
+    "where": "500 Oracle Parkway  Redwood City CA 94065",
+    "county": "San Mateo County"
+   },
+   {
+    "notice": "2026-09-14",
+    "effective": "2026-11-13",
+    "kind": "Layoff Permanent",
+    "n": 99,
+    "where": "4230 Leonard Stocking Drive  Santa Clara CA 95054",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 47142,
+  "sl": [
+   "Voya",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ]
+ },
+ {
+  "k": "202056195-502",
+  "name": "SERVICENOW, INC.",
+  "st": "CA",
+  "city": "Santa Clara",
+  "naics": "541519",
+  "people": 14853,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "WILLIS TOWERS WATSON INS SERVICES",
+  "car": [
+   "Kaiser Foundation Health Plan, Inc.",
+   "United Healthcare Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 369,
+  "share": 2,
+  "notices": [
+   {
+    "notice": "2026-07-28",
+    "effective": "2026-09-28",
+    "kind": "Layoff Permanent",
+    "n": 154,
+    "where": "2225 Lawson Lane  Santa Clara CA 95054",
+    "county": "Santa Clara County"
+   },
+   {
+    "notice": "2026-07-28",
+    "effective": "2026-09-28",
+    "kind": "Layoff Permanent",
+    "n": 133,
+    "where": "4801 Eastgate Mall  San Diego CA 92121",
+    "county": "San Diego County"
+   },
+   {
+    "notice": "2026-10-13",
+    "effective": "2026-12-14",
+    "kind": "Layoff Permanent",
+    "n": 2,
+    "where": "2225 Lawson Lane  Santa Clara CA 95054",
+    "county": "Santa Clara County"
+   },
+   {
+    "notice": "2026-10-13",
+    "effective": "2026-12-14",
+    "kind": "Layoff Permanent",
+    "n": 18,
+    "where": "4801 Eastgate Mall  San Diego CA 92121",
+    "county": "San Diego County"
+   },
+   {
+    "notice": "2026-11-04",
+    "effective": "2027-01-04",
+    "kind": "Layoff Permanent",
+    "n": 37,
+    "where": "2225 Lawson Lane  Santa Clara CA 95054",
+    "county": "Santa Clara County"
+   },
+   {
+    "notice": "2026-11-04",
+    "effective": "2027-01-04",
+    "kind": "Layoff Permanent",
+    "n": 25,
+    "where": "4801 Eastgate Mall  San Diego CA 92121",
+    "county": "San Diego County"
+   }
+  ],
+  "l3": 9449,
+  "sl": null
+ },
+ {
+  "k": "953806055-501",
+  "name": "STRAUB DISTRIBUTING COMPANY, LTD.",
+  "st": "CA",
+  "city": "Anaheim",
+  "naics": "424800",
+  "people": 323,
+  "year": 2025,
+  "sf": 0,
+  "union": 0,
+  "broker": "WOODRUFF-SAWYER & CO",
+  "car": [
+   "Aetna Health, Inc.",
+   "Aetna Life Insurance Co."
+  ],
+  "renew": "01",
+  "cut": 329,
+  "share": 102,
+  "notices": [
+   {
+    "notice": "2026-11-20",
+    "effective": "2026-01-22",
+    "kind": "Layoff Permanent",
+    "n": 329,
+    "where": "4633 E La Palma Ave  Anaheim CA 92807",
+    "county": "Orange County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "260267673-501",
+  "name": "VISA INC.",
+  "st": "CA",
+  "city": "Foster City",
+  "naics": "522300",
+  "people": 13795,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "WILLIS TOWERS WATSON US LLC",
+  "car": [
+   "Cigna Health And Life Insurance Company",
+   "Kaiser Foundation Health Plan Inc.",
+   "Kaiser Foundation Health Plan Inc. (Hawaii)",
+   "Kaiser Foundation Health Plan Of Colorado"
+  ],
+  "renew": "01",
+  "cut": 320,
+  "share": 2,
+  "notices": [
+   {
+    "notice": "2026-07-31",
+    "effective": "2026-10-01",
+    "kind": "Layoff Permanent",
+    "n": 320,
+    "where": "900 Metro Center Blvd  Foster City CA 94404",
+    "county": "San Mateo County"
+   }
+  ],
+  "l3": 11088,
+  "sl": [
+   "Cigna Health And Life Insurance Company And Affiliates",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ]
+ },
+ {
+  "k": "770185497-510",
+  "name": "MONTEREY MUSHROOMS, LLC.",
+  "st": "TX",
+  "city": "Dallas",
+  "naics": "111900",
+  "people": 832,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "GALLAGHER BENEFIT SERVICES, INC.",
+  "car": [],
+  "renew": "01",
+  "cut": 253,
+  "share": 30,
+  "notices": [
+   {
+    "notice": "2026-07-17",
+    "effective": "2026-09-20",
+    "kind": "Layoff Permanent",
+    "n": 253,
+    "where": "642 Hale Ave.  Morgan Hill CA 95037",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "472989869-501",
+  "name": "PAYPAL HOLDINGS, INC.",
+  "st": "CA",
+  "city": "San Jose",
+  "naics": "541519",
+  "people": 8423,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MERCER HEALTH AND BENEFITS, LLC",
+  "car": [
+   "Cigna Health And Life Insurance Company",
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 251,
+  "share": 3,
+  "notices": [
+   {
+    "notice": "2026-08-31",
+    "effective": "2026-10-30",
+    "kind": "Layoff Permanent",
+    "n": 251,
+    "where": "2211 N. First Street  San Jose CA 95131",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 12471,
+  "sl": null
+ },
+ {
+  "k": "770430924-501",
+  "name": "EBAY, INC.",
+  "st": "CA",
+  "city": "San Jose",
+  "naics": "519100",
+  "people": 7106,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MERCER HEALTH AND BENEFITS, LLC",
+  "car": [
+   "Cigna Health And Life Insurance Company",
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "renew": "01",
+  "cut": 229,
+  "share": 3,
+  "notices": [
+   {
+    "notice": "2026-10-21",
+    "effective": "2026-10-21",
+    "kind": "Layoff Permanent",
+    "n": 229,
+    "where": "2025 Hamilton Ave  San Jose CA 95125",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 6560,
+  "sl": null
+ },
+ {
+  "k": "843681023-501",
+  "name": "BUMBLE BEE FOODS, LLC",
+  "st": "CA",
+  "city": "San Diego",
+  "naics": "311710",
+  "people": 412,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "HUB INTERNATIONAL INS SVCS INC.",
+  "car": [
+   "Cigna Health And Life Insurance Company And Affiliates",
+   "Unitedhealthcare Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 197,
+  "share": 48,
+  "notices": [
+   {
+    "notice": "2026-08-11",
+    "effective": "2026-11-19",
+    "kind": "Layoff Permanent",
+    "n": 197,
+    "where": "13100 Arctic Circle  Santa Fe Springs CA 90670",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 513,
+  "sl": null
+ },
+ {
+  "k": "462070030-501",
+  "name": "FORMAGRID, INC.",
+  "st": "CA",
+  "city": "San Francisco",
+  "naics": "541511",
+  "people": 611,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "DIGITAL INSURANCE INC",
+  "car": [
+   "Aetna Life Insurance Co.",
+   "Kaiser Foundation Health Plan Inc."
+  ],
+  "renew": "01",
+  "cut": 190,
+  "share": 31,
+  "notices": [
+   {
+    "notice": "2026-10-15",
+    "effective": "2027-01-15",
+    "kind": "Layoff Permanent",
+    "n": 190,
+    "where": "One Front Street, 28th Floor  San Francisco CA 94111",
+    "county": "San Francisco County"
+   }
+  ],
+  "l3": 622,
+  "sl": null
+ },
+ {
+  "k": "231707864-501",
+  "name": "MENZIES AVIATION USA, INC",
+  "st": "TX",
+  "city": "Grapevine",
+  "naics": "488100",
+  "people": 3630,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "LOCKTON COMPANIES, LLC",
+  "car": [
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 189,
+  "share": 5,
+  "notices": [
+   {
+    "notice": "2026-10-05",
+    "effective": "2026-11-19",
+    "kind": "Layoff Permanent",
+    "n": 137,
+    "where": "1 World Way  Los Angeles CA 90045",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-11-13",
+    "effective": "2027-01-01",
+    "kind": "Layoff Permanent",
+    "n": 12,
+    "where": "1 World Way  Los Angeles CA 90045",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-12-02",
+    "effective": "2027-01-31",
+    "kind": "Layoff Permanent",
+    "n": 40,
+    "where": "1 World Way  Los Angeles CA 90045",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 6558,
+  "sl": null
+ },
+ {
+  "k": "770059951-501",
+  "name": "CISCO SYSTEMS, INC.",
+  "st": "CA",
+  "city": "San Jose",
+  "naics": "334110",
+  "people": 40655,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "WILLIS TOWERS WATSON US LLC",
+  "car": [
+   "Cigna Health And Life Insurance Company",
+   "Kaiser Foundation Health Plan Inc.",
+   "United Healthcare Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 182,
+  "share": 0,
+  "notices": [
+   {
+    "notice": "2026-11-17",
+    "effective": "2027-01-19",
+    "kind": "Layoff Permanent",
+    "n": 61,
+    "where": "560 McCarthy Blvd.  Milpitas CA 95035",
+    "county": "Santa Clara County"
+   },
+   {
+    "notice": "2026-11-17",
+    "effective": "2027-01-19",
+    "kind": "Layoff Permanent",
+    "n": 121,
+    "where": "170 West Tasman Drive  San Jose CA 95134",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 39809,
+  "sl": null
+ },
+ {
+  "k": "742942371-501",
+  "name": "THE LEVY COMPANY",
+  "st": "TX",
+  "city": "Selma",
+  "naics": "237310",
+  "people": 196,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "ACRISURE LLC",
+  "car": [],
+  "renew": "01",
+  "cut": 181,
+  "share": 92,
+  "notices": [
+   {
+    "notice": "2026-10-26",
+    "effective": "2026-12-31",
+    "kind": "Closure Permanent",
+    "n": 181,
+    "where": "7000 S Coliseum Way  Oakland CA 94621",
+    "county": "Alameda County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "940890210-561",
+  "name": "CHEVRON CORPORATION",
+  "st": "TX",
+  "city": "Houston",
+  "naics": "324110",
+  "people": 36254,
+  "year": 2025,
+  "sf": 1,
+  "union": 1,
+  "broker": "",
+  "car": [],
+  "renew": "01",
+  "cut": 180,
+  "share": 0,
+  "notices": [
+   {
+    "notice": "2026-07-01",
+    "effective": "2026-09-01",
+    "kind": "Layoff Permanent",
+    "n": 180,
+    "where": "5001 Executive Parkway, Suite 200  San Ramon CA 94583",
+    "county": "Contra Costa County"
+   }
+  ],
+  "l3": 38651,
+  "sl": null
+ },
+ {
+  "k": "941626717-502",
+  "name": "RUIZ FOOD PRODUCTS, INC.",
+  "st": "TX",
+  "city": "Frisco",
+  "naics": "311900",
+  "people": 4469,
+  "year": 2024,
+  "sf": 0,
+  "union": 0,
+  "broker": "ALLIANT INSURANCE SERVICES INC",
+  "car": [
+   "California Physicians' Service"
+  ],
+  "renew": "01",
+  "cut": 176,
+  "share": 4,
+  "notices": [
+   {
+    "notice": "2026-09-04",
+    "effective": "2026-11-04",
+    "kind": "Layoff Permanent",
+    "n": 176,
+    "where": "501 South Alta Avenue  Dinuba CA 93618",
+    "county": "Tulare County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "520936594-511",
+  "name": "SODEXO, INC.",
+  "st": "MD",
+  "city": "North Bethesda",
+  "naics": "722300",
+  "people": 27051,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "CUSTOM BENEFIT PROGRAMS INC",
+  "car": [
+   "Hmsa Blue Cross Blue Shield Of Hawaii - Hph Plus & Ppo",
+   "Kaiser Permanente - Colorado",
+   "Kaiser Permanente - Georgia",
+   "Kaiser Permanente - Hawaii"
+  ],
+  "renew": "01",
+  "cut": 164,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-07-24",
+    "effective": "2026-09-30",
+    "kind": "Closure Permanent",
+    "n": 164,
+    "where": "1020 W Ball Rd.  Anaheim CA 92802",
+    "county": "Orange County"
+   }
+  ],
+  "l3": 25868,
+  "sl": null
+ },
+ {
+  "k": "900855928-506",
+  "name": "ECLIPSE ADVANTAGE, LLC",
+  "st": "FL",
+  "city": "Melbourne",
+  "naics": "488990",
+  "people": 2411,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "CONNER STRONG & BUCKELEW",
+  "car": [
+   "Reliance Standard Life Insurance Company",
+   "Teladoc, Inc."
+  ],
+  "renew": "01",
+  "cut": 163,
+  "share": 7,
+  "notices": [
+   {
+    "notice": "2026-08-05",
+    "effective": "2026-10-05",
+    "kind": "Layoff Permanent",
+    "n": 18,
+    "where": "5540 East 4th Street  Ontario CA 91764",
+    "county": "San Bernardino County"
+   },
+   {
+    "notice": "2026-11-04",
+    "effective": "2027-01-04",
+    "kind": "Closure Permanent",
+    "n": 35,
+    "where": "3700 Indian Avenue  Perris CA 92571",
+    "county": "Riverside County"
+   },
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-01-29",
+    "kind": "Layoff Permanent",
+    "n": 110,
+    "where": "1000 W 190th Street  Torrance CA 90502",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 1941,
+  "sl": null
+ },
+ {
+  "k": "202480422-503",
+  "name": "WORKDAY, INC.",
+  "st": "CA",
+  "city": "Pleasanton",
+  "naics": "511210",
+  "people": 13059,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "STRATEGIC NON-MEDICAL SOLUTION",
+  "car": [
+   "Cigna Health And Life Insurance Company",
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Inc.",
+   "Kaiser Foundation Health Plan Of Colorado"
+  ],
+  "renew": "01",
+  "cut": 142,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-09-29",
+    "effective": "2026-11-30",
+    "kind": "Layoff Permanent",
+    "n": 142,
+    "where": "6110 Stoneridge Mall Road  Pleasanton CA 94588",
+    "county": "Alameda County"
+   }
+  ],
+  "l3": 10432,
+  "sl": [
+   "Cigna Health And Life Insurance Company And Affiliates",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ]
+ },
+ {
+  "k": "042207613-502",
+  "name": "THE TJX COMPANIES, INC.",
+  "st": "MA",
+  "city": "Framingham",
+  "naics": "448140",
+  "people": 296100,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "STRATEGIC NON-MEDICAL SOLUTIONS LLC",
+  "car": [
+   "Aetna Health, Inc.",
+   "Anthem Insurance Companies, Inc.",
+   "Geisinger Health Plan",
+   "Health Plan Of Nevada"
+  ],
+  "renew": "01",
+  "cut": 139,
+  "share": 0,
+  "notices": [
+   {
+    "notice": "2026-11-10",
+    "effective": "2027-01-09",
+    "kind": "Closure Permanent",
+    "n": 77,
+    "where": "18700 Ventura Boulevard, Suite 170  Tarzana CA 91356",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-11-10",
+    "effective": "2027-01-09",
+    "kind": "Closure Permanent",
+    "n": 62,
+    "where": "1850 South Grant Street  San Mateo CA 94402",
+    "county": "San Mateo County"
+   }
+  ],
+  "l3": 267713,
+  "sl": null
+ },
+ {
+  "k": "460925388-501",
+  "name": "CHIME FINANCIAL",
+  "st": "CA",
+  "city": "San Francisco",
+  "naics": "525990",
+  "people": 1365,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "FILICE INSURANCE AGENCY",
+  "car": [
+   "Hawaii Medical Services Association",
+   "Kaiser Foundation Health Plan Inc.",
+   "Kaiser Foundation Health Plan Of Washington"
+  ],
+  "renew": "01",
+  "cut": 135,
+  "share": 10,
+  "notices": [
+   {
+    "notice": "2026-07-31",
+    "effective": "2026-09-30",
+    "kind": "Layoff Permanent",
+    "n": 135,
+    "where": "101 California Street, Suite 500  San Francisco CA 94111",
+    "county": "San Francisco County"
+   }
+  ],
+  "l3": 1091,
+  "sl": null
+ },
+ {
+  "k": "561546236-501",
+  "name": "SYNOPSYS, INC.",
+  "st": "CA",
+  "city": "Sunnyvale",
+  "naics": "541519",
+  "people": 4119,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MERCER HEALTH AND BENEFITS ADMIN",
+  "car": [
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Of The Northwest",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 128,
+  "share": 3,
+  "notices": [
+   {
+    "notice": "2026-08-31",
+    "effective": "2026-12-16",
+    "kind": "Layoff Permanent",
+    "n": 128,
+    "where": "675 Almanor Ave  Sunnyvale CA 94085",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 4520,
+  "sl": null
+ },
+ {
+  "k": "202218294-501",
+  "name": "TRAILER PARK, INC.",
+  "st": "CA",
+  "city": "Woodland Hills",
+  "naics": "512100",
+  "people": 547,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "SEQUOIA BENEFITS LLC",
+  "car": [
+   "Hawaii Medical Services Association",
+   "Safeguard Health Plans, Inc., A California Corporation"
+  ],
+  "renew": "01",
+  "cut": 119,
+  "share": 22,
+  "notices": [
+   {
+    "notice": "2026-08-27",
+    "effective": "2026-07-07",
+    "kind": "Layoff Permanent",
+    "n": 119,
+    "where": "6922 Hollywood Blvd, 10th Floor  Los Angeles CA 90028",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 311,
+  "sl": null
+ },
+ {
+  "k": "680397820-512",
+  "name": "BIOMARIN PHARMACEUTICAL INC.",
+  "st": "CA",
+  "city": "Novato",
+  "naics": "325410",
+  "people": 2273,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "LOCKTON COMPANIES, LLC",
+  "car": [
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 117,
+  "share": 5,
+  "notices": [
+   {
+    "notice": "2026-09-24",
+    "effective": "2026-12-04",
+    "kind": "Layoff Permanent",
+    "n": 117,
+    "where": "105 Digital Drive  Novato CA 94949",
+    "county": "Marin County"
+   }
+  ],
+  "l3": 2137,
+  "sl": null
+ },
+ {
+  "k": "930238209-501",
+  "name": "THE NEIL JONES FOOD COMPANY",
+  "st": "WA",
+  "city": "Vancouver",
+  "naics": "311400",
+  "people": 542,
+  "year": 2025,
+  "sf": 1,
+  "union": 1,
+  "broker": "MERCER HEALTH & BENEFITS, LLC",
+  "car": [
+   "Unitedhealthcare Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 116,
+  "share": 21,
+  "notices": [
+   {
+    "notice": "2026-10-14",
+    "effective": "2026-12-14",
+    "kind": "Layoff Temporary",
+    "n": 116,
+    "where": "2025 N Street  Firebaugh CA 93622",
+    "county": "Fresno County"
+   }
+  ],
+  "l3": 421,
+  "sl": null
+ },
+ {
+  "k": "381341912-501",
+  "name": "ROSKAM BAKING COMPANY",
+  "st": "MI",
+  "city": "Grand Rapids",
+  "naics": "311800",
+  "people": 1544,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "ADVANTAGE BENEFITS GROUP, INC.",
+  "car": [],
+  "renew": "01",
+  "cut": 115,
+  "share": 7,
+  "notices": [
+   {
+    "notice": "2026-08-17",
+    "effective": "2026-10-02",
+    "kind": "Layoff Permanent",
+    "n": 115,
+    "where": "305 South Acacia Street  San Dimas CA 91773",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 1859,
+  "sl": null
+ },
+ {
+  "k": "363333786-501",
+  "name": "GATE GOURMET, INC.",
+  "st": "VA",
+  "city": "Reston",
+  "naics": "722300",
+  "people": 9886,
+  "year": 2025,
+  "sf": 1,
+  "union": 1,
+  "broker": "WILLIS TOWERS WATSON US LLC",
+  "car": [
+   "Hmsa Health Plan"
+  ],
+  "renew": "01",
+  "cut": 114,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-11-19",
+    "effective": "2027-01-20",
+    "kind": "Layoff Permanent",
+    "n": 114,
+    "where": "6701 West Imperial Hwy  Los Angeles CA 90045",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 6770,
+  "sl": [
+   "Cigna Health And Life Insurance Company And Affiliates",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ]
+ },
+ {
+  "k": "680086179-501",
+  "name": "PIXAR",
+  "st": "CA",
+  "city": "Emeryville",
+  "naics": "333510",
+  "people": 1320,
+  "year": 2024,
+  "sf": 1,
+  "union": 0,
+  "broker": "ALLIANT INSURANCE SERVICES, INC.",
+  "car": [
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "08",
+  "cut": 108,
+  "share": 8,
+  "notices": [
+   {
+    "notice": "2026-07-21",
+    "effective": "2026-09-26",
+    "kind": "Layoff Permanent",
+    "n": 108,
+    "where": "1200 Park Avenue  Emeryville CA 94608",
+    "county": "Alameda County"
+   }
+  ],
+  "l3": 1375,
+  "sl": null
+ },
+ {
+  "k": "131456110-503",
+  "name": "WEIL, GOTSHAL & MANGES LLP",
+  "st": "NY",
+  "city": "New York",
+  "naics": "541110",
+  "people": 1819,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "EDGEWOOD PARTNERS INSURANCE CENTER",
+  "car": [
+   "Cigna Health And Life Insurance Company",
+   "Kaiser Foundation Health Plan Inc."
+  ],
+  "renew": "01",
+  "cut": 107,
+  "share": 6,
+  "notices": [
+   {
+    "notice": "2026-11-10",
+    "effective": "2027-02-04",
+    "kind": "Closure Permanent",
+    "n": 22,
+    "where": "1999 Avenue of the Stars  Los Angeles CA 90067",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-11-10",
+    "effective": "2027-02-04",
+    "kind": "Closure Permanent",
+    "n": 7,
+    "where": "600 Montgomery Street, 32nd Floor  San Francisco CA 94111",
+    "county": "San Francisco County"
+   },
+   {
+    "notice": "2026-11-10",
+    "effective": "2027-02-04",
+    "kind": "Closure Permanent",
+    "n": 78,
+    "where": "201 Redwood Shores Parkway, 5th floor  Redwood Shores CA 94065",
+    "county": "San Mateo County"
+   }
+  ],
+  "l3": 1673,
+  "sl": [
+   "United Healthcare Insurance Company Of New York",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ]
+ },
+ {
+  "k": "951691012-501",
+  "name": "JVS SOCAL",
+  "st": "CA",
+  "city": "Los Angeles",
+  "naics": "624310",
+  "people": 186,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "GALLAGHER BENEFIT SERVICES",
+  "car": [
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "renew": "01",
+  "cut": 106,
+  "share": 57,
+  "notices": [
+   {
+    "notice": "2026-10-27",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 63,
+    "where": "1050 E. Palmdale Blvd., Suite 204  Palmdale CA 93550",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-27",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 33,
+    "where": "21415 Plummer Street, Bldg. B  Chatsworth CA 91311",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-27",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 5,
+    "where": "27233 Camp Plenty Road  Canyon Country CA 91351",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-27",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 5,
+    "where": "4680 San Fernando Road  Glendale CA 91204",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 214,
+  "sl": null
+ },
+ {
+  "k": "942347624-512",
+  "name": "GENENTECH, INC.",
+  "st": "CA",
+  "city": "South San Francisco",
+  "naics": "325410",
+  "people": 21651,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "",
+  "car": [
+   "Kaiser Foundation Health Plan Of The Northwest",
+   "Kaiser Foundation Health Plans Inc."
+  ],
+  "renew": "01",
+  "cut": 103,
+  "share": 0,
+  "notices": [
+   {
+    "notice": "2026-06-26",
+    "effective": "2026-07-29",
+    "kind": "Layoff Permanent",
+    "n": 103,
+    "where": "1 DNA Way  South San Francisco CA 94080",
+    "county": "San Mateo County"
+   }
+  ],
+  "l3": 22433,
+  "sl": null
+ },
+ {
+  "k": "362431718-501",
+  "name": "ESSENDANT",
+  "st": "IL",
+  "city": "Lincolnshire",
+  "naics": "424990",
+  "people": 2646,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "LOCKTON COMPANIES, LLC",
+  "car": [
+   "Independent Health Benefits Corporation",
+   "Kaiser Foundation Health Plan Of Colorado",
+   "Kaiser Foundation Health Plan Of Georgia, Inc.",
+   "Kaiser Foundation Health Plan Of The Mid-Atlantic States, Inc."
+  ],
+  "renew": "01",
+  "cut": 103,
+  "share": 4,
+  "notices": [
+   {
+    "notice": "2026-08-03",
+    "effective": "2026-10-03",
+    "kind": "Closure Permanent",
+    "n": 4,
+    "where": "4555 Redlands Ave.  Perris CA 92571",
+    "county": "Riverside County"
+   },
+   {
+    "notice": "2026-08-03",
+    "effective": "2026-10-03",
+    "kind": "Closure Permanent",
+    "n": 99,
+    "where": "7021 Roseville Rd.  Sacramento CA 95842",
+    "county": "Sacramento County"
+   }
+  ],
+  "l3": 3955,
+  "sl": null
+ },
+ {
+  "k": "940355780-501",
+  "name": "BLUE DIAMOND GROWERS",
+  "st": "CA",
+  "city": "Sacramento",
+  "naics": "111300",
+  "people": 1541,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "VARIOUS - SEE ATTAHCED",
+  "car": [
+   "Kaiser Foundation Health Plan, Inc.",
+   "Sutter Health Plan",
+   "United Healthcare Of California"
+  ],
+  "renew": "01",
+  "cut": 97,
+  "share": 6,
+  "notices": [
+   {
+    "notice": "2026-07-02",
+    "effective": "2026-09-04",
+    "kind": "Closure Permanent",
+    "n": 31,
+    "where": "1802 C Street  Sacramento CA 95811",
+    "county": "Sacramento County"
+   },
+   {
+    "notice": "2026-08-28",
+    "effective": "2026-10-30",
+    "kind": "Layoff Permanent",
+    "n": 53,
+    "where": "1802 C Street  Sacramento CA 95811",
+    "county": "Sacramento County"
+   },
+   {
+    "notice": "2026-10-02",
+    "effective": "2026-12-04",
+    "kind": "Closure Permanent",
+    "n": 3,
+    "where": "1802 C Street  Sacramento CA 95811",
+    "county": "Sacramento County"
+   },
+   {
+    "notice": "2026-11-20",
+    "effective": "2027-01-29",
+    "kind": "Closure Permanent",
+    "n": 10,
+    "where": "1802 C Street  Sacramento CA 95811",
+    "county": "Sacramento County"
+   }
+  ],
+  "l3": 1693,
+  "sl": null
+ },
+ {
+  "k": "203688273-502",
+  "name": "EVERIDGE",
+  "st": "MN",
+  "city": "Plymouth",
+  "naics": "333410",
+  "people": 374,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "",
+  "car": [],
+  "renew": "01",
+  "cut": 90,
+  "share": 24,
+  "notices": [
+   {
+    "notice": "2026-10-25",
+    "effective": "2027-02-26",
+    "kind": "Closure Permanent",
+    "n": 90,
+    "where": "8886 White Oak Ave  Rancho Cucamonga CA 91730",
+    "county": "San Bernardino County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "843994143-501",
+  "name": "ELLISON INSTITUTE, LLC",
+  "st": "CA",
+  "city": "Los Angeles",
+  "naics": "541700",
+  "people": 134,
+  "year": 2025,
+  "sf": 0,
+  "union": 0,
+  "broker": "DIGITAL INSURANCE LLC",
+  "car": [
+   "Blue Cross Of California",
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "renew": "01",
+  "cut": 88,
+  "share": 66,
+  "notices": [
+   {
+    "notice": "2026-11-04",
+    "effective": "2027-01-03",
+    "kind": "Layoff Permanent",
+    "n": 88,
+    "where": "12414 Exposition Boulevard  Los Angeles CA 90064",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "453728228-501",
+  "name": "CARIBOU BIOSCIENCES, INC.",
+  "st": "CA",
+  "city": "Berkeley",
+  "naics": "541600",
+  "people": 139,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MARSH & MCLENNAN AGENCY LLC",
+  "car": [
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "renew": "01",
+  "cut": 87,
+  "share": 63,
+  "notices": [
+   {
+    "notice": "2026-10-06",
+    "effective": "2026-12-07",
+    "kind": "Closure Permanent",
+    "n": 87,
+    "where": "2929 7th Street, Ste 105  Berkeley CA 94710",
+    "county": "Alameda County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "270000798-501",
+  "name": "COMCAST CORPORATION",
+  "st": "PA",
+  "city": "Philadelphia",
+  "naics": "515210",
+  "people": 102465,
+  "year": 2025,
+  "sf": 1,
+  "union": 1,
+  "broker": "AMERICAN BENEFITS & COMP SYS INC",
+  "car": [
+   "Blue Cross Of California",
+   "Four Ever Life Insurance Co.",
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "renew": "01",
+  "cut": 82,
+  "share": 0,
+  "notices": [
+   {
+    "notice": "2026-10-29",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 82,
+    "where": "3011 Triad Drive  Livermore CA 94551",
+    "county": "Alameda County"
+   }
+  ],
+  "l3": 115244,
+  "sl": null
+ },
+ {
+  "k": "453243237-501",
+  "name": "MAGIC LEAP, INC.",
+  "st": "FL",
+  "city": "Plantation",
+  "naics": "541990",
+  "people": 852,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MERCER HEALTH AND BENEFITS, LLC",
+  "car": [
+   "Cigna Healthcare Of California",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 81,
+  "share": 10,
+  "notices": [
+   {
+    "notice": "2026-07-17",
+    "effective": "2026-10-01",
+    "kind": "Layoff Permanent",
+    "n": 76,
+    "where": "1376 Bordeaux Dr.  Sunnyvale CA 94089",
+    "county": "Santa Clara County"
+   },
+   {
+    "notice": "2026-10-01",
+    "effective": "2026-12-01",
+    "kind": "Layoff Permanent",
+    "n": 5,
+    "where": "1376 Bordeaux Dr.  Sunnyvale CA 94089",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 909,
+  "sl": null
+ },
+ {
+  "k": "954717599-501",
+  "name": "BEACHBODY, LLC",
+  "st": "CA",
+  "city": "El Segundo",
+  "naics": "454390",
+  "people": 352,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "GALLAGHER BENEFIT SERVICES, INC.",
+  "car": [
+   "Aetna Health Of California, Inc.",
+   "Aetna Life Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 80,
+  "share": 23,
+  "notices": [
+   {
+    "notice": "2026-10-06",
+    "effective": "2026-12-07",
+    "kind": "Layoff Permanent",
+    "n": 80,
+    "where": "400 North Continental Blvd.  El Segundo CA 90245",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 1024,
+  "sl": null
+ },
+ {
+  "k": "042711626-502",
+  "name": "ZOLL MEDICAL CORPORATION",
+  "st": "MA",
+  "city": "Chelmsford",
+  "naics": "339110",
+  "people": 5338,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "BOSTON BENEFIT PARTNERS AN ALERA",
+  "car": [
+   "Hawaii Medical Service Association"
+  ],
+  "renew": "01",
+  "cut": 78,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-08-11",
+    "effective": "2027-02-01",
+    "kind": "Closure Permanent",
+    "n": 78,
+    "where": "1100 Bird Center Drive  Palm Springs CA 92262",
+    "county": "Riverside County"
+   }
+  ],
+  "l3": 4802,
+  "sl": null
+ },
+ {
+  "k": "263744114-501",
+  "name": "CRINETICS PHARMACEUTICALS, INC.",
+  "st": "CA",
+  "city": "San Diego",
+  "naics": "541700",
+  "people": 415,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "GALLAGHER BENEFIT SERVICES, INC.",
+  "car": [
+   "Cigna Health And Life Insurance Company And Affiliates",
+   "Cigna Healthcare Of California"
+  ],
+  "renew": "01",
+  "cut": 78,
+  "share": 19,
+  "notices": [
+   {
+    "notice": "2026-11-03",
+    "effective": "2027-01-04",
+    "kind": "Layoff Permanent",
+    "n": 78,
+    "where": "6055 Lusk Blvd.  San Diego CA 92121",
+    "county": "San Diego County"
+   }
+  ],
+  "l3": 124,
+  "sl": null
+ },
+ {
+  "k": "951683875-501",
+  "name": "CITY OF HOPE",
+  "st": "CA",
+  "city": "Duarte",
+  "naics": "611000",
+  "people": 331,
+  "year": 2025,
+  "sf": 0,
+  "union": 0,
+  "broker": "GALLAGHER BENEFIT SERVICES, INC.",
+  "car": [
+   "Aetna Health Of California Inc.",
+   "Aetna Life Insurance Company",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 73,
+  "share": 22,
+  "notices": [
+   {
+    "notice": "2026-09-23",
+    "effective": "2026-11-24",
+    "kind": "Layoff Permanent",
+    "n": 73,
+    "where": "4900 Rivergrade Road  Irwindale CA 91706",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "364331472-502",
+  "name": "FLYING FOOD GROUP LLC",
+  "st": "IL",
+  "city": "Chicago",
+  "naics": "722300",
+  "people": 3782,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "AXION RMS LTD.",
+  "car": [
+   "Hawaii Medial Service Associations",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 72,
+  "share": 2,
+  "notices": [
+   {
+    "notice": "2026-08-14",
+    "effective": "2026-10-13",
+    "kind": "Closure Permanent",
+    "n": 72,
+    "where": "50 Adrian Ct  Burlingame CA 94010",
+    "county": "San Mateo County"
+   }
+  ],
+  "l3": 2518,
+  "sl": [
+   "United States Fire Insurance Company",
+   "2025-01-01",
+   "2025-12-31",
+   3751311
+  ]
+ },
+ {
+  "k": "800776276-501",
+  "name": "VENTURA COASTAL, LLC",
+  "st": "CA",
+  "city": "Ventura",
+  "naics": "311400",
+  "people": 256,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "LOCKTON COMPANIES, LLC",
+  "car": [
+   "California Physicians Service"
+  ],
+  "renew": "01",
+  "cut": 71,
+  "share": 28,
+  "notices": [
+   {
+    "notice": "2026-07-15",
+    "effective": "2026-09-18",
+    "kind": "Layoff Temporary",
+    "n": 71,
+    "where": "531 W. Poplar Avenue  Tipton CA 93272",
+    "county": "Tulare County"
+   }
+  ],
+  "l3": 221,
+  "sl": null
+ },
+ {
+  "k": "811186519-501",
+  "name": "WEDGEWOOD VILLAGE PHARMACY, LLC",
+  "st": "NJ",
+  "city": "Swedesboro",
+  "naics": "446110",
+  "people": 989,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "INNOVATIVE BENEFIT PLANNING, LLC",
+  "car": [
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "04",
+  "cut": 71,
+  "share": 7,
+  "notices": [
+   {
+    "notice": "2026-11-02",
+    "effective": "2027-01-04",
+    "kind": "Layoff Permanent",
+    "n": 71,
+    "where": "17 Great Oaks Boulevard  San Jose CA 95119",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 742,
+  "sl": null
+ },
+ {
+  "k": "470912023-503",
+  "name": "LINKEDIN CORPORATION",
+  "st": "CA",
+  "city": "Sunnyvale",
+  "naics": "541519",
+  "people": 12386,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "WILLIS TOWERS WATSON US LLC",
+  "car": [
+   "Cigna Health And Life Insurance Company",
+   "Kaiser Foundation Health Plan Inc",
+   "Kaiser Foundation Health Plan Of Hawaii"
+  ],
+  "renew": "01",
+  "cut": 70,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-11-19",
+    "effective": "2027-07-12",
+    "kind": "Layoff Permanent",
+    "n": 10,
+    "where": "222 Second Street  San Francisco CA 94105",
+    "county": "San Francisco County"
+   },
+   {
+    "notice": "2026-11-19",
+    "effective": "2027-07-12",
+    "kind": "Layoff Permanent",
+    "n": 19,
+    "where": "1000 W. Maude Avenue  Sunnyvale CA 94085",
+    "county": "Santa Clara County"
+   },
+   {
+    "notice": "2026-11-19",
+    "effective": "2027-07-12",
+    "kind": "Layoff Permanent",
+    "n": 41,
+    "where": "700 E. Middlefield Road  Mountain View CA 94043",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 12136,
+  "sl": [
+   "Anthem Blue Cross Life And Health Insurance Company",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ]
+ },
+ {
+  "k": "711028222-501",
+  "name": "TENCENT AMERICA, LLC",
+  "st": "CA",
+  "city": "Palo Alto",
+  "naics": "519100",
+  "people": 665,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MERCER HEALTH AND BENEFITS, LLC",
+  "car": [
+   "Aetna Health, Inc.",
+   "Aetna Life Insurance Co.",
+   "Kaiser Foundation Health Plan Inc."
+  ],
+  "renew": "01",
+  "cut": 68,
+  "share": 10,
+  "notices": [
+   {
+    "notice": "2026-07-29",
+    "effective": "2026-09-28",
+    "kind": "Layoff Permanent",
+    "n": 68,
+    "where": "15201 Laguna Canyon Rd.  Irvine CA 92618",
+    "county": "Orange County"
+   }
+  ],
+  "l3": 473,
+  "sl": null
+ },
+ {
+  "k": "941672743-501",
+  "name": "INTEL CORPORATION",
+  "st": "AZ",
+  "city": "Chandler",
+  "naics": "334410",
+  "people": 55750,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MARSH & MCLENNAN AGENCY LLC",
+  "car": [
+   "Aetna Life Insurance Company",
+   "Delta Dental Of California",
+   "Hmsa",
+   "Kaiser Foundation Health Plan Of The Northwest"
+  ],
+  "renew": "01",
+  "cut": 67,
+  "share": 0,
+  "notices": [
+   {
+    "notice": "2026-10-22",
+    "effective": "2026-10-31",
+    "kind": "Layoff Permanent",
+    "n": 67,
+    "where": "1900 Prairie City Road  Folsom CA 95630",
+    "county": "Sacramento County"
+   }
+  ],
+  "l3": 53442,
+  "sl": null
+ },
+ {
+  "k": "471679370-501",
+  "name": "CRUNCHBASE, INC.",
+  "st": "CA",
+  "city": "San Francisco",
+  "naics": "519100",
+  "people": 176,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "CHAMPION BENEFITS AN ALERA GROUP",
+  "car": [
+   "Kaiser Foundation Health Plan Inc",
+   "Kaiser Foundation Health Plan Inc."
+  ],
+  "renew": "01",
+  "cut": 67,
+  "share": 38,
+  "notices": [
+   {
+    "notice": "2026-11-18",
+    "effective": "2027-01-17",
+    "kind": "Layoff Permanent",
+    "n": 67,
+    "where": "564 Market Street, Suite 500  San Francisco CA 94104",
+    "county": "San Francisco County"
+   }
+  ],
+  "l3": 144,
+  "sl": null
+ },
+ {
+  "k": "941081077-503",
+  "name": "G3 ENTERPRISES, INC.",
+  "st": "CA",
+  "city": "Modesto",
+  "naics": "484120",
+  "people": 711,
+  "year": 2025,
+  "sf": 0,
+  "union": 0,
+  "broker": "LOCKTON COMPANIES, LLC",
+  "car": [
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 66,
+  "share": 9,
+  "notices": [
+   {
+    "notice": "2026-08-07",
+    "effective": "2026-10-06",
+    "kind": "Layoff Permanent",
+    "n": 66,
+    "where": "500 S. Santa Rosa  Modesto CA 95354",
+    "county": "Stanislaus County"
+   }
+  ],
+  "l3": null,
+  "sl": [
+   "Sun Life Assurance Company Of Canada",
+   "2025-01-01",
+   "2025-12-31",
+   1355872
+  ]
+ },
+ {
+  "k": "113075292-501",
+  "name": "ISS ACTION, INC.",
+  "st": "FL",
+  "city": "Punta Gorda",
+  "naics": "561600",
+  "people": 258,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "FCE BENEFIT ADMINISTRATORS, INC.",
+  "car": [
+   "United Healthcare Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 66,
+  "share": 26,
+  "notices": [
+   {
+    "notice": "2026-11-17",
+    "effective": "2026-11-30",
+    "kind": "Closure Permanent",
+    "n": 17,
+    "where": "1111 North Imperial Avenue  El Centro CA 92243",
+    "county": "Imperial County"
+   },
+   {
+    "notice": "2026-11-17",
+    "effective": "2026-11-30",
+    "kind": "Closure Permanent",
+    "n": 49,
+    "where": "374 East H Street, Suite A532  Chula Vista CA 91910",
+    "county": "San Diego County"
+   }
+  ],
+  "l3": 751,
+  "sl": null
+ },
+ {
+  "k": "270989767-501",
+  "name": "NUTANIX INC.",
+  "st": "CA",
+  "city": "San Jose",
+  "naics": "541519",
+  "people": 2956,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MERCER HEALTH AND BENEFITS, LLC",
+  "car": [
+   "Aetna Life Insurance Company",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 65,
+  "share": 2,
+  "notices": [
+   {
+    "notice": "2026-08-04",
+    "effective": "2026-10-05",
+    "kind": "Layoff Permanent",
+    "n": 65,
+    "where": "1740 Technology Drive  San Jose CA 95110",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 2842,
+  "sl": null
+ },
+ {
+  "k": "205175561-501",
+  "name": "TOMS SHOES, LLC",
+  "st": "CA",
+  "city": "Culver City",
+  "naics": "448210",
+  "people": 136,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MARSH & MCLENNAN AGENCY LLC",
+  "car": [
+   "Blue Cross Of California"
+  ],
+  "renew": "01",
+  "cut": 64,
+  "share": 47,
+  "notices": [
+   {
+    "notice": "2026-11-19",
+    "effective": "2026-11-20",
+    "kind": "Closure Permanent",
+    "n": 64,
+    "where": "5800 Uplander Way, Suite 100  Culver City CA 90230",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 173,
+  "sl": null
+ },
+ {
+  "k": "943073200-502",
+  "name": "WEDRIVEU, INC.",
+  "st": "CA",
+  "city": "San Francisco",
+  "naics": "485990",
+  "people": 4571,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "LOCKTON COMPANIES, LLC",
+  "car": [
+   "Bluecross Blueshield Of Illinois",
+   "Kaiser Foundation Health Plan Of Washington",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 63,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-07-31",
+    "effective": "2026-10-01",
+    "kind": "Closure Permanent",
+    "n": 34,
+    "where": "5438 Victor Street  Bakersfield CA 93308",
+    "county": "Kern County"
+   },
+   {
+    "notice": "2026-07-31",
+    "effective": "2026-10-01",
+    "kind": "Closure Permanent",
+    "n": 12,
+    "where": "16922 Airport Blvd #25  Mojave CA 93501",
+    "county": "Kern County"
+   },
+   {
+    "notice": "2026-07-31",
+    "effective": "2026-10-01",
+    "kind": "Closure Permanent",
+    "n": 15,
+    "where": "6075 Lake Isabella Blvd.  Lake Isabella CA 93240",
+    "county": "Kern County"
+   },
+   {
+    "notice": "2026-07-31",
+    "effective": "2026-10-01",
+    "kind": "Closure Permanent",
+    "n": 1,
+    "where": "1536 Lebec Service Rd.  Lebec CA 92430",
+    "county": "Kern County"
+   },
+   {
+    "notice": "2026-07-31",
+    "effective": "2026-10-01",
+    "kind": "Closure Permanent",
+    "n": 1,
+    "where": "314 N Hayes St.  Tehachapi CA 93524",
+    "county": "Kern County"
+   }
+  ],
+  "l3": 546,
+  "sl": null
+ },
+ {
+  "k": "751932711-506",
+  "name": "WORLDWIDE FLIGHT SERVICES, INC.",
+  "st": "TX",
+  "city": "Irving",
+  "naics": "488100",
+  "people": 10871,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "LOCKTON COMPANIES, LLC",
+  "car": [
+   "Kaiser Foundation Health Plan, Inc.",
+   "Zurich American Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 59,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-10-29",
+    "effective": "2027-01-04",
+    "kind": "Layoff Permanent",
+    "n": 59,
+    "where": "3225 North Harbor Drive  San Diego CA 92101",
+    "county": "San Diego County"
+   }
+  ],
+  "l3": 7524,
+  "sl": null
+ },
+ {
+  "k": "824296120-501",
+  "name": "ARSENAL BIOSCIENCES",
+  "st": "CA",
+  "city": "South San Francisco",
+  "naics": "541700",
+  "people": 261,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MARSH & MCLENNAN AGENCY LLC",
+  "car": [
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "renew": "01",
+  "cut": 58,
+  "share": 22,
+  "notices": [
+   {
+    "notice": "2026-08-31",
+    "effective": "2026-10-29",
+    "kind": "Layoff Permanent",
+    "n": 58,
+    "where": "329 Oyster Point Blvd  South San Francisco CA 94080",
+    "county": "San Mateo County"
+   }
+  ],
+  "l3": 179,
+  "sl": null
+ },
+ {
+  "k": "954109386-501",
+  "name": "STEP UP ON SECOND STREET, INC.",
+  "st": "CA",
+  "city": "Santa Monica",
+  "naics": "624200",
+  "people": 419,
+  "year": 2024,
+  "sf": 1,
+  "union": 0,
+  "broker": "HILLCREST INSURANCE SERVICES, INC.",
+  "car": [
+   "Kaiser Foundation Health Plan Inc.",
+   "Unitedhealthcare Insurance Company"
+  ],
+  "renew": "07",
+  "cut": 58,
+  "share": 14,
+  "notices": [
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-01-31",
+    "kind": "Layoff Permanent",
+    "n": 58,
+    "where": "290 North D Street  San Bernardino CA 92401",
+    "county": "San Bernardino County"
+   }
+  ],
+  "l3": 333,
+  "sl": null
+ },
+ {
+  "k": "260138832-501",
+  "name": "DROPBOX, INC",
+  "st": "CA",
+  "city": "San Francisco",
+  "naics": "443142",
+  "people": 2105,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "SEQUOIA BENEFITS & INS SVCS LLC",
+  "car": [
+   "Cigna Health And Life Insurance Company",
+   "Kaiser Foundation Health Plan Inc",
+   "Kaiser Foundation Health Plan Of Hawaii"
+  ],
+  "renew": "01",
+  "cut": 57,
+  "share": 3,
+  "notices": [
+   {
+    "notice": "2026-10-28",
+    "effective": "2026-11-18",
+    "kind": "Layoff Permanent",
+    "n": 57,
+    "where": "50 Hawthorne Street  San Francisco CA 94105",
+    "county": "San Francisco County"
+   }
+  ],
+  "l3": 2344,
+  "sl": null
+ },
+ {
+  "k": "135660870-501",
+  "name": "INTERNATIONAL RESCUE COMMITTEE",
+  "st": "NY",
+  "city": "New York",
+  "naics": "624200",
+  "people": 3198,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "ALLIANT INSURANCE SERVICES, INC.",
+  "car": [
+   "Cigna Health And Life Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 56,
+  "share": 2,
+  "notices": [
+   {
+    "notice": "2026-07-28",
+    "effective": "2026-09-30",
+    "kind": "Layoff Permanent",
+    "n": 41,
+    "where": "2020 Hurley Way, Ste 395  Sacramento CA 95825",
+    "county": "Sacramento County"
+   },
+   {
+    "notice": "2026-07-28",
+    "effective": "2026-09-30",
+    "kind": "Layoff Permanent",
+    "n": 15,
+    "where": "3446 N. Golden State Blvd, Ste A  Turlock CA 95382",
+    "county": "Stanislaus County"
+   }
+  ],
+  "l3": 1914,
+  "sl": null
+ },
+ {
+  "k": "465234686-501",
+  "name": "FRONTAPP, INC.",
+  "st": "CA",
+  "city": "San Francisco",
+  "naics": "511210",
+  "people": 187,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "ACRISURE PARTNERS WEST INSURANCE",
+  "car": [
+   "Cigna",
+   "Kaiser Foundation Health Plan Inc",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "05",
+  "cut": 53,
+  "share": 28,
+  "notices": [
+   {
+    "notice": "2026-10-27",
+    "effective": "2026-10-27",
+    "kind": "Layoff Permanent",
+    "n": 53,
+    "where": "One Montgomery Street, Suite 1300  San Francisco CA 94104",
+    "county": "San Francisco County"
+   }
+  ],
+  "l3": 268,
+  "sl": null
+ },
+ {
+  "k": "992476390-501",
+  "name": "QUEEN CITY STAFFING, LLC",
+  "st": "CA",
+  "city": "Long Beach",
+  "naics": "561300",
+  "people": 150,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "PROFESSIONAL GROUP PLANS, INC.",
+  "car": [
+   "Kaiser Foundation Health Plan, Inc.",
+   "Unitedhealthcare Insurance Company"
+  ],
+  "renew": "03",
+  "cut": 49,
+  "share": 33,
+  "notices": [
+   {
+    "notice": "2026-07-14",
+    "effective": "2026-09-13",
+    "kind": "Closure Permanent",
+    "n": 49,
+    "where": "2717 Giffen Avenue  Santa Rosa CA 95407",
+    "county": "Sonoma County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "941316611-501",
+  "name": "RALEY'S",
+  "st": "CA",
+  "city": "West Sacramento",
+  "naics": "445110",
+  "people": 4004,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "EDGEWOOD PARTNERS INSURANCE CENTER",
+  "car": [
+   "Kaiser Foundation Health Plan Inc."
+  ],
+  "renew": "01",
+  "cut": 43,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-10-28",
+    "effective": "2026-12-10",
+    "kind": "Closure Permanent",
+    "n": 40,
+    "where": "157 N. McDowell Blvd  Petaluma CA 94954",
+    "county": "Sonoma County"
+   },
+   {
+    "notice": "2026-10-28",
+    "effective": "2026-12-13",
+    "kind": "Closure Permanent",
+    "n": 3,
+    "where": "100 Raley's Town Ctr  Rohnert Park CA 94928",
+    "county": "Sonoma County"
+   }
+  ],
+  "l3": 4762,
+  "sl": null
+ },
+ {
+  "k": "113723753-501",
+  "name": "THE AES CORPORATION",
+  "st": "VA",
+  "city": "Arlington",
+  "naics": "221100",
+  "people": 5505,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "WILLIS TOWERS WATSON US LLC",
+  "car": [
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan, Inc.",
+   "Unitedhealthcare Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 41,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-11-03",
+    "effective": "2027-01-06",
+    "kind": "Layoff Permanent",
+    "n": 28,
+    "where": "690 N Studebaker Road  Long Beach CA 90803",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-11-03",
+    "effective": "2027-01-06",
+    "kind": "Layoff Permanent",
+    "n": 13,
+    "where": "21730 Newland Street  Huntington Beach CA 92646",
+    "county": "Orange County"
+   }
+  ],
+  "l3": 2848,
+  "sl": [
+   "Sun Life Assurance Company Of Canada",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ]
+ },
+ {
+  "k": "260605517-501",
+  "name": "MONROE OPERATIONS LLC",
+  "st": "TN",
+  "city": "Nashville",
+  "naics": "624310",
+  "people": 2871,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "AON RISK SERVICES SOUTH INC",
+  "car": [
+   "Kaiser Foundation Health Plan Of Washington",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 40,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-09-30",
+    "effective": "2026-09-30",
+    "kind": "Layoff Permanent",
+    "n": 3,
+    "where": "10813 Pimlico Dr.  Moorpark CA 93021",
+    "county": "Ventura County"
+   },
+   {
+    "notice": "2026-09-30",
+    "effective": "2026-09-30",
+    "kind": "Layoff Permanent",
+    "n": 5,
+    "where": "2565 Alhambra Court  Santa Rosa Valley CA 93012",
+    "county": "Ventura County"
+   },
+   {
+    "notice": "2026-09-30",
+    "effective": "2026-09-30",
+    "kind": "Layoff Permanent",
+    "n": 8,
+    "where": "11530 Presilla Rd.  Santa Rosa Valley CA 93012",
+    "county": "Ventura County"
+   },
+   {
+    "notice": "2026-09-30",
+    "effective": "2026-09-30",
+    "kind": "Layoff Permanent",
+    "n": 6,
+    "where": "4914 Read Rd.  Moorpark CA 93021",
+    "county": "Ventura County"
+   },
+   {
+    "notice": "2026-09-30",
+    "effective": "2026-09-30",
+    "kind": "Layoff Permanent",
+    "n": 18,
+    "where": "683 Valley Vista Dr.  Camarillo CA 93010",
+    "county": "Ventura County"
+   }
+  ],
+  "l3": 1527,
+  "sl": null
+ },
+ {
+  "k": "461336960-501",
+  "name": "AVIDITY BIOSCIENCES, INC",
+  "st": "CA",
+  "city": "San Diego",
+  "naics": "541700",
+  "people": 369,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MARSH & MCLENNAN AGENCY LLC",
+  "car": [],
+  "renew": "01",
+  "cut": 40,
+  "share": 11,
+  "notices": [
+   {
+    "notice": "2026-10-29",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 40,
+    "where": "3020 Callan Road  San Diego CA 92121",
+    "county": "San Diego County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "352116660-504",
+  "name": "BFG SUPPLY COMPANY, LLC",
+  "st": "OH",
+  "city": "Burton",
+  "naics": "111400",
+  "people": 668,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "WILLIS TOWERS WATSON NORTHEAST, INC",
+  "car": [
+   "Aetna Life Insurance Company",
+   "Kaiser Foundation Health Plan, Inc.",
+   "Mercycare Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 39,
+  "share": 6,
+  "notices": [
+   {
+    "notice": "2026-08-24",
+    "effective": "2026-10-25",
+    "kind": "Layoff Permanent",
+    "n": 37,
+    "where": "2552 Shenandoah Way  San Bernardino CA 92407",
+    "county": "San Bernardino County"
+   },
+   {
+    "notice": "2026-08-24",
+    "effective": "2026-10-25",
+    "kind": "Layoff Permanent",
+    "n": 2,
+    "where": "3740 Seaport Boulevard, Suite 10  West Sacramento CA 95691",
+    "county": "Yolo County"
+   }
+  ],
+  "l3": 366,
+  "sl": null
+ },
+ {
+  "k": "465134308-503",
+  "name": "RED LOBSTER RESTAURANTS, LLC",
+  "st": "FL",
+  "city": "Orlando",
+  "naics": "722511",
+  "people": 7150,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MARSH & MCLENNAN AGENCY",
+  "car": [
+   "Blue Cross Blue Shield Of Florida",
+   "Kaiser Foundation Health Plan Inc.",
+   "Kaiser Foundation Health Plan Of Colorado",
+   "Kaiser Foundation Health Plan Of Georgia"
+  ],
+  "renew": "01",
+  "cut": 37,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-07-14",
+    "effective": "2026-08-31",
+    "kind": "Closure Permanent",
+    "n": 37,
+    "where": "1525 S. Bradley Road  Santa Maria CA 93454",
+    "county": "Santa Barbara County"
+   }
+  ],
+  "l3": null,
+  "sl": [
+   "Nationwide",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ]
+ },
+ {
+  "k": "453560292-501",
+  "name": "COURSERA, INC",
+  "st": "CA",
+  "city": "Mountain View",
+  "naics": "519100",
+  "people": 601,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "SEQUOIA BENEFITS AND INS SVCS LLC",
+  "car": [
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 31,
+  "share": 5,
+  "notices": [
+   {
+    "notice": "2026-07-14",
+    "effective": "2026-09-11",
+    "kind": "Layoff Permanent",
+    "n": 31,
+    "where": "2440West El Camino Real, Suite 500  Mountain View CA 94040",
+    "county": "Santa Clara County"
+   }
+  ],
+  "l3": 638,
+  "sl": null
+ },
+ {
+  "k": "237223078-501",
+  "name": "ENDEAVORS",
+  "st": "TX",
+  "city": "San Antonio",
+  "naics": "624100",
+  "people": 1443,
+  "year": 2025,
+  "sf": 0,
+  "union": 0,
+  "broker": "GALLAGHER BENEFIT SERVICES INC.",
+  "car": [
+   "Unitedhealthcare Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 31,
+  "share": 2,
+  "notices": [
+   {
+    "notice": "2026-10-29",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 31,
+    "where": "2300 Boswell Road  Chula Vista CA 91914",
+    "county": "San Diego County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "271779864-501",
+  "name": "UDEMY, INC.",
+  "st": "CA",
+  "city": "San Francisco",
+  "naics": "541990",
+  "people": 852,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "ALLIANT INSURANCE SERVICES, INC.",
+  "car": [
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 28,
+  "share": 3,
+  "notices": [
+   {
+    "notice": "2026-07-14",
+    "effective": "2026-09-11",
+    "kind": "Layoff Permanent",
+    "n": 28,
+    "where": "600 Harrison Street, 3rd Floor  San Francisco CA 94107",
+    "county": "San Francisco County"
+   }
+  ],
+  "l3": 830,
+  "sl": null
+ },
+ {
+  "k": "752007383-501",
+  "name": "HD SUPPLY, INC",
+  "st": "GA",
+  "city": "Atlanta",
+  "naics": "423990",
+  "people": 11009,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "EDGEWOOD PARTNERS INSURANCE CENTER",
+  "car": [
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "renew": "01",
+  "cut": 25,
+  "share": 0,
+  "notices": [
+   {
+    "notice": "2026-11-13",
+    "effective": "2027-01-15",
+    "kind": "Closure Permanent",
+    "n": 25,
+    "where": "1110 E Mill Street  San Bernardino CA 92408",
+    "county": "San Bernardino County"
+   }
+  ],
+  "l3": 11045,
+  "sl": null
+ },
+ {
+  "k": "060570975-503",
+  "name": "RTX CORPORATION",
+  "st": "CT",
+  "city": "Farmington",
+  "naics": "336410",
+  "people": 77684,
+  "year": 2025,
+  "sf": 1,
+  "union": 1,
+  "broker": "WILLIS TOWERS WATSON US LLC",
+  "car": [
+   "Cigna Health And Life Insurance Company",
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Of Colorado",
+   "Kaiser Foundation Health Plan Of Georgia, Inc."
+  ],
+  "renew": "01",
+  "cut": 22,
+  "share": 0,
+  "notices": [
+   {
+    "notice": "2026-08-25",
+    "effective": "2026-10-23",
+    "kind": "Layoff Permanent",
+    "n": 7,
+    "where": "2012 E El Segundo Blvd BLDG E07  El Segundo CA 90245",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-09-22",
+    "effective": "2026-11-27",
+    "kind": "Layoff Permanent",
+    "n": 1,
+    "where": "2000 E El Segundo Blvd  El Segundo CA 90245",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-29",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 14,
+    "where": "2000 E  El Segundo CA 90245",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 67054,
+  "sl": null
+ },
+ {
+  "k": "264183591-501",
+  "name": "GAINSIGHT, INC.",
+  "st": "CA",
+  "city": "San Francisco",
+  "naics": "511210",
+  "people": 294,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "SEQUOIA BENEFITS & INS. SERVICES",
+  "car": [
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "renew": "01",
+  "cut": 14,
+  "share": 5,
+  "notices": [
+   {
+    "notice": "2026-11-12",
+    "effective": "2026-11-15",
+    "kind": "Layoff Permanent",
+    "n": 14,
+    "where": "350 Bay Street, Suite 100  San Francisco CA 94133",
+    "county": "San Francisco County"
+   }
+  ],
+  "l3": 324,
+  "sl": null
+ },
+ {
+  "k": "953196532-501",
+  "name": "ECONOLITE CONTROL PRODUCTS",
+  "st": "CA",
+  "city": "Anaheim",
+  "naics": "335900",
+  "people": 292,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "HUB INTERNATIONAL INS SVCS INC.",
+  "car": [
+   "Kaiser Foundation Health Plan Inc.",
+   "Kaiser Foundation Health Plan Of Colorado",
+   "United Healthcare Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 13,
+  "share": 4,
+  "notices": [
+   {
+    "notice": "2026-10-30",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 13,
+    "where": "1250 N Tustin Ave  Anaheim CA 92807",
+    "county": "Orange County"
+   }
+  ],
+  "l3": 290,
+  "sl": null
+ },
+ {
+  "k": "150532087-520",
+  "name": "CAYUGA HOME FOR CHILDREN",
+  "st": "NY",
+  "city": "Auburn",
+  "naics": "624100",
+  "people": 1256,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "GALLAGHER BENEFIT SERVICES, INC.",
+  "car": [],
+  "renew": "01",
+  "cut": 12,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-10-05",
+    "effective": "2027-01-04",
+    "kind": "Closure Permanent",
+    "n": 12,
+    "where": "8616 La Tijera Boulevard  Los Angeles CA 90045",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 785,
+  "sl": null
+ },
+ {
+  "k": "471161641-501",
+  "name": "VERITONE, INC.",
+  "st": "CA",
+  "city": "Irvine",
+  "naics": "511210",
+  "people": 453,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "ALLIANT INSURANCE SERVICES, INC.",
+  "car": [
+   "Cigna Health And Life Insurance Company And Affiliates",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "renew": "01",
+  "cut": 10,
+  "share": 2,
+  "notices": [
+   {
+    "notice": "2026-07-30",
+    "effective": "2026-09-28",
+    "kind": "Layoff Permanent",
+    "n": 10,
+    "where": "5291 California Ave., Ste. 350  Irvine CA 92617",
+    "county": "Orange County"
+   }
+  ],
+  "l3": 477,
+  "sl": null
+ },
+ {
+  "k": "351781118-502",
+  "name": "CORTEVA AGRISCIENCE LLC",
+  "st": "DE",
+  "city": "Wilmington",
+  "naics": "325900",
+  "people": 10727,
+  "year": 2025,
+  "sf": 1,
+  "union": 1,
+  "broker": "MERCER HEALTH AND BENEFITS ADMIN",
+  "car": [
+   "Four Ever Life Insurance Company",
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Inc",
+   "Metropolitan Life Insurance Company"
+  ],
+  "renew": "01",
+  "cut": 8,
+  "share": 0,
+  "notices": [
+   {
+    "notice": "2026-08-18",
+    "effective": "2026-10-30",
+    "kind": "Layoff Permanent",
+    "n": 2,
+    "where": "901 Loveridge Road  Pittsburg CA 94565",
+    "county": "Contra Costa County"
+   },
+   {
+    "notice": "2026-09-28",
+    "effective": "2026-10-30",
+    "kind": "Layoff Permanent",
+    "n": 2,
+    "where": "901 Loveridge Road  Pittsburg CA 94565",
+    "county": "Contra Costa County"
+   },
+   {
+    "notice": "2026-11-12",
+    "effective": "2027-01-08",
+    "kind": "Closure Permanent",
+    "n": 4,
+    "where": "901 Loveridge Road  Pittsburg CA 94565",
+    "county": "Contra Costa County"
+   }
+  ],
+  "l3": null,
+  "sl": null
+ },
+ {
+  "k": "371652702-501",
+  "name": "PHILLIPS 66 COMPANY",
+  "st": "TX",
+  "city": "Houston",
+  "naics": "324110",
+  "people": 12625,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "",
+  "car": [
+   "Cigna Health And Life Insurance Company",
+   "Kaiser Foundation Health Plan Of Washington",
+   "Kaiser Foundation Health Plan, Inc",
+   "Kaiser Permanente"
+  ],
+  "renew": "01",
+  "cut": 5,
+  "share": 0,
+  "notices": [
+   {
+    "notice": "2026-07-16",
+    "effective": "2026-09-16",
+    "kind": "Closure Permanent",
+    "n": 5,
+    "where": "1660 W. Anaheim Street  Wilmington CA 90744",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 13058,
+  "sl": null
+ },
+ {
+  "k": "581920393-501",
+  "name": "GRAIN CRAFT, LLC",
+  "st": "TN",
+  "city": "Chattanooga",
+  "naics": "311200",
+  "people": 507,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "MARSH & MCLENNAN AGENCY LLC",
+  "car": [],
+  "renew": "01",
+  "cut": 3,
+  "share": 1,
+  "notices": [
+   {
+    "notice": "2026-09-01",
+    "effective": "2026-10-30",
+    "kind": "Closure Permanent",
+    "n": 3,
+    "where": "8790 Rochester Ave # B  Rancho Cucamonga CA 91730",
+    "county": "San Bernardino County"
+   }
+  ],
+  "l3": 445,
+  "sl": [
+   "Hcc Life Insurance Company",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ]
+ },
+ {
+  "k": "362361282-501",
+  "name": "MCDONALD'S CORPORATION",
+  "st": "IL",
+  "city": "Chicago",
+  "naics": "722513",
+  "people": 52195,
+  "year": 2025,
+  "sf": 1,
+  "union": 0,
+  "broker": "WILLIS TOWERS WATON US LLC",
+  "car": [
+   "See Attached"
+  ],
+  "renew": "01",
+  "cut": 2,
+  "share": 0,
+  "notices": [
+   {
+    "notice": "2026-06-30",
+    "effective": "2026-09-01",
+    "kind": "Closure Permanent",
+    "n": 2,
+    "where": "17030 Green Drive  City of Industry CA 91745",
+    "county": "Los Angeles County"
+   }
+  ],
+  "l3": 7733,
+  "sl": null
+ }
+]

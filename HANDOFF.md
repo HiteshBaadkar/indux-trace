@@ -1,0 +1,107 @@
+# TRACE handoff
+
+Last updated 9 Dec 2026. For Mayank and anyone else picking this up. Hitesh owns every decision on prices, messages and deploys.
+
+## The business in one paragraph
+
+We sell TRACE to US B2B vendors whose buyers show up in public data: benefits vendors, severance-cover and outplacement firms, liquidators, brokers, and later construction suppliers, lenders and staffing firms. Each week a client gets 10 to 25 ranked accounts, each with a dated reason to call, the money at stake, the firms on the plan, a written play and the sources. BenefitFlow is the closest competitor: it tells a vendor *who*. TRACE tells them who, why now, how much and what to say, and it does the work for them. It also covers layoff, SEC and price signals that BenefitFlow doesn't.
+
+**Prices Hitesh has approved:** free 10-account sample, then a $2,500 pilot, then $3,000 a month. These tiers are **proposed only, not approved**:
+- Self-serve, $800
+- Growth, $5,000
+- exclusivity, +$1,000
+- outreach, +$3,000
+
+Don't quote any of those.
+
+## Where things stand
+
+| Piece | State |
+|---|---|
+| Company graph | Done. 60,552 employers from the 2024 and 2025 Form 5500 health plans. Funding labels are strict (see the rules below) |
+| WARN layoffs | Done for **California only** (EDD report, 1 Jul to 2 Dec 2026). 639 rows, 318 matched to an employer, 23 flagged for a person to check |
+| SEC 8-K events | Done. 801 filings since 1 Jun 2026, 184 employers linked exactly by EIN |
+| News | Done. 11 trade-press RSS feeds, 135 items stored, 7 events, all checked as real. GDELT was tried and dropped (rate limits, empty results) |
+| Scoring and fit | Done. Fit stays neutral until a client gives us reference customers |
+| Client dashboard, CRM CSV, Monday digest | Done, local only. Status buttons are saved only in the viewer's browser |
+| When sample v2 | Done. 10 accounts, checked by two blind reviewers (`verify/`). PDF may need regenerating after the last fixes |
+| Green Imaging sample | **Needs rebuilding.** It scored 3/10 in the trust audit (`Send now/Trust audit.md`): the $142k Webber figure uses the Blue Cross rate while the email says UHC |
+| Team preview | Live: https://indux-trace-preview.netlify.app (noindex) |
+| Public TRACE page | Built in `trace-site/dist`, **not deployed**. Some features it describes aren't finished, so soften or finish them first |
+
+Current When run (`python3 trace/client_run.py when`), top accounts:
+
+| Account | Score | Note |
+|---|---|---|
+| FedEx | 88 | 693 leaving; **needs check**: the medical plan is probably under another EIN |
+| Ford | 86 | |
+| Dole | 85 | |
+| VS Service | 85 | |
+| Ecolab | 83 | |
+| Intel | 81 | |
+| Kimberly-Clark | 81 | |
+
+Ford, Ecolab, Kimberly-Clark, Intel, PVH and VS Service rest on SEC filings alone and **haven't been reviewed yet**.
+
+## What to pick up next (in order)
+
+1. **Two-reviewer check of the live When top 10.**
+   - Focus on the SEC-only accounts and FedEx.
+   - Two people (or two separate passes) check every account blind, using the format in `verify/review_A.md`.
+   - Wrong matches go into `LABELS` in `trace/build_graph.py`; confirmed ones go into its `verified` set.
+2. **More WARN states.** California is the only state so far.
+   - Start with NY, TX, WA, IL and NJ, which publish WARN data as files or tables.
+   - Each state needs a reader that feeds the same `event` rows.
+3. **Rebuild the Green Imaging sample** with strict funding labels and the two-reviewer check.
+4. **A first non-healthcare client config:** construction or government contracting.
+   - That needs new event sources: building permits or USAspending/SAM awards.
+   - New sources follow the pattern in `trace/HANDOFF.md`.
+5. **Fit scoring demo:** put 5 to 10 real customers of a client in `examples` and check that the fit reasons read well.
+6. **Daily run** of `rss_events.py` and `sec_events.py`, because RSS feeds only hold their newest items. Waiting on Hitesh's OK for where it runs.
+7. **Layoff Radar backtest:** can signals before a WARN filing predict it? Planned, not started.
+8. Dashboard statuses saved somewhere shared instead of in the browser.
+
+## Rules (don't break)
+
+- **Accuracy first. A wrong fact in front of a client can end us.**
+  - Every claim traces to a source file or URL.
+  - No sample ships until **two blind reviewers** have checked every account.
+  - Unreviewed matches stay marked "verify" or "needs check".
+- **"Self-funded"** only when a stop-loss contract is on Schedule A. A trust or general-asset tick on the Form 5500 is **not** proof: 49% of those plans also had an insured medical contract.
+- **Clients see firms, never individuals.** The dashboard and samples show broker firms only (`is_firm()` in `client_run.py`). Internal working files can hold whatever the filing says.
+- **No scraping or reselling personal contact data** (LinkedIn, guessed email formats). US data-broker laws and LinkedIn's terms apply. Contacts will come from a licensed provider, which Hitesh hasn't chosen yet.
+- **Nothing is sent, deployed or published without Hitesh's yes.** That covers emails, the public page, Netlify deploys and new prices.
+- **Client-facing copy:**
+  - no em or en dashes;
+  - say "Indux Studio" or "we", never a personal name;
+  - CAN-SPAM needs a postal address and an opt-out line in every cold email.
+- **Be polite to sources.**
+  - Respect rate limits and use the generic user agent in `common.UA`.
+  - Never get around a bot check (Google News shows one, so it isn't used).
+- **Never commit** `trace.db`, `cache/`, `out/`, DOL raw files or any key or token.
+
+## Waiting on Hitesh
+
+| Decision | Options |
+|---|---|
+| Web address | trace.indux.studio (needs DNS access) or a new domain (about $12) |
+| Email signature and postal address | Needed for CAN-SPAM |
+| SPF and DMARC records on indux.studio | Not set up yet |
+| Contacts provider | Apollo's terms likely bar resale; People Data Labs is built for embedding |
+| Public page | Deploy approval |
+| Trademark search on "TRACE" | Not done yet |
+| Proposed tiers | Not approved yet |
+
+## Prospects
+
+`Send now/Decision makers.md` lists the first eight, each with the person to pitch, a backup and a dated hook:
+1. Green Imaging
+2. When
+3. PayMedix
+4. Handl
+5. Careerminds
+6. Heritage Global Partners
+7. Tiger Group
+8. Integra
+
+`Send now/First emails.md` holds the drafts. They are on hold until the trust-audit fixes are in.

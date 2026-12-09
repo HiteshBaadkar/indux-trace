@@ -1,0 +1,25 @@
+# macOS and Python
+.DS_Store
+__pycache__/
+*.pyc
+*.log
+
+# Rebuilt by the scripts (see README): never commit
+trace/trace.db
+trace/trace.db-*
+trace/cache/
+trace/out/
+data/dol-raw/
+data/hist/
+
+# Netlify local state
+.netlify/
+.netlify-site-id
+
+# Superseded drafts, kept only on Hitesh's Mac
+_pre_review_*
+*_preB.py
+
+# Secrets, if any ever appear
+.env
+*.pem

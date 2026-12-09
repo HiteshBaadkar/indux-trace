@@ -1,0 +1,26 @@
+{
+ "name": "When",
+ "product": "Severance health cover (COBRA alternative)",
+ "money": "cobra",
+ "signals": [
+  "warn_layoff",
+  "warn_closure",
+  "sec_restructuring",
+  "sec_bankruptcy",
+  "sec_acquisition",
+  "news_layoff",
+  "news_closure",
+  "news_bankruptcy"
+ ],
+ "weights": {
+  "sec_acquisition": 0.45,
+  "news_layoff": 0.8,
+  "news_closure": 0.8
+ },
+ "window_days": 120,
+ "scale_top": 1000,
+ "unknown_share": 0.03,
+ "examples": [],
+ "max_accounts": 25,
+ "play": "Hi [first name],\n\nWe noticed: {event}.\n\nThat puts {leaving} in front of a coverage decision. When gives each person a fixed amount toward individual cover instead of open-ended COBRA, so the cost is known before the package is final.\n\nWorth 15 minutes this week?"
+}

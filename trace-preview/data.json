@@ -1,0 +1,273 @@
+{
+ "per": 2378,
+ "accounts": [
+  {
+   "name": "Qualcomm",
+   "where": "San Diego \u00b7 semiconductors",
+   "cut": 517,
+   "people": "14,212",
+   "plan": "UnitedHealthcare contract on file; no stop-loss filed",
+   "firms": "Willis Towers Watson, Mercer",
+   "why": [
+    "WARN notice dated November 13: 442 permanent layoffs at 5775 Morehouse Drive in San Diego, plus 75 across nine Santa Clara and San Jose sites, from January 12, 2027."
+   ],
+   "angle": "More than 500 people leave less than two weeks into the new plan year, each with their own coverage decision.",
+   "src": [
+    [
+     "Newsweek",
+     "https://newsweek.com/qualcomm-layoffs-california-12731574"
+    ],
+    [
+     "Cal EDD WARN report",
+     "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN"
+    ]
+   ],
+   "date": "2027-01-12",
+   "kind": "Layoff",
+   "cover": 1229426,
+   "sf": false
+  },
+  {
+   "name": "Dole Packaged Foods",
+   "where": "Westlake Village \u00b7 frozen fruit",
+   "cut": 404,
+   "people": "881",
+   "plan": "Kaiser HMO contract on file",
+   "firms": "Mercer, NFP",
+   "why": [
+    "WARN notice dated November 17: the Atwater plant closes permanently, 404 jobs, with layoffs from January 20, 2027.",
+    "Food Dive reports the Atwater plant and the Livingston laboratory both close in March 2027."
+   ],
+   "angle": "The 404 jobs equal close to half the size of the health plan, a large share of the plan leaving at once.",
+   "src": [
+    [
+     "Food Dive",
+     "https://www.fooddive.com/news/Dole-closing-plants-california-fruit-layoffs/875787/"
+    ],
+    [
+     "Supply Chain Dive",
+     "https://www.supplychaindive.com/news/dole-packaged-foods-to-close-plants-to-streamline-supply-chain/875932/"
+    ],
+    [
+     "Cal EDD WARN report",
+     "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN"
+    ]
+   ],
+   "date": "2027-01-20",
+   "kind": "Closure",
+   "cover": 960712,
+   "sf": false
+  },
+  {
+   "name": "Cisco Systems",
+   "where": "San Jose \u00b7 networking",
+   "cut": 182,
+   "people": "40,655",
+   "plan": "Cigna, Kaiser and UnitedHealthcare contracts on file",
+   "firms": "Willis Towers Watson, American Benefits and Compensation, AG Sieben",
+   "why": [
+    "WARN notice dated November 17: 121 permanent layoffs at 170 West Tasman Drive in San Jose and 61 at 560 McCarthy Boulevard in Milpitas, from January 19, 2027."
+   ],
+   "angle": "Part of Cisco's continuing job cuts in 2026. Repeat rounds are where a standing severance benefit saves HR the most work.",
+   "src": [
+    [
+     "KRON4",
+     "https://www.kron4.com/news/technology-ai/linkedin-cisco-cut-jobs-in-latest-bay-area-tech-layoffs/amp/"
+    ],
+    [
+     "MSSP Alert",
+     "https://www.msspalert.com/news/cisco-announces-third-round-of-job-cuts-in-2026"
+    ],
+    [
+     "Cal EDD WARN report",
+     "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN"
+    ]
+   ],
+   "date": "2027-01-19",
+   "kind": "Layoff",
+   "cover": 432796,
+   "sf": false
+  },
+  {
+   "name": "The TJX Companies (T.J. Maxx)",
+   "where": "Framingham, Massachusetts \u00b7 retail",
+   "cut": 139,
+   "people": "296,100",
+   "plan": "Kaiser and Geisinger contracts on file, among others",
+   "firms": "Strategic Non-Medical Solutions, Brown & Brown, Mercer",
+   "why": [
+    "WARN notice dated November 10: two T.J. Maxx locations close permanently on January 9, 2027: 77 jobs in Tarzana and 62 in San Mateo."
+   ],
+   "angle": "Some store staff may be offered transfers. Those who leave face a coverage decision in the first weeks of the new year.",
+   "src": [
+    [
+     "Cal EDD WARN report",
+     "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN"
+    ]
+   ],
+   "date": "2027-01-09",
+   "kind": "Closure",
+   "cover": 330542,
+   "sf": false
+  },
+  {
+   "name": "Weil, Gotshal & Manges",
+   "where": "New York \u00b7 law firm, winding down",
+   "cut": 107,
+   "people": "1,819",
+   "plan": "Stop-loss contract on file (self-funded); Kaiser HMO also offered",
+   "firms": "EPIC (Edgewood Partners Insurance Center), American Benefits and Compensation",
+   "why": [
+    "In late October the firm announced an orderly wind-down.",
+    "California WARN notice dated November 10: 107 jobs in Redwood Shores, Los Angeles and San Francisco, ending February 4, 2027. ABA Journal reports a New York notice, filed November 6, for about 900 more with the same end date."
+   ],
+   "angle": "If a firm stops maintaining any group health plan, COBRA ends with it. Staff who are not moving to another employer's plan need individual cover.",
+   "src": [
+    [
+     "Weil open letter",
+     "https://www.weil.com/articles/an-open-letter-from-weil"
+    ],
+    [
+     "Bloomberg Law",
+     "https://news.bgov.com/us-law-week/weil-gotshal-to-wind-down-in-stunning-fall-for-heavyweight-firm"
+    ],
+    [
+     "ABA Journal",
+     "https://www.abajournal.com/news/article/weil-gotshal-manges-gives-notice-of-intent-to-lay-off-nearly-1000-employees-in-ny-and-ca"
+    ],
+    [
+     "Cal EDD WARN report",
+     "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN"
+    ]
+   ],
+   "date": "2027-02-04",
+   "kind": "Closure",
+   "cover": 254446,
+   "sf": true
+  },
+  {
+   "name": "ServiceNow",
+   "where": "Santa Clara \u00b7 software",
+   "cut": 82,
+   "people": "14,853",
+   "plan": "Kaiser and UnitedHealthcare contracts on file",
+   "firms": "Willis Towers Watson, Gallagher",
+   "why": [
+    "Two WARN notices in Santa Clara and San Diego: 20 jobs dated October 13, effective December 14, and 62 jobs dated November 4, effective January 4, 2027."
+   ],
+   "angle": "Two rounds in three weeks. A per-person severance benefit is simpler to repeat than negotiating terms each time.",
+   "src": [
+    [
+     "Cal EDD WARN report",
+     "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN"
+    ]
+   ],
+   "date": "2026-12-14",
+   "kind": "Layoff",
+   "cover": 194996,
+   "sf": false
+  },
+  {
+   "name": "Comcast",
+   "where": "Philadelphia \u00b7 telecommunications",
+   "cut": 82,
+   "people": "102,465",
+   "plan": "Blue Cross of California and Kaiser contracts on file, among others",
+   "firms": "American Benefits and Compensation, Willis Towers Watson",
+   "why": [
+    "WARN notice dated October 29: 82 permanent layoffs at 3011 Triad Drive in Livermore, effective December 31."
+   ],
+   "angle": "Effective on New Year's Eve, so the leavers' employer coverage typically ends right as the new plan year begins.",
+   "src": [
+    [
+     "Light Reading",
+     "https://lightreading.com/cable-technology/comcast-state-level-layoff-warnings-start-to-roll-in"
+    ],
+    [
+     "Cal EDD WARN report",
+     "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN"
+    ]
+   ],
+   "date": "2026-12-31",
+   "kind": "Layoff",
+   "cover": 194996,
+   "sf": false
+  },
+  {
+   "name": "ZOLL Medical",
+   "where": "Chelmsford, Massachusetts \u00b7 medical devices",
+   "cut": 78,
+   "people": "5,338",
+   "plan": "One HMSA (Hawaii) contract on file",
+   "firms": "Boston Benefit Partners (Alera Group), Mercer",
+   "why": [
+    "WARN notice dated August 11: the Palm Springs ventilator plant closes permanently on February 1, 2027.",
+    "MassDevice reports the plant came to ZOLL with the Vyaire ventilator product lines it bought in 2024."
+   ],
+   "angle": "MassDevice reports the layoffs run in phases until February, so each person leaving is a separate coverage decision.",
+   "src": [
+    [
+     "ZOLL press release",
+     "https://www.zoll.com/en-en/about/news-and-events/press-releases/press-release/2024/10/14/zoll-announces-closing-of-acquisition-of-select-vyaire-ventilator-product-lines"
+    ],
+    [
+     "MassDevice",
+     "https://www.massdevice.com/zoll-medical-closing-california-facility/"
+    ],
+    [
+     "Cal EDD WARN report",
+     "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN"
+    ]
+   ],
+   "date": "2027-02-01",
+   "kind": "Closure",
+   "cover": 185484,
+   "sf": false
+  },
+  {
+   "name": "Worldwide Flight Services",
+   "where": "Irving, Texas \u00b7 airport cargo handling",
+   "cut": 59,
+   "people": "10,871",
+   "plan": "Kaiser and Zurich contracts on file",
+   "firms": "Lockton",
+   "why": [
+    "WARN notice dated October 29: 59 permanent layoffs at San Diego International Airport, 3225 North Harbor Drive, effective January 4, 2027."
+   ],
+   "angle": "Hourly airport staff often find full-price COBRA out of reach. A fixed payment toward a marketplace plan can go further for them.",
+   "src": [
+    [
+     "Cal EDD WARN report",
+     "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN"
+    ]
+   ],
+   "date": "2027-01-04",
+   "kind": "Layoff",
+   "cover": 140302,
+   "sf": false
+  },
+  {
+   "name": "Menzies Aviation",
+   "where": "Grapevine, Texas \u00b7 airport ground services",
+   "cut": 52,
+   "people": "3,630",
+   "plan": "Kaiser contract on file",
+   "firms": "Lockton",
+   "why": [
+    "Two WARN notices at Los Angeles International Airport: 12 jobs dated November 13, effective January 1, 2027, and 40 jobs dated December 2, effective January 31, 2027.",
+    "An earlier October notice for 137 at the same site has already taken effect."
+   ],
+   "angle": "Three notices at the same airport since October: a pattern of cuts, not a one-off.",
+   "src": [
+    [
+     "Cal EDD WARN report",
+     "https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN"
+    ]
+   ],
+   "date": "2027-01-01",
+   "kind": "Layoff",
+   "cover": 123656,
+   "sf": false
+  }
+ ]
+}

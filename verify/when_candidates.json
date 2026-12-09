@@ -1,0 +1,2898 @@
+[
+ {
+  "rank_people_ahead": 1543,
+  "warn_name_matched": "DREYER'S GRAND ICE CREAM INC.",
+  "ein_pn": "942967523-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "DREYER'S GRAND ICE CREAM INC.",
+  "sponsor_city": "Walnut Creek",
+  "sponsor_state": "CA",
+  "naics": "311500",
+  "participants": 2841,
+  "active": 2723,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Anthem Blue Cross Life And Health Insurance Company",
+   "Kaiser Foundation Health Plan Inc",
+   "Unitedhealthcare Insurance Company"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "WILLIS TOWERS WATSON INS. SERVICES",
+   "WILLIS TOWERS WATSON INSURANCE SVC.",
+   "WILLIS TOWERS WATSON"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-19",
+    "effective": "2026-12-19",
+    "kind": "Closure Temporary",
+    "n": 715,
+    "where": "7301 District Boulevard  Bakersfield CA 93313",
+    "county": "Kern County"
+   },
+   {
+    "notice": "2026-10-19",
+    "effective": "2026-12-19",
+    "kind": "Closure Temporary",
+    "n": 448,
+    "where": "970 E Continental  Tulare CA 93274",
+    "county": "Tulare County"
+   },
+   {
+    "notice": "2026-10-20",
+    "effective": "2026-12-19",
+    "kind": "Closure Temporary",
+    "n": 380,
+    "where": "7301 District Boulevard  Bakersfield CA 93313",
+    "county": "Kern County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Randstad Inhouse Services, LLC (Dreyer's)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "7301 District Boulevard  Bakersfield CA 93313",
+    "county": null
+   },
+   {
+    "company": "Randstad Inhouse Services, LLC (Dreyer's)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "970 E. Continental Ave.  Tulare CA 93274",
+    "county": null
+   },
+   {
+    "company": "Dreyer's Grand Ice Cream",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "7301 District Boulevard  Bakersfield CA 93313",
+    "county": null
+   },
+   {
+    "company": "Dreyer's Grand Ice Cream",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "970 E Continental Ave  Tulare CA 93274",
+    "county": null
+   },
+   {
+    "company": "Dreyer's Grand Ice Cream",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "7301 District Boulevard  Bakersfield CA 93313",
+    "county": null
+   },
+   {
+    "company": "Randstad (Dreyer's Grand Ice Cream)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "970 E. Continental Ave.  Tulare CA 93274",
+    "county": null
+   },
+   {
+    "company": "Dreyer's Grand Ice Cream",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "7301 District Boulevard  Bakersfield CA 93313",
+    "county": null
+   },
+   {
+    "company": "Dreyer's Grand Ice Cream",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "970 E Continental  Tulare CA 93274",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 889,
+  "warn_name_matched": "24 HR HOMECARE LLC",
+  "ein_pn": "263224545-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "24 HR HOMECARE LLC",
+  "sponsor_city": "El Segundo",
+  "sponsor_state": "CA",
+  "naics": "812990",
+  "participants": 292,
+  "active": 358,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Delta Dental Of California"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "IMA, INC.",
+   "CARLISLE-LYNCH LLC",
+   "DIANE REEVES"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-01",
+    "effective": "2026-12-17",
+    "kind": "Layoff Permanent",
+    "n": 875,
+    "where": "200 N. Pacific Coast Highway, Suite 300  El Segundo CA 90245",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-28",
+    "effective": "2027-01-01",
+    "kind": "Layoff Permanent",
+    "n": 14,
+    "where": "200 N. Pacific Coast Highway, Suite 300  El Segundo CA 90245",
+    "county": "Los Angeles County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "24Hr Homecare, LLC",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "200 N. Pacific Coast Highway, Suite 300  El Segundo CA 90245",
+    "county": null
+   },
+   {
+    "company": "24Hr Homecare",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "200 N. Pacific Coast Highway, Suite 300  El Segundo CA 90245",
+    "county": null
+   },
+   {
+    "company": "24 Hr Homecare",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "200 N. Pacific Coast Highway, Suite 300  El Segundo CA 90245",
+    "county": null
+   },
+   {
+    "company": "Davey Tree Surgery Company (244 Hall Road)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "244 Hall Road  Royal Oaks CA 95076",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 533,
+  "warn_name_matched": "FENDER MUSICAL INSTRUMENTS CORPORATION",
+  "ein_pn": "330081996-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "FENDER MUSICAL INSTRUMENTS CORPORATION",
+  "sponsor_city": "Scottsdale",
+  "sponsor_state": "AZ",
+  "naics": "321900",
+  "participants": 4102,
+  "active": 1451,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "GBS ARIZONA, INC.",
+   "BENEFITSTORE, INC.",
+   "BENEFITFOCUS.COM, INC."
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-15",
+    "effective": "2026-12-14",
+    "kind": "Closure Temporary",
+    "n": 533,
+    "where": "311 Cessna Circle  Corona CA 92878",
+    "county": "Riverside County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Fender Musical Instruments Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "311 Cessna Circle  Corona CA 92878",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 442,
+  "warn_name_matched": "QUALCOMM INCORPORATED",
+  "ein_pn": "953685934-511",
+  "filing_year": 2025,
+  "sponsor_on_5500": "QUALCOMM INCORPORATED",
+  "sponsor_city": "San Diego",
+  "sponsor_state": "CA",
+  "naics": "517000",
+  "participants": 14212,
+  "active": 13947,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Unitedhealthcare Insurance Company"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "WILLIS TOWERS WATSON US LLC",
+   "MERCER HEALTH & BENEFITS LLC",
+   "BSWIFT LLC"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-13",
+    "effective": "2027-01-12",
+    "kind": "Layoff Permanent",
+    "n": 442,
+    "where": "5775 Morehouse Dr  San Diego CA 92121",
+    "county": "San Diego County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Qualcomm Incorporated (3165 Kifer Road)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3165 Kifer Road  Santa Clara CA 95051",
+    "county": null
+   },
+   {
+    "company": "Qualcomm Incorporated (3195 Kifer Road)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3195 Kifer Road  Santa Clara CA 95051",
+    "county": null
+   },
+   {
+    "company": "Qualcomm Incorporated (1730 North First Street, Suites 650 & 500)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1730 North First Street, Suites 650 & 500  San Jose CA 95112",
+    "county": null
+   },
+   {
+    "company": "Qualcomm Incorporated (3150 Central Expressway)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3150 Central Expressway  Santa Clara CA 95051",
+    "county": null
+   },
+   {
+    "company": "Qualcomm Incorporated (3090 Oakmead Village Drive)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3090 Oakmead Village Drive  Santa Clara CA 95051",
+    "county": null
+   },
+   {
+    "company": "Qualcomm Incorporated (3050 Oakmead Village Drive)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3050 Oakmead Village Drive  Santa Clara CA 95051",
+    "county": null
+   },
+   {
+    "company": "Qualcomm Incorporated (3000 Oakmead Village Court)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3000 Oakmead Village Court  Santa Clara CA 95051",
+    "county": null
+   },
+   {
+    "company": "Qualcomm Incorporated (3001 Oakmead Village Drive)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3001 Oakmead Village Drive  Santa Clara CA 95051",
+    "county": null
+   },
+   {
+    "company": "Qualcomm Incorporated (3135 Kifer Road)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3135 Kifer Road  Santa Clara CA 95051",
+    "county": null
+   },
+   {
+    "company": "Qualcomm Incorporated",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "5775 Morehouse Dr  San Diego CA 92121",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 404,
+  "warn_name_matched": "DOLE PACKAGED FOODS, LLC",
+  "ein_pn": "260130381-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "DOLE PACKAGED FOODS, LLC",
+  "sponsor_city": "Westlake Village",
+  "sponsor_state": "CA",
+  "naics": "611000",
+  "participants": 881,
+  "active": 652,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "SF-confirmed (stop-loss contract on Schedule A)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "stop_loss": [
+   "Anthem Blue Cross Life And Health Insurance Company",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ],
+  "brokers": [
+   "MERCER HEALTH AND BENEFITS, LLC",
+   "NFP CORPORATE SERVICES (PA) INC.",
+   "NFP COPRORATE SERVICES (PA), INC."
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-17",
+    "effective": "2027-01-20",
+    "kind": "Closure Permanent",
+    "n": 404,
+    "where": "7916 Bellevue Rd.  Atwater CA 95301",
+    "county": "Merced County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Dole Packaged Foods LLC",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "7916 Bellevue Rd.  Atwater CA 95301",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 362,
+  "warn_name_matched": "FEDERAL EXPRESS CORPORATION",
+  "ein_pn": "710427007-526",
+  "filing_year": 2025,
+  "sponsor_on_5500": "FEDERAL EXPRESS CORPORATION",
+  "sponsor_city": "Collierville",
+  "sponsor_state": "TN",
+  "naics": "481000",
+  "participants": 47435,
+  "active": 47845,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "SF-likely (no insured medical contract on Schedule A)",
+  "medical_carriers": [],
+  "stop_loss": null,
+  "brokers": [],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-03-01",
+    "kind": "Closure Permanent",
+    "n": 89,
+    "where": "2451 Palm D.  Signal Hill CA 90755",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-03-01",
+    "kind": "Closure Permanent",
+    "n": 126,
+    "where": "3333 Grand Ave  Los Angeles CA 90007",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-02-01",
+    "kind": "Closure Permanent",
+    "n": 37,
+    "where": "705 Fiero Lane  San Luis Obispo CA 93401",
+    "county": "San Luis Obispo County"
+   },
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-02-01",
+    "kind": "Closure Permanent",
+    "n": 36,
+    "where": "3070 Skyway Dr  Santa Maria CA 93455",
+    "county": "Santa Barbara County"
+   },
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-02-01",
+    "kind": "Closure Permanent",
+    "n": 74,
+    "where": "3150 N. Paseo Mercado  Oxnard CA 93036",
+    "county": "Ventura County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Federal Express Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "111 Bird Center Dr  Palm Springs CA 92262",
+    "county": null
+   },
+   {
+    "company": "Federal Express Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "12212 Industrial Blvd.  Victorville CA 92395",
+    "county": null
+   },
+   {
+    "company": "Federal Express Corporation - Ridgecrest",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "737 W. Ridgecrest Blvd.  Ridgecrest CA 93555",
+    "county": null
+   },
+   {
+    "company": "Federal Express Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "2451 Palm D.  Signal Hill CA 90755",
+    "county": null
+   },
+   {
+    "company": "Federal Express Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3333 Grand Ave  Los Angeles CA 90007",
+    "county": null
+   },
+   {
+    "company": "Federal Express Corporation - Rowland Heights",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1081 Fullerton Rd.  Rowland Heights CA 91748",
+    "county": null
+   },
+   {
+    "company": "Federal Express Corporation - Santa Fe",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "9339 Ann St.  Santa Fe Springs CA 90670",
+    "county": null
+   },
+   {
+    "company": "Federal Express Corporation - Gardena",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "18115 S. Main St.  Gardena CA 90248",
+    "county": null
+   },
+   {
+    "company": "Federal Express Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "705 Fiero Lane  San Luis Obispo CA 93401",
+    "county": null
+   },
+   {
+    "company": "Federal Express Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3070 Skyway Dr  Santa Maria CA 93455",
+    "county": null
+   },
+   {
+    "company": "Federal Express Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3150 N. Paseo Mercado  Oxnard CA 93036",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 190,
+  "warn_name_matched": "FORMAGRID, INC.",
+  "ein_pn": "462070030-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "FORMAGRID, INC.",
+  "sponsor_city": "San Francisco",
+  "sponsor_state": "CA",
+  "naics": "541511",
+  "participants": 611,
+  "active": 603,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Aetna Life Insurance Co.",
+   "Kaiser Foundation Health Plan Inc."
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "DIGITAL INSURANCE INC",
+   "DIGITAL INSURANCE LLC",
+   "DIGITAL INSURANCE, INC."
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-15",
+    "effective": "2027-01-15",
+    "kind": "Layoff Permanent",
+    "n": 190,
+    "where": "One Front Street, 28th Floor  San Francisco CA 94111",
+    "county": "San Francisco County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Formagrid Inc. dba Airtable",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "One Front Street, 28th Floor  San Francisco CA 94111",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 182,
+  "warn_name_matched": "CISCO SYSTEMS, INC.",
+  "ein_pn": "770059951-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "CISCO SYSTEMS, INC.",
+  "sponsor_city": "San Jose",
+  "sponsor_state": "CA",
+  "naics": "334110",
+  "participants": 40655,
+  "active": 40420,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Cigna Health And Life Insurance Company",
+   "Kaiser Foundation Health Plan Inc.",
+   "United Healthcare Insurance Company"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "WILLIS TOWERS WATSON US LLC",
+   "AMERICAN BENEFITS AND COMPENSATION",
+   "AG SIEBEN & ASSOCIATION"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-17",
+    "effective": "2027-01-19",
+    "kind": "Layoff Permanent",
+    "n": 61,
+    "where": "560 McCarthy Blvd.  Milpitas CA 95035",
+    "county": "Santa Clara County"
+   },
+   {
+    "notice": "2026-11-17",
+    "effective": "2027-01-19",
+    "kind": "Layoff Permanent",
+    "n": 121,
+    "where": "170 West Tasman Drive  San Jose CA 95134",
+    "county": "Santa Clara County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Yerba Mate Co., LLC - South San Francisco",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "225 Harris Court  South San Francisco CA 94080",
+    "county": null
+   },
+   {
+    "company": "San Francisco Pretrial Diversion Project, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1200 Folsom Street  San Francisco CA 94103",
+    "county": null
+   },
+   {
+    "company": "Pacific gas and Electric Company - Beale Street, San Francisco",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "77 Beale Street  San Francisco CA 94105",
+    "county": null
+   },
+   {
+    "company": "Cisco Systems, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "560 McCarthy Blvd.  Milpitas CA 95035",
+    "county": null
+   },
+   {
+    "company": "Cisco Systems, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "170 West Tasman Drive  San Jose CA 95134",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 181,
+  "warn_name_matched": "THE LEVY COMPANY",
+  "ein_pn": "742942371-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "THE LEVY COMPANY",
+  "sponsor_city": "Selma",
+  "sponsor_state": "TX",
+  "naics": "237310",
+  "participants": 196,
+  "active": 0,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "SF-likely (no insured medical contract on Schedule A)",
+  "medical_carriers": [],
+  "stop_loss": null,
+  "brokers": [
+   "ACRISURE LLC",
+   "SWBC LIFE INSURANCE AGENCY, INC.",
+   "ACRISURE SOUTHEAST PARTNERS INSURAN"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-26",
+    "effective": "2026-12-31",
+    "kind": "Closure Permanent",
+    "n": 181,
+    "where": "7000 S Coliseum Way  Oakland CA 94621",
+    "county": "Alameda County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "The Vons Companies Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "845 E. California St.  Pasadena CA 91106",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1042 Downey Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1042 Downey Way  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1149 S. Hill Street)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1149 S. Hill Street  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1150 S. Olive Street)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1150 S. Olive Street  Los Angeles CA 90015",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (12015 E Waterfront Dr.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "12015 E Waterfront Dr.  Playa Vista CA 90094",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (3649 McClintock Ave.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3649 McClintock Ave.  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (3740 McClintock Ave)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3740 McClintock Ave  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (4676 Admiralty Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "4676 Admiralty Way  Marina Del Rey CA 90292",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (746 W Adams Blvd.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "746 W Adams Blvd.  Los Angeles CA 90007",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (854 Downey Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "854 Downey Way  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (941 Bloom Walk)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "941 Bloom Walk  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "Constellis, LLC (29380 The Old Road)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "29380 The Old Road  Castaic CA 91310",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 145,
+  "warn_name_matched": "ECLIPSE ADVANTAGE, LLC",
+  "ein_pn": "900855928-506",
+  "filing_year": 2025,
+  "sponsor_on_5500": "ECLIPSE ADVANTAGE, LLC",
+  "sponsor_city": "Melbourne",
+  "sponsor_state": "FL",
+  "naics": "488990",
+  "participants": 2411,
+  "active": 3332,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Reliance Standard Life Insurance Company",
+   "Teladoc, Inc."
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "CONNER STRONG & BUCKELEW",
+   "MARK METTILLE",
+   "GIS BENEFITS INC."
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-04",
+    "effective": "2027-01-04",
+    "kind": "Closure Permanent",
+    "n": 35,
+    "where": "3700 Indian Avenue  Perris CA 92571",
+    "county": "Riverside County"
+   },
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-01-29",
+    "kind": "Layoff Permanent",
+    "n": 110,
+    "where": "1000 W 190th Street  Torrance CA 90502",
+    "county": "Los Angeles County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Eclipse Advantage, LLC",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "5540 East 4th Street  Ontario CA 91764",
+    "county": null
+   },
+   {
+    "company": "Eclipse Advantage, LLC",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3700 Indian Avenue  Perris CA 92571",
+    "county": null
+   },
+   {
+    "company": "Eclipse Advantage, LLC",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1000 W 190th Street  Torrance CA 90502",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 139,
+  "warn_name_matched": "THE TJX COMPANIES, INC.",
+  "ein_pn": "042207613-502",
+  "filing_year": 2025,
+  "sponsor_on_5500": "THE TJX COMPANIES, INC.",
+  "sponsor_city": "Framingham",
+  "sponsor_state": "MA",
+  "naics": "448140",
+  "participants": 296100,
+  "active": 311180,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Aetna Health, Inc.",
+   "Anthem Insurance Companies, Inc.",
+   "Geisinger Health Plan",
+   "Health Plan Of Nevada"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "STRATEGIC NON-MEDICAL SOLUTIONS LLC",
+   "STRATEGIC NON-MEDICAL SOLUTIONS, LL",
+   "MERCER HEALTH & BENEFITS ADMINISTRA"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-10",
+    "effective": "2027-01-09",
+    "kind": "Closure Permanent",
+    "n": 77,
+    "where": "18700 Ventura Boulevard, Suite 170  Tarzana CA 91356",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-11-10",
+    "effective": "2027-01-09",
+    "kind": "Closure Permanent",
+    "n": 62,
+    "where": "1850 South Grant Street  San Mateo CA 94402",
+    "county": "San Mateo County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "The Vons Companies Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "845 E. California St.  Pasadena CA 91106",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1042 Downey Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1042 Downey Way  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1149 S. Hill Street)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1149 S. Hill Street  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1150 S. Olive Street)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1150 S. Olive Street  Los Angeles CA 90015",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (12015 E Waterfront Dr.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "12015 E Waterfront Dr.  Playa Vista CA 90094",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (3649 McClintock Ave.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3649 McClintock Ave.  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (3740 McClintock Ave)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3740 McClintock Ave  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (4676 Admiralty Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "4676 Admiralty Way  Marina Del Rey CA 90292",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (746 W Adams Blvd.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "746 W Adams Blvd.  Los Angeles CA 90007",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (854 Downey Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "854 Downey Way  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (941 Bloom Walk)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "941 Bloom Walk  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "Constellis, LLC (29380 The Old Road)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "29380 The Old Road  Castaic CA 91310",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 128,
+  "warn_name_matched": "SYNOPSYS, INC.",
+  "ein_pn": "561546236-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "SYNOPSYS, INC.",
+  "sponsor_city": "Sunnyvale",
+  "sponsor_state": "CA",
+  "naics": "541519",
+  "participants": 4119,
+  "active": 4132,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Of The Northwest",
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "MERCER HEALTH AND BENEFITS ADMIN",
+   "GALLAGHER BENEFIT SERVICES, INC.",
+   "BUSINESSOLVER.COM, INC."
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-08-31",
+    "effective": "2026-12-16",
+    "kind": "Layoff Permanent",
+    "n": 128,
+    "where": "675 Almanor Ave  Sunnyvale CA 94085",
+    "county": "Santa Clara County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Synopsys, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "675 Almanor Ave  Sunnyvale CA 94085",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 116,
+  "warn_name_matched": "THE NEIL JONES FOOD COMPANY",
+  "ein_pn": "930238209-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "THE NEIL JONES FOOD COMPANY",
+  "sponsor_city": "Vancouver",
+  "sponsor_state": "WA",
+  "naics": "311400",
+  "participants": 542,
+  "active": 570,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Unitedhealthcare Insurance Company"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "MERCER HEALTH & BENEFITS, LLC",
+   "ALLIANT INSURANCE SERVICES, INC.",
+   "MERCER, INC."
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-14",
+    "effective": "2026-12-14",
+    "kind": "Layoff Temporary",
+    "n": 116,
+    "where": "2025 N Street  Firebaugh CA 93622",
+    "county": "Fresno County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "The Vons Companies Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "845 E. California St.  Pasadena CA 91106",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1042 Downey Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1042 Downey Way  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1149 S. Hill Street)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1149 S. Hill Street  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1150 S. Olive Street)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1150 S. Olive Street  Los Angeles CA 90015",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (12015 E Waterfront Dr.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "12015 E Waterfront Dr.  Playa Vista CA 90094",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (3649 McClintock Ave.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3649 McClintock Ave.  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (3740 McClintock Ave)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3740 McClintock Ave  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (4676 Admiralty Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "4676 Admiralty Way  Marina Del Rey CA 90292",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (746 W Adams Blvd.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "746 W Adams Blvd.  Los Angeles CA 90007",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (854 Downey Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "854 Downey Way  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (941 Bloom Walk)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "941 Bloom Walk  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "Constellis, LLC (29380 The Old Road)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "29380 The Old Road  Castaic CA 91310",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 114,
+  "warn_name_matched": "GATE GOURMET, INC.",
+  "ein_pn": "363333786-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "GATE GOURMET, INC.",
+  "sponsor_city": "Reston",
+  "sponsor_state": "VA",
+  "naics": "722300",
+  "participants": 9886,
+  "active": 8883,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "SF-confirmed (stop-loss contract on Schedule A)",
+  "medical_carriers": [
+   "Hmsa Health Plan"
+  ],
+  "stop_loss": [
+   "Cigna Health And Life Insurance Company And Affiliates",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ],
+  "brokers": [
+   "WILLIS TOWERS WATSON US LLC",
+   "WILLIS TOWERS WATSON US",
+   "ALIGHT HOLDING COMPANY LLC"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-19",
+    "effective": "2027-01-20",
+    "kind": "Layoff Permanent",
+    "n": 114,
+    "where": "6701 West Imperial Hwy  Los Angeles CA 90045",
+    "county": "Los Angeles County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Gate Gourmet, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "6701 West Imperial Hwy  Los Angeles CA 90045",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 107,
+  "warn_name_matched": "WEIL, GOTSHAL & MANGES LLP",
+  "ein_pn": "131456110-503",
+  "filing_year": 2025,
+  "sponsor_on_5500": "WEIL, GOTSHAL & MANGES LLP",
+  "sponsor_city": "New York",
+  "sponsor_state": "NY",
+  "naics": "541110",
+  "participants": 1819,
+  "active": 1737,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "SF-confirmed (stop-loss contract on Schedule A)",
+  "medical_carriers": [
+   "Cigna Health And Life Insurance Company",
+   "Kaiser Foundation Health Plan Inc."
+  ],
+  "stop_loss": [
+   "United Healthcare Insurance Company Of New York",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ],
+  "brokers": [
+   "EDGEWOOD PARTNERS INSURANCE CENTER",
+   "AMERICAN BENEFITS & COMPENSAT. SYS"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-10",
+    "effective": "2027-02-04",
+    "kind": "Closure Permanent",
+    "n": 22,
+    "where": "1999 Avenue of the Stars  Los Angeles CA 90067",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-11-10",
+    "effective": "2027-02-04",
+    "kind": "Closure Permanent",
+    "n": 7,
+    "where": "600 Montgomery Street, 32nd Floor  San Francisco CA 94111",
+    "county": "San Francisco County"
+   },
+   {
+    "notice": "2026-11-10",
+    "effective": "2027-02-04",
+    "kind": "Closure Permanent",
+    "n": 78,
+    "where": "201 Redwood Shores Parkway, 5th floor  Redwood Shores CA 94065",
+    "county": "San Mateo County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Weil, Gotshal & Manges LLP",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1999 Avenue of the Stars  Los Angeles CA 90067",
+    "county": null
+   },
+   {
+    "company": "Weil, Gotshal & Manges LLP",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "600 Montgomery Street, 32nd Floor  San Francisco CA 94111",
+    "county": null
+   },
+   {
+    "company": "Weil, Gotshal & Manges LLP",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "201 Redwood Shores Parkway, 5th floor  Redwood Shores CA 94065",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 106,
+  "warn_name_matched": "JVS SOCAL",
+  "ein_pn": "951691012-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "JVS SOCAL",
+  "sponsor_city": "Los Angeles",
+  "sponsor_state": "CA",
+  "naics": "624310",
+  "participants": 186,
+  "active": 287,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "GALLAGHER BENEFIT SERVICES",
+   "GALLAGHER BENEFIT SERVICES, INC.",
+   "GALLAGHER BENEFIT SERVICES, INC"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-27",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 63,
+    "where": "1050 E. Palmdale Blvd., Suite 204  Palmdale CA 93550",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-27",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 33,
+    "where": "21415 Plummer Street, Bldg. B  Chatsworth CA 91311",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-27",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 5,
+    "where": "27233 Camp Plenty Road  Canyon Country CA 91351",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-10-27",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 5,
+    "where": "4680 San Fernando Road  Glendale CA 91204",
+    "county": "Los Angeles County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "JVS SoCal",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1050 E. Palmdale Blvd., Suite 204  Palmdale CA 93550",
+    "county": null
+   },
+   {
+    "company": "JVS SoCal",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "21415 Plummer Street, Bldg. B  Chatsworth CA 91311",
+    "county": null
+   },
+   {
+    "company": "JVS SoCal",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "27233 Camp Plenty Road  Canyon Country CA 91351",
+    "county": null
+   },
+   {
+    "company": "JVS SoCal",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "4680 San Fernando Road  Glendale CA 91204",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 90,
+  "warn_name_matched": "EVERIDGE",
+  "ein_pn": "203688273-502",
+  "filing_year": 2025,
+  "sponsor_on_5500": "EVERIDGE",
+  "sponsor_city": "Plymouth",
+  "sponsor_state": "MN",
+  "naics": "333410",
+  "participants": 374,
+  "active": 0,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "SF-likely (no insured medical contract on Schedule A)",
+  "medical_carriers": [],
+  "stop_loss": null,
+  "brokers": [],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-25",
+    "effective": "2027-02-26",
+    "kind": "Closure Permanent",
+    "n": 90,
+    "where": "8886 White Oak Ave  Rancho Cucamonga CA 91730",
+    "county": "San Bernardino County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Everidge Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "8886 White Oak Ave  Rancho Cucamonga CA 91730",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 88,
+  "warn_name_matched": "ELLISON INSTITUTE, LLC",
+  "ein_pn": "843994143-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "ELLISON INSTITUTE, LLC",
+  "sponsor_city": "Los Angeles",
+  "sponsor_state": "CA",
+  "naics": "541700",
+  "participants": 134,
+  "active": 144,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Blue Cross Of California",
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "DIGITAL INSURANCE LLC",
+   "BEERE & PURVES INC",
+   "DIGITAL INSURANCE INC"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-04",
+    "effective": "2027-01-03",
+    "kind": "Layoff Permanent",
+    "n": 88,
+    "where": "12414 Exposition Boulevard  Los Angeles CA 90064",
+    "county": "Los Angeles County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Ellison Institute, LLC dba Ellison Medical Institute",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "12414 Exposition Boulevard  Los Angeles CA 90064",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 82,
+  "warn_name_matched": "SERVICENOW, INC.",
+  "ein_pn": "202056195-502",
+  "filing_year": 2025,
+  "sponsor_on_5500": "SERVICENOW, INC.",
+  "sponsor_city": "Santa Clara",
+  "sponsor_state": "CA",
+  "naics": "541519",
+  "participants": 14853,
+  "active": 14670,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan, Inc.",
+   "United Healthcare Insurance Company"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "WILLIS TOWERS WATSON INS SERVICES",
+   "WILLIS TOWERS WATSON US LLC",
+   "GALLAGHER BENEFIT SERVICES, INC."
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-13",
+    "effective": "2026-12-14",
+    "kind": "Layoff Permanent",
+    "n": 2,
+    "where": "2225 Lawson Lane  Santa Clara CA 95054",
+    "county": "Santa Clara County"
+   },
+   {
+    "notice": "2026-10-13",
+    "effective": "2026-12-14",
+    "kind": "Layoff Permanent",
+    "n": 18,
+    "where": "4801 Eastgate Mall  San Diego CA 92121",
+    "county": "San Diego County"
+   },
+   {
+    "notice": "2026-11-04",
+    "effective": "2027-01-04",
+    "kind": "Layoff Permanent",
+    "n": 37,
+    "where": "2225 Lawson Lane  Santa Clara CA 95054",
+    "county": "Santa Clara County"
+   },
+   {
+    "notice": "2026-11-04",
+    "effective": "2027-01-04",
+    "kind": "Layoff Permanent",
+    "n": 25,
+    "where": "4801 Eastgate Mall  San Diego CA 92121",
+    "county": "San Diego County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "ServiceNow, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "2225 Lawson Lane  Santa Clara CA 95054",
+    "county": null
+   },
+   {
+    "company": "ServiceNow, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "4801 Eastgate Mall  San Diego CA 92121",
+    "county": null
+   },
+   {
+    "company": "ServiceNow, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "2225 Lawson Lane  Santa Clara CA 95054",
+    "county": null
+   },
+   {
+    "company": "ServiceNow, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "4801 Eastgate Mall  San Diego CA 92121",
+    "county": null
+   },
+   {
+    "company": "ServiceNow, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "2225 Lawson Lane  Santa Clara CA 95054",
+    "county": null
+   },
+   {
+    "company": "ServiceNow, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "4801 Eastgate Mall  San Diego CA 92121",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 82,
+  "warn_name_matched": "COMCAST CORPORATION",
+  "ein_pn": "270000798-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "COMCAST CORPORATION",
+  "sponsor_city": "Philadelphia",
+  "sponsor_state": "PA",
+  "naics": "515210",
+  "participants": 102465,
+  "active": 90426,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Blue Cross Of California",
+   "Four Ever Life Insurance Co.",
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "AMERICAN BENEFITS & COMP SYS INC",
+   "WILLIS TOWERS WATSON US LLC",
+   "AMERICAN BENEFITS AND COMP SYS INC"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-29",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 82,
+    "where": "3011 Triad Drive  Livermore CA 94551",
+    "county": "Alameda County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Comcast",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3011 Triad Drive  Livermore CA 94551",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 78,
+  "warn_name_matched": "ZOLL MEDICAL CORPORATION",
+  "ein_pn": "042711626-502",
+  "filing_year": 2025,
+  "sponsor_on_5500": "ZOLL MEDICAL CORPORATION",
+  "sponsor_city": "Chelmsford",
+  "sponsor_state": "MA",
+  "naics": "339110",
+  "participants": 5338,
+  "active": 5427,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Hawaii Medical Service Association"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "BOSTON BENEFIT PARTNERS AN ALERA",
+   "BOSTON BENEFIT PARTNERS",
+   "MERCER HEALTH & BENEFIT LLC"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-08-11",
+    "effective": "2027-02-01",
+    "kind": "Closure Permanent",
+    "n": 78,
+    "where": "1100 Bird Center Drive  Palm Springs CA 92262",
+    "county": "Riverside County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "ZOLL Medical Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1100 Bird Center Drive  Palm Springs CA 92262",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 78,
+  "warn_name_matched": "CRINETICS PHARMACEUTICALS, INC.",
+  "ein_pn": "263744114-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "CRINETICS PHARMACEUTICALS, INC.",
+  "sponsor_city": "San Diego",
+  "sponsor_state": "CA",
+  "naics": "541700",
+  "participants": 415,
+  "active": 574,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Cigna Health And Life Insurance Company And Affiliates",
+   "Cigna Healthcare Of California"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "GALLAGHER BENEFIT SERVICES, INC.",
+   "IMG"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-03",
+    "effective": "2027-01-04",
+    "kind": "Layoff Permanent",
+    "n": 78,
+    "where": "6055 Lusk Blvd.  San Diego CA 92121",
+    "county": "San Diego County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Crinetics Pharmaceuticals, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "6055 Lusk Blvd.  San Diego CA 92121",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 71,
+  "warn_name_matched": "WEDGEWOOD VILLAGE PHARMACY, LLC",
+  "ein_pn": "811186519-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "WEDGEWOOD VILLAGE PHARMACY, LLC",
+  "sponsor_city": "Swedesboro",
+  "sponsor_state": "NJ",
+  "naics": "446110",
+  "participants": 989,
+  "active": 935,
+  "plan_year_begin": "2025-04-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "INNOVATIVE BENEFIT PLANNING, LLC",
+   "KISTLER TIFFANY BENEFITS GEN. AGENC",
+   "IMG"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-02",
+    "effective": "2027-01-04",
+    "kind": "Layoff Permanent",
+    "n": 71,
+    "where": "17 Great Oaks Boulevard  San Jose CA 95119",
+    "county": "Santa Clara County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Wedgewood Village Pharmacy, LLC",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "17 Great Oaks Boulevard  San Jose CA 95119",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 70,
+  "warn_name_matched": "LINKEDIN CORPORATION",
+  "ein_pn": "470912023-503",
+  "filing_year": 2025,
+  "sponsor_on_5500": "LINKEDIN CORPORATION",
+  "sponsor_city": "Sunnyvale",
+  "sponsor_state": "CA",
+  "naics": "541519",
+  "participants": 12386,
+  "active": 11218,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "SF-confirmed (stop-loss contract on Schedule A)",
+  "medical_carriers": [
+   "Cigna Health And Life Insurance Company",
+   "Kaiser Foundation Health Plan Inc",
+   "Kaiser Foundation Health Plan Of Hawaii"
+  ],
+  "stop_loss": [
+   "Anthem Blue Cross Life And Health Insurance Company",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ],
+  "brokers": [
+   "WILLIS TOWERS WATSON US LLC"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-19",
+    "effective": "2027-07-12",
+    "kind": "Layoff Permanent",
+    "n": 10,
+    "where": "222 Second Street  San Francisco CA 94105",
+    "county": "San Francisco County"
+   },
+   {
+    "notice": "2026-11-19",
+    "effective": "2027-07-12",
+    "kind": "Layoff Permanent",
+    "n": 19,
+    "where": "1000 W. Maude Avenue  Sunnyvale CA 94085",
+    "county": "Santa Clara County"
+   },
+   {
+    "notice": "2026-11-19",
+    "effective": "2027-07-12",
+    "kind": "Layoff Permanent",
+    "n": 41,
+    "where": "700 E. Middlefield Road  Mountain View CA 94043",
+    "county": "Santa Clara County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "LinkedIn Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "222 Second Street  San Francisco CA 94105",
+    "county": null
+   },
+   {
+    "company": "LinkedIn Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1000 W. Maude Avenue  Sunnyvale CA 94085",
+    "county": null
+   },
+   {
+    "company": "LinkedIn Corporation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "700 E. Middlefield Road  Mountain View CA 94043",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 67,
+  "warn_name_matched": "CRUNCHBASE, INC.",
+  "ein_pn": "471679370-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "CRUNCHBASE, INC.",
+  "sponsor_city": "San Francisco",
+  "sponsor_state": "CA",
+  "naics": "519100",
+  "participants": 176,
+  "active": 162,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan Inc",
+   "Kaiser Foundation Health Plan Inc."
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "CHAMPION BENEFITS AN ALERA GROUP",
+   "ALERA GROUP, INC.",
+   "GCG FINANCIAL"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-18",
+    "effective": "2027-01-17",
+    "kind": "Layoff Permanent",
+    "n": 67,
+    "where": "564 Market Street, Suite 500  San Francisco CA 94104",
+    "county": "San Francisco County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Crunchbase, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "564 Market Street, Suite 500  San Francisco CA 94104",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 59,
+  "warn_name_matched": "WORLDWIDE FLIGHT SERVICES, INC.",
+  "ein_pn": "751932711-506",
+  "filing_year": 2025,
+  "sponsor_on_5500": "WORLDWIDE FLIGHT SERVICES, INC.",
+  "sponsor_city": "Irving",
+  "sponsor_state": "TX",
+  "naics": "488100",
+  "participants": 10871,
+  "active": 11114,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan, Inc.",
+   "Zurich American Insurance Company"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "LOCKTON COMPANIES, LLC",
+   "LOCKTON SPECIALTIES, LLC",
+   "HOORAY HEALTH, LLC"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-29",
+    "effective": "2027-01-04",
+    "kind": "Layoff Permanent",
+    "n": 59,
+    "where": "3225 North Harbor Drive  San Diego CA 92101",
+    "county": "San Diego County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "GXO Logistics Worldwide, LLC",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "7010 Cajon Blvd.  San Bernardino CA 92407",
+    "county": null
+   },
+   {
+    "company": "Worldwide Flight Services, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3225 North Harbor Drive  San Diego CA 92101",
+    "county": null
+   },
+   {
+    "company": "Illumina, Inc. Worldwide Headquarters",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "5200 Illumina Way  San Diego CA 92122",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 58,
+  "warn_name_matched": "STEP UP ON SECOND STREET, INC.",
+  "ein_pn": "954109386-501",
+  "filing_year": 2024,
+  "sponsor_on_5500": "STEP UP ON SECOND STREET, INC.",
+  "sponsor_city": "Santa Monica",
+  "sponsor_state": "CA",
+  "naics": "624200",
+  "participants": 419,
+  "active": 469,
+  "plan_year_begin": "2024-07-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan Inc.",
+   "Unitedhealthcare Insurance Company"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "HILLCREST INSURANCE SERVICES, INC.",
+   "VARIOUS - SEE ATTACHED",
+   "ENROLLEASE, INC. DBA EASECENTRAL"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-30",
+    "effective": "2027-01-31",
+    "kind": "Layoff Permanent",
+    "n": 58,
+    "where": "290 North D Street  San Bernardino CA 92401",
+    "county": "San Bernardino County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Step Up on Second Street, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "290 North D Street  San Bernardino CA 92401",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 52,
+  "warn_name_matched": "MENZIES AVIATION USA, INC",
+  "ein_pn": "231707864-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "MENZIES AVIATION USA, INC",
+  "sponsor_city": "Grapevine",
+  "sponsor_state": "TX",
+  "naics": "488100",
+  "participants": 3630,
+  "active": 3919,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan, Inc."
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "LOCKTON COMPANIES, LLC",
+   "LOCKTON SPECIALTIES, LLC"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-13",
+    "effective": "2027-01-01",
+    "kind": "Layoff Permanent",
+    "n": 12,
+    "where": "1 World Way  Los Angeles CA 90045",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-12-02",
+    "effective": "2027-01-31",
+    "kind": "Layoff Permanent",
+    "n": 40,
+    "where": "1 World Way  Los Angeles CA 90045",
+    "county": "Los Angeles County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Menzies Aviation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1 World Way  Los Angeles CA 90045",
+    "county": null
+   },
+   {
+    "company": "Menzies Aviation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1 World Way  Los Angeles CA 90045",
+    "county": null
+   },
+   {
+    "company": "Menzies Aviation",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1 World Way  Los Angeles CA 90045",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 43,
+  "warn_name_matched": "RALEY'S",
+  "ein_pn": "941316611-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "RALEY'S",
+  "sponsor_city": "West Sacramento",
+  "sponsor_state": "CA",
+  "naics": "445110",
+  "participants": 4004,
+  "active": 4101,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan Inc."
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "EDGEWOOD PARTNERS INSURANCE CENTER"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-28",
+    "effective": "2026-12-10",
+    "kind": "Closure Permanent",
+    "n": 40,
+    "where": "157 N. McDowell Blvd  Petaluma CA 94954",
+    "county": "Sonoma County"
+   },
+   {
+    "notice": "2026-10-28",
+    "effective": "2026-12-13",
+    "kind": "Closure Permanent",
+    "n": 3,
+    "where": "100 Raley's Town Ctr  Rohnert Park CA 94928",
+    "county": "Sonoma County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Raley's Store No. 336",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "2400 Sand Creek Rd.  Brentwood CA 94513",
+    "county": null
+   },
+   {
+    "company": "Raley's",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "157 N. McDowell Blvd  Petaluma CA 94954",
+    "county": null
+   },
+   {
+    "company": "Raley's",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "100 Raley's Town Ctr  Rohnert Park CA 94928",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 41,
+  "warn_name_matched": "THE AES CORPORATION",
+  "ein_pn": "113723753-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "THE AES CORPORATION",
+  "sponsor_city": "Arlington",
+  "sponsor_state": "VA",
+  "naics": "221100",
+  "participants": 5505,
+  "active": 3939,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "SF-confirmed (stop-loss contract on Schedule A)",
+  "medical_carriers": [
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan, Inc.",
+   "Unitedhealthcare Insurance Company"
+  ],
+  "stop_loss": [
+   "Sun Life Assurance Company Of Canada",
+   "2025-01-01",
+   "2025-12-31",
+   0
+  ],
+  "brokers": [
+   "WILLIS TOWERS WATSON US LLC",
+   "WEX HEALTH, INC.",
+   "WILLIS TOWERS WATSON"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-03",
+    "effective": "2027-01-06",
+    "kind": "Layoff Permanent",
+    "n": 28,
+    "where": "690 N Studebaker Road  Long Beach CA 90803",
+    "county": "Los Angeles County"
+   },
+   {
+    "notice": "2026-11-03",
+    "effective": "2027-01-06",
+    "kind": "Layoff Permanent",
+    "n": 13,
+    "where": "21730 Newland Street  Huntington Beach CA 92646",
+    "county": "Orange County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "The Vons Companies Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "845 E. California St.  Pasadena CA 91106",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1042 Downey Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1042 Downey Way  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1149 S. Hill Street)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1149 S. Hill Street  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (1150 S. Olive Street)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1150 S. Olive Street  Los Angeles CA 90015",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (12015 E Waterfront Dr.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "12015 E Waterfront Dr.  Playa Vista CA 90094",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (3649 McClintock Ave.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3649 McClintock Ave.  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (3740 McClintock Ave)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3740 McClintock Ave  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (4676 Admiralty Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "4676 Admiralty Way  Marina Del Rey CA 90292",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (746 W Adams Blvd.)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "746 W Adams Blvd.  Los Angeles CA 90007",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (854 Downey Way)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "854 Downey Way  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "University of Southern California (941 Bloom Walk)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "941 Bloom Walk  Los Angeles CA 90089",
+    "county": null
+   },
+   {
+    "company": "Constellis, LLC (29380 The Old Road)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "29380 The Old Road  Castaic CA 91310",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 40,
+  "warn_name_matched": "AVIDITY BIOSCIENCES, INC",
+  "ein_pn": "461336960-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "AVIDITY BIOSCIENCES, INC",
+  "sponsor_city": "San Diego",
+  "sponsor_state": "CA",
+  "naics": "541700",
+  "participants": 369,
+  "active": 506,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "SF-likely (no insured medical contract on Schedule A)",
+  "medical_carriers": [],
+  "stop_loss": null,
+  "brokers": [
+   "MARSH & MCLENNAN AGENCY LLC",
+   "RJF AGENCIES, INC.",
+   "MARSH & MCLENNAN"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-29",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 40,
+    "where": "3020 Callan Road  San Diego CA 92121",
+    "county": "San Diego County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Avidity Biosciences, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3020 Callan Road  San Diego CA 92121",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 31,
+  "warn_name_matched": "ENDEAVORS",
+  "ein_pn": "237223078-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "ENDEAVORS",
+  "sponsor_city": "San Antonio",
+  "sponsor_state": "TX",
+  "naics": "624100",
+  "participants": 1443,
+  "active": 1470,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Unitedhealthcare Insurance Company"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "GALLAGHER BENEFIT SERVICES INC.",
+   "HIGGINBOTHAM INSURANCE AGENCY, INC."
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-29",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 31,
+    "where": "2300 Boswell Road  Chula Vista CA 91914",
+    "county": "San Diego County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Endeavors",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "2300 Boswell Road  Chula Vista CA 91914",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 25,
+  "warn_name_matched": "HD SUPPLY, INC",
+  "ein_pn": "752007383-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "HD SUPPLY, INC",
+  "sponsor_city": "Atlanta",
+  "sponsor_state": "GA",
+  "naics": "423990",
+  "participants": 11009,
+  "active": 11234,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Inc"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "EDGEWOOD PARTNERS INSURANCE CENTER",
+   "EPIC",
+   "STEATH PARTNER GROUP"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-13",
+    "effective": "2027-01-15",
+    "kind": "Closure Permanent",
+    "n": 25,
+    "where": "1110 E Mill Street  San Bernardino CA 92408",
+    "county": "San Bernardino County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "HD Supply",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1110 E Mill Street  San Bernardino CA 92408",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 14,
+  "warn_name_matched": "RTX CORPORATION",
+  "ein_pn": "060570975-503",
+  "filing_year": 2025,
+  "sponsor_on_5500": "RTX CORPORATION",
+  "sponsor_city": "Farmington",
+  "sponsor_state": "CT",
+  "naics": "336410",
+  "participants": 77684,
+  "active": 65130,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Cigna Health And Life Insurance Company",
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Of Colorado",
+   "Kaiser Foundation Health Plan Of Georgia, Inc."
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "WILLIS TOWERS WATSON US LLC",
+   "ALIGHT SOLUTIONS LLC",
+   "WILLIS TOWERS WATSON NORTHEAST INC"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-29",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 14,
+    "where": "2000 E  El Segundo CA 90245",
+    "county": "Los Angeles County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "RTX",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "2012 E El Segundo Blvd BLDG E07  El Segundo CA 90245",
+    "county": null
+   },
+   {
+    "company": "RTX",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "2000 E El Segundo Blvd  El Segundo CA 90245",
+    "county": null
+   },
+   {
+    "company": "RTX",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "2000 E  El Segundo CA 90245",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 13,
+  "warn_name_matched": "ECONOLITE CONTROL PRODUCTS",
+  "ein_pn": "953196532-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "ECONOLITE CONTROL PRODUCTS",
+  "sponsor_city": "Anaheim",
+  "sponsor_state": "CA",
+  "naics": "335900",
+  "participants": 292,
+  "active": 291,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan Inc.",
+   "Kaiser Foundation Health Plan Of Colorado",
+   "United Healthcare Insurance Company"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "HUB INTERNATIONAL INS SVCS INC.",
+   "HUB INTERNATIONAL OF CA INSURANCE"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-30",
+    "effective": "2026-12-31",
+    "kind": "Layoff Permanent",
+    "n": 13,
+    "where": "1250 N Tustin Ave  Anaheim CA 92807",
+    "county": "Orange County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Econolite Control Products, Inc.",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1250 N Tustin Ave  Anaheim CA 92807",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 12,
+  "warn_name_matched": "CAYUGA HOME FOR CHILDREN",
+  "ein_pn": "150532087-520",
+  "filing_year": 2025,
+  "sponsor_on_5500": "CAYUGA HOME FOR CHILDREN",
+  "sponsor_city": "Auburn",
+  "sponsor_state": "NY",
+  "naics": "624100",
+  "participants": 1256,
+  "active": 1272,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "SF-likely (no insured medical contract on Schedule A)",
+  "medical_carriers": [],
+  "stop_loss": null,
+  "brokers": [
+   "GALLAGHER BENEFIT SERVICES, INC.",
+   "BSC AGENCY, LLC"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-10-05",
+    "effective": "2027-01-04",
+    "kind": "Closure Permanent",
+    "n": 12,
+    "where": "8616 La Tijera Boulevard  Los Angeles CA 90045",
+    "county": "Los Angeles County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Cayuga Home for Children",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "8616 La Tijera Boulevard  Los Angeles CA 90045",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 10,
+  "warn_name_matched": "BLUE DIAMOND GROWERS",
+  "ein_pn": "940355780-501",
+  "filing_year": 2025,
+  "sponsor_on_5500": "BLUE DIAMOND GROWERS",
+  "sponsor_city": "Sacramento",
+  "sponsor_state": "CA",
+  "naics": "111300",
+  "participants": 1541,
+  "active": 1038,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Kaiser Foundation Health Plan, Inc.",
+   "Sutter Health Plan",
+   "United Healthcare Of California"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "VARIOUS - SEE ATTAHCED",
+   "ALLIANT INSURANCE SERVICES, INC."
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-20",
+    "effective": "2027-01-29",
+    "kind": "Closure Permanent",
+    "n": 10,
+    "where": "1802 C Street  Sacramento CA 95811",
+    "county": "Sacramento County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Blue Diamond Growers",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1802 C Street  Sacramento CA 95811",
+    "county": null
+   },
+   {
+    "company": "Blue Shield of California",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "601 12th Street  Oakland CA 94607",
+    "county": null
+   },
+   {
+    "company": "Blue Shield of California (Building C)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "4203 Town Center Blvd., Building C  El Dorado Hills CA 95762",
+    "county": null
+   },
+   {
+    "company": "Blue Shield of California (Building B)",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "4203 Town Center Blvd., Building B  El Dorado Hills CA 95672",
+    "county": null
+   },
+   {
+    "company": "Blue Shield of California",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3840 Kilroy Airport Way  Long Beach CA 90806",
+    "county": null
+   },
+   {
+    "company": "Blue Shield of California",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "6300 Canoga Avenue  Woodland Hills CA 91367",
+    "county": null
+   },
+   {
+    "company": "Blue Shield of California",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3300 Zinfandel Drive  Rancho Cordova CA 95670",
+    "county": null
+   },
+   {
+    "company": "Blue Shield of California",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3131 Camino Del Rio, Suite #1300  San Diego CA 92108",
+    "county": null
+   },
+   {
+    "company": "Blue Shield of California",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "3021 Reynolds Ranch Parkway  Lodi CA 95240",
+    "county": null
+   },
+   {
+    "company": "Blue Diamond Growers",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1802 C Street  Sacramento CA 95811",
+    "county": null
+   },
+   {
+    "company": "Blue Diamond Growers",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "1802 C Street  Sacramento CA 95811",
+    "county": null
+   },
+   {
+    "company": "Blue Shield of CA - Oakland",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "601 12th Street  Oakland CA 94607",
+    "county": null
+   }
+  ]
+ },
+ {
+  "rank_people_ahead": 4,
+  "warn_name_matched": "CORTEVA AGRISCIENCE LLC",
+  "ein_pn": "351781118-502",
+  "filing_year": 2025,
+  "sponsor_on_5500": "CORTEVA AGRISCIENCE LLC",
+  "sponsor_city": "Wilmington",
+  "sponsor_state": "DE",
+  "naics": "325900",
+  "participants": 10727,
+  "active": 9484,
+  "plan_year_begin": "2025-01-01",
+  "funding_label": "insured medical contract on Schedule A (not provably self-funded)",
+  "medical_carriers": [
+   "Four Ever Life Insurance Company",
+   "Hawaii Medical Service Association",
+   "Kaiser Foundation Health Plan Inc",
+   "Metropolitan Life Insurance Company"
+  ],
+  "stop_loss": null,
+  "brokers": [
+   "MERCER HEALTH AND BENEFITS ADMIN",
+   "MERCER HEALTH AND BENEFITS, LLC",
+   "ALIGHT SOLUTIONS"
+  ],
+  "notices_ahead": [
+   {
+    "notice": "2026-11-12",
+    "effective": "2027-01-08",
+    "kind": "Closure Permanent",
+    "n": 4,
+    "where": "901 Loveridge Road  Pittsburg CA 94565",
+    "county": "Contra Costa County"
+   }
+  ],
+  "raw_warn_rows_with_same_first_word": [
+   {
+    "company": "Corteva Agriscience LLC",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "901 Loveridge Road  Pittsburg CA 94565",
+    "county": null
+   },
+   {
+    "company": "Corteva Agriscience LLC",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "901 Loveridge Road  Pittsburg CA 94565",
+    "county": null
+   },
+   {
+    "company": "Corteva Agriscience LLC",
+    "notice": null,
+    "effective": null,
+    "kind": null,
+    "n": null,
+    "address": "901 Loveridge Road  Pittsburg CA 94565",
+    "county": null
+   }
+  ]
+ }
+]
