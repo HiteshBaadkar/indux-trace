@@ -1,4 +1,4 @@
-"""TRACE step 4: the client dashboard, rendered from out/<slug>/accounts.json. Self-contained HTML (data inlined).
+"""Tracer step 4: the client dashboard, rendered from out/<slug>/accounts.json. Self-contained HTML (data inlined).
 Run: python3 dashboard.py <slug>   -> out/<slug>/dashboard/index.html
 """
 import sys, json
@@ -8,13 +8,13 @@ O = ROOT / 'out' / slug
 data = json.loads((O / 'accounts.json').read_text())
 cfg = json.loads((ROOT / 'clients' / f'{slug}.json').read_text())
 digest = (O / 'digest.html').read_text() if (O / 'digest.html').exists() else ''
-logo = (ROOT.parent / 'brand/trace-logo.svg').read_text().replace('<svg ', '<svg class="logo" role="img" aria-label="TRACE by Indux Studio" ', 1)
-icon = (ROOT.parent / 'brand/trace-icon.svg').read_text()
+logo = (ROOT.parent / 'brand/tracer-logo.svg').read_text().replace('<svg ', '<svg class="logo" role="img" aria-label="Tracer by Indux Studio" ', 1)
+icon = (ROOT.parent / 'brand/tracer-icon.svg').read_text()
 D = (O / 'dashboard'); D.mkdir(exist_ok=True)
 (D / 'favicon.svg').write_text(icon)
 
 HTML = r'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow"><title>TRACE · __CLIENT__</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex, nofollow"><title>Tracer · __CLIENT__</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 :root{--bg:#f4f5f7;--panel:#fff;--ink:#0f1b2d;--muted:#5d6574;--line:#e2e5ea;--gold:#c99a3b;--good:#1f7a4d;--warn:#a35a12;--chip:#eef1f5;--sel:#fbf6ea;--shadow:0 1px 2px rgb(15 27 45/.06),0 6px 18px rgb(15 27 45/.07)}
@@ -28,7 +28,7 @@ nav{border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direc
 nav button{all:unset;cursor:pointer;padding:11px 12px;border-radius:8px;min-height:22px}nav button[aria-current=page]{background:var(--sel);font-weight:600}nav button:hover{background:var(--chip)}
 main{padding:16px;min-width:0}.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .tools input,.tools select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px}.tools input{flex:1 1 220px}
-.chip{all:unset;cursor:pointer;font-size:13px;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);min-height:24px;line-height:24px}.chip[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chip{all:unset;cursor:pointer;font-size:13px;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);min-height:24px;line-height:24px;box-sizing:border-box;min-width:44px;text-align:center}.chip[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .btn{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:10px 14px;border-radius:8px;background:var(--ink);color:var(--panel);min-height:24px;line-height:24px}.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 .btn:active,.chip:active{transform:scale(.98)}
 .split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
@@ -54,20 +54,20 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr.ro
 <main>
 <section class="view" id="v-acc">
  <div class="tools"><input id="q" type="search" placeholder="Search company, city, broker" aria-label="Search">
- <select id="sort" aria-label="Sort"><option value="score">TRACE score</option><option value="leaving">People leaving</option><option value="date">Newest signal</option><option value="fit">Fit</option></select>
+ <select id="sort" aria-label="Sort"><option value="score">Tracer score</option><option value="leaving">People leaving</option><option value="date">Newest signal</option><option value="fit">Fit</option></select>
  <span id="chips"></span><button class="btn ghost" id="csv">Export CSV</button></div>
  <div class="split"><div class="card" style="overflow-x:auto"><table><thead><tr><th>Score</th><th>Company</th><th>Signals</th><th class="hide-s">Latest</th><th class="n">Leaving</th><th class="hide-s">Status</th></tr></thead><tbody id="rows"></tbody></table></div>
  <aside class="card detail" id="det" aria-live="polite"></aside></div>
 </section>
-<section class="view" id="v-dig" hidden><div class="card" style="padding:18px;max-width:680px">__DIGEST__</div></section>
-<section class="view" id="v-set" hidden><div class="card" style="padding:18px;max-width:720px"><b>What TRACE watches for you</b><p class="muted">__SIGNALS__</p>
+<section class="view" id="v-dig" hidden><div class="card" style="padding:18px;max-width:680px;background:#fff;color-scheme:light">__DIGEST__</div></section>
+<section class="view" id="v-set" hidden><div class="card" style="padding:18px;max-width:720px"><b>What Tracer watches for you</b><p class="muted">__SIGNALS__</p>
 <b>Reference customers</b><p class="muted">__REFS__</p><b>Scoring</b><p class="muted">45% signal (strength and timing), 35% scale (people affected), 20% fit to your reference customers. Every account is checked twice before it reaches you; anything marked "needs check" is still in review.</p></div></section>
 </main></div>
 <script>
 const D=__DATA__, PLAY=__PLAY__;
 const LBL={warn_layoff:'WARN layoff',warn_closure:'WARN closure',sec_restructuring:'SEC restructuring',sec_bankruptcy:'SEC bankruptcy',sec_acquisition:'SEC acquisition',news_layoff:'News: layoffs',news_closure:'News: closure',news_bankruptcy:'News: bankruptcy',news_acquisition:'News: deal',plan_shrink:'Plan shrank',plan_growth:'Plan grew'};
-const st=(()=>{try{return JSON.parse(localStorage.getItem('trace-'+D.client)||'{}')}catch(e){return{}}})();
-const save=()=>{try{localStorage.setItem('trace-'+D.client,JSON.stringify(st))}catch(e){}};
+const st=(()=>{try{return JSON.parse(localStorage.getItem('tracer-'+D.client)||'{}')}catch(e){return{}}})();
+const save=()=>{try{localStorage.setItem('tracer-'+D.client,JSON.stringify(st))}catch(e){}};
 const A=D.accounts.map((a,i)=>({...a,i,latest:a.events.map(e=>e.effective||e.date).sort().slice(-1)[0],types:[...new Set(a.events.map(e=>e.type))]}));
 const fd=s=>s?new Date(s.slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
 const money=n=>'$'+Math.round(n).toLocaleString('en-US');
@@ -86,7 +86,7 @@ function render(){const L=list();if(!L.find(a=>a.i===sel)&&L.length)sel=L[0].i;
  det(A[sel]);}
 function play(a){const e=a.events.slice(-1)[0];return PLAY.replace('{event}',e.title).replace('{company}',a.name).replace('{leaving}',a.leaving?a.leaving.toLocaleString('en-US')+' people':'the people affected');}
 function det(a){const el=document.getElementById('det');if(!a){el.innerHTML='';return}
- el.innerHTML=`<span class="muted">TRACE score ${a.score}${a.fit!=null?' · fit '+a.fit:''}</span><h2>${a.name}</h2><div class="muted">${a.city||''}, ${a.state||''}${a.ticker?' · '+a.ticker:''}</div>
+ el.innerHTML=`<span class="muted">Tracer score ${a.score}${a.fit!=null?' · fit '+a.fit:''}</span><h2>${a.name}</h2><div class="muted">${a.city||''}, ${a.state||''}${a.ticker?' · '+a.ticker:''}</div>
  ${a.review?`<div class="alert">Needs check: ${a.review}</div>`:''}
  ${a.cover?`<div class="money"><b>${money(a.cover)}</b> <span class="muted">3 months of cover, ${a.leaving.toLocaleString('en-US')} leaving</span></div>`:''}
  <b>Timeline</b><ul class="tl">${a.events.map(e=>`<li><span class="d">${fd(e.date)}${e.effective?' → effective '+fd(e.effective):''}</span><br>${e.url?`<a href="${e.url}" target="_blank" rel="noopener">${e.title}</a>`:e.title}<span class="conf">${e.source} · ${e.confidence||''}</span></li>`).join('')}</ul>
@@ -102,8 +102,8 @@ document.getElementById('chips').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('q').oninput=render;document.getElementById('sort').onchange=render;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v)});
 document.getElementById('csv').onclick=()=>{const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const rows=[['Company name','City','State/Region','TRACE score','Fit','Signals','Latest date','People leaving','Plan participants','Firms paid on plan','Status','Sources']].concat(list().map(a=>[a.name,a.city,a.state,a.score,a.fit??'',a.types.map(t=>LBL[t]||t).join('; '),a.latest,a.leaving||'',a.people,a.firms.join('; '),st[a.name]||'New',[...new Set(a.events.map(e=>e.url).filter(Boolean))].join(' | ')]));
- const u=URL.createObjectURL(new Blob([rows.map(r=>r.map(esc).join(',')).join('\n')],{type:'text/csv'}));const l=document.createElement('a');l.href=u;l.download='trace-'+D.client.toLowerCase()+'.csv';document.body.appendChild(l);l.click();l.remove();URL.revokeObjectURL(u)};
+ const rows=[['Company name','City','State/Region','Tracer score','Fit','Signals','Latest date','People leaving','Plan participants','Firms paid on plan','Status','Sources']].concat(list().map(a=>[a.name,a.city,a.state,a.score,a.fit??'',a.types.map(t=>LBL[t]||t).join('; '),a.latest,a.leaving||'',a.people,a.firms.join('; '),st[a.name]||'New',[...new Set(a.events.map(e=>e.url).filter(Boolean))].join(' | ')]));
+ const u=URL.createObjectURL(new Blob([rows.map(r=>r.map(esc).join(',')).join('\n')],{type:'text/csv'}));const l=document.createElement('a');l.href=u;l.download='tracer-'+D.client.toLowerCase()+'.csv';document.body.appendChild(l);l.click();l.remove();URL.revokeObjectURL(u)};
 render();
 </script></body></html>'''
 sig_labels = {'warn_layoff': 'state WARN layoff notices', 'warn_closure': 'state WARN closure notices', 'sec_restructuring': 'SEC 8-K restructuring filings (Item 2.05)',
@@ -112,6 +112,6 @@ sig_labels = {'warn_layoff': 'state WARN layoff notices', 'warn_closure': 'state
 html = (HTML.replace('__DATA__', json.dumps(data)).replace('__PLAY__', json.dumps(cfg.get('play', 'Saw: {event}. Worth 15 minutes?')))
         .replace('__CLIENT__', cfg['name']).replace('__PRODUCT__', cfg.get('product', '')).replace('__GEN__', data['generated']).replace('__N__', str(len(data['accounts'])))
         .replace('__LOGO__', logo).replace('__DIGEST__', digest).replace('__SIGNALS__', ', '.join(sig_labels.get(s, s) for s in cfg['signals']))
-        .replace('__REFS__', f"{data['reference_customers']} matched" if data['reference_customers'] else 'None yet. Send us 10 to 20 of your best customers and TRACE scores every account against them.'))
+        .replace('__REFS__', f"{data['reference_customers']} matched" if data['reference_customers'] else 'None yet. Send us 10 to 20 of your best customers and Tracer scores every account against them.'))
 (D / 'index.html').write_text(html)
 print('dashboard', D / 'index.html', len(html), 'bytes | dashes', sum(ch in '–—' for ch in html))

@@ -5,10 +5,10 @@ __pycache__/
 *.log
 
 # Rebuilt by the scripts (see README): never commit
-trace/trace.db
-trace/trace.db-*
-trace/cache/
-trace/out/
+tracer/tracer.db
+tracer/tracer.db-*
+tracer/cache/
+tracer/out/
 data/dol-raw/
 data/hist/
 

@@ -8,7 +8,7 @@ Run: python3 engine/make_gi_sample_v2.py
 import json, re, sys, collections
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'trace'))
+sys.path.insert(0, str(ROOT / 'tracer'))
 from common import HIST
 CSS = (ROOT / 'engine/sample.css').read_text()
 DOL = 'https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets'

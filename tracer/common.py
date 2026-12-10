@@ -1,17 +1,17 @@
-"""TRACE shared helpers: paths, name normalisation, the graph database schema."""
+"""Tracer shared helpers: paths, name normalisation, the graph database schema."""
 import os, re, sqlite3, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PIPE = ROOT.parent
-# Form 5500 yearly extracts (built by data/build_history.py). Order: $TRACE_HIST, then data/hist in this repo,
+# Form 5500 yearly extracts (built by data/build_history.py). Order: $TRACER_HIST, then data/hist in this repo,
 # then the original location on Hitesh's Mac.
-HIST = Path(os.environ['TRACE_HIST']) if os.environ.get('TRACE_HIST') else next(
+HIST = Path(os.environ['TRACER_HIST']) if os.environ.get('TRACER_HIST') else next(
     (h for h in (PIPE / 'data/hist', PIPE.parent / 'US HealthCenter lead/leads/hist') if h.exists()), PIPE / 'data/hist')
-DB = ROOT / 'trace.db'
+DB = ROOT / 'tracer.db'
 CACHE = ROOT / 'cache'; CACHE.mkdir(exist_ok=True)
 TODAY = datetime.date.today()
-UA = 'TRACE research (Indux Studio)'
+UA = 'Tracer research (Indux Studio)'
 
 STOP = r'\b(INC|LLC|L L C|CO|CORP|CORPORATION|COMPANY|LTD|LP|LLP|THE|OF|AND|DBA|HOLDINGS|GROUP|USA|US|AMERICA|NA|N A|PLLC|PC|P C|INCORPORATED|DE|NEW)\b'
 

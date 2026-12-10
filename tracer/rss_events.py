@@ -1,4 +1,4 @@
-"""TRACE step 2c: news events from trade-press RSS (Industry Dive titles, TechCrunch layoffs, PR Newswire).
+"""Tracer step 2c: news events from trade-press RSS (Industry Dive titles, TechCrunch layoffs, PR Newswire).
 Feeds only carry their newest items, so this runs daily and keeps every item it has seen (table rss_item) to build history.
 Company matching is strict: the employer's full normalised name must appear in the headline itself as whole words;
 one-word names need 6+ letters and must not be dictionary words; names made only of ordinary words count only when the

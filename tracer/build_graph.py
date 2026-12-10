@@ -1,4 +1,4 @@
-"""TRACE step 1: the company graph.
+"""Tracer step 1: the company graph.
 One node per employer (EIN) from the 2024 and 2025 Form 5500 health-plan extracts, with its primary plan, the firms paid on it,
 strict funding labels, and dated events: WARN notices (matched with confidence and reviewer labels) and plan changes.
 Run: python3 build_graph.py [--warn path.xlsx ...]

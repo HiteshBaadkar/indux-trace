@@ -1,4 +1,4 @@
-"""TRACE step 2b: dated news events for the accounts a client will see (GDELT DOC API, free; max one request per 5 seconds).
+"""Tracer step 2b: dated news events for the accounts a client will see (GDELT DOC API, free; max one request per 5 seconds).
 Headlines are classified by keyword into event types and stored as 'headline, verify' until a reviewer checks them.
 Run: python3 news_events.py <slug>   (reads out/<slug>/accounts.json, then re-run client_run.py)
 """

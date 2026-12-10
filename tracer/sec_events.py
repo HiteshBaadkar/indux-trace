@@ -1,4 +1,4 @@
-"""TRACE step 2a: early-warning events from SEC 8-K filings, linked to employers by EIN (exact, no name guessing).
+"""Tracer step 2a: early-warning events from SEC 8-K filings, linked to employers by EIN (exact, no name guessing).
 Items: 2.05 exit or disposal costs (restructuring / layoffs), 1.03 bankruptcy, 2.01 completed acquisition or disposition.
 Run: python3 sec_events.py [start YYYY-MM-DD] [end YYYY-MM-DD]
 """

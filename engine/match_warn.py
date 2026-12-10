@@ -2,8 +2,8 @@
 import json, re, sys, collections, datetime
 from pathlib import Path
 from xlsx import sheets
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'trace'))
-from common import HIST as H   # same lookup as TRACE: $TRACE_HIST, data/hist, then the original folder
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tracer'))
+from common import HIST as H   # same lookup as Tracer: $TRACER_HIST, data/hist, then the original folder
 STOP = r'\b(INC|LLC|L L C|CO|CORP|CORPORATION|COMPANY|LTD|LP|LLP|THE|OF|AND|DBA|HOLDINGS|GROUP|USA|US|AMERICA|NA|N A|PLLC|PC|P C)\b'
 def norm(s):
     s = re.sub(r'[^A-Z0-9 ]', ' ', s.upper().split(' DBA ')[0])

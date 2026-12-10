@@ -1,5 +1,5 @@
-"""TRACE preview for the team: how it works (flowchart), TRACE vs BenefitFlow, and a clickable mock-up of the client dashboard.
-Data: the double-checked When sample (verify/review_A.md, review_B.md). Writes dist/index.html, dist/robots.txt, dist/_headers.
+"""Tracer preview for the team: how it works (flowchart), Tracer vs BenefitFlow, and a clickable mock-up of the client dashboard.
+Data: the double-checked When sample (verify/review_A.md, review_B.md). Writes dist/index.html, dist/robots.txt, dist/_headers, dist/favicon.svg.
 """
 import json
 from pathlib import Path
@@ -12,7 +12,8 @@ HTML = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>TRACE Preview</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Tracer Preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -65,7 +66,7 @@ nav.side button:hover{background:var(--chip)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .tools input,.tools select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px}
 .tools input{flex:1 1 220px}
-.chipb{all:unset;cursor:pointer;font-size:13px;padding:9px 12px;border-radius:999px;border:1px solid var(--line);min-height:24px;line-height:24px}
+.chipb{all:unset;cursor:pointer;font-size:13px;padding:9px 12px;border-radius:999px;border:1px solid var(--line);min-height:24px;line-height:24px;box-sizing:border-box;min-width:44px;text-align:center}
 .chipb[aria-pressed=true]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
 .btn{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:10px 14px;border-radius:8px;background:var(--accent);color:var(--panel);min-height:24px;line-height:24px;text-align:center}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -111,8 +112,8 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);max-width:72ch}
 <body>
 <div class="wrap">
 <span class="tag">Indux Studio · Internal preview for the team</span> <span class="tag mock">Mock-up, sample data</span>
-<h1>TRACE: who to call, why now, how much, what to say</h1>
-<p class="lede">TRACE turns free US government records into a weekly list of companies that have a reason to buy right now. Each one comes with the reason and its date, the broker, the money at stake, a written pitch and the sources, checked twice. Below: how it works, how it compares with BenefitFlow, and a clickable mock-up of what a client sees.</p>
+<h1>Tracer: who to call, why now, how much, what to say</h1>
+<p class="lede">Tracer turns free US government records into a weekly list of companies that have a reason to buy right now. Each one comes with the reason and its date, the broker, the money at stake, a written pitch and the sources, checked twice. Below: how it works, how it compares with BenefitFlow, and a clickable mock-up of what a client sees.</p>
 <div class="stats">
   <div class="stat"><b>15</b><span>fresh accounts a week per client</span></div>
   <div class="stat"><b>2</b><span>independent checks on every account before it ships</span></div>
@@ -129,11 +130,11 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);max-width:72ch}
   <div class="step" role="listitem"><span class="k">05</span><h3>Checked twice</h3><p>Two independent reviews: same company, right sites, dates and counts. Only what both clear ships.</p></div>
   <div class="step" role="listitem"><span class="k">06</span><h3>Delivered</h3><p>Private dashboard, a Monday digest email and a one-click export to HubSpot or Salesforce.</p></div>
 </div>
-<div class="loop"><b>The loop that makes it hard to copy:</b> the client marks accounts Contacted, Meeting or Won. Those outcomes teach the ranking which signals actually convert, so every week and every client makes TRACE sharper.</div>
+<div class="loop"><b>The loop that makes it hard to copy:</b> the client marks accounts Contacted, Meeting or Won. Those outcomes teach the ranking which signals actually convert, so every week and every client makes Tracer sharper.</div>
 
-<h2>TRACE vs BenefitFlow</h2>
+<h2>Tracer vs BenefitFlow</h2>
 <div class="scroll"><table class="tbl">
-<thead><tr><th></th><th>BenefitFlow</th><th>TRACE (us)</th></tr></thead>
+<thead><tr><th></th><th>BenefitFlow</th><th>Tracer (ours)</th></tr></thead>
 <tbody>
 <tr><td>What it is</td><td>Software: a searchable database you log into and work yourself</td><td>Done-for-you: the shortlist arrives ready to use, plus a dashboard</td></tr>
 <tr><td>Data</td><td>Form 5500 benefits data, carriers, brokers, contacts, 40+ signals</td><td>Form 5500 plus layoffs (WARN), hospital prices, contracts and more</td></tr>
@@ -160,7 +161,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);max-width:72ch}
 <p class="note">Current clients: none yet. The first ten free samples are going out now, one hand-picked person per company.</p>
 
 <h2>The pitch</h2>
-<div class="loop" style="background:var(--panel)"><b>One line:</b> BenefitFlow tells you who. TRACE tells you who, why now, how much and what to say, done for you.<br><br>
+<div class="loop" style="background:var(--panel)"><b>One line:</b> BenefitFlow tells you who. Tracer tells you who, why now, how much and what to say, done for you.<br><br>
 <b>To a buyer:</b> "Every Monday you get about 15 companies with a dated reason to buy, the broker to go through, the money at stake and a short pitch, every line sourced and checked twice. Here are ten from your market, free. If one of them turns into a deal, it pays for a year of this."</div>
 
 <h2>Plans</h2>
@@ -180,10 +181,10 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);max-width:72ch}
 <h2>What a client sees</h2>
 <p class="note" style="margin:0">Clickable mock-up. The accounts are the real, double-checked When sample (California layoffs still ahead, December 2026). Search, filter, open an account, change its status, copy the play, export a CSV.</p>
 <div class="app">
-  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">trace.indux.studio / when / california</span></div>
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">tracer.indux.studio / when / california</span></div>
   <div class="body">
     <nav class="side" aria-label="Dashboard">
-      <div class="brand">TRACE<small>Client: When · California</small></div>
+      <div class="brand">TRACER<small>Client: When · California</small></div>
       <button data-v="accounts" aria-current="page">Accounts</button>
       <button data-v="digest">Monday digest</button>
       <button data-v="settings">Settings</button>
@@ -207,7 +208,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);max-width:72ch}
       <section class="view" id="v-digest" hidden>
         <div class="digest">
           <span class="tag">Email · Monday 7:00</span>
-          <h3>Your TRACE week: 3 new reasons to call</h3>
+          <h3>Your Tracer week: 3 new reasons to call</h3>
           <p class="note">Sent every Monday. New this week, with the date that matters:</p>
           <ol id="dg"></ol>
           <p class="note">Open the dashboard for the full play, sources and export.</p>
@@ -228,7 +229,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);max-width:72ch}
 </div>
 
 <footer>
-<p><b>What is real here:</b> the ten accounts, their facts and sources come from the double-checked When sample (Cal EDD WARN report, 2025 Form 5500 filings, cited news). <b>What is mocked:</b> the dashboard itself, the digest and the settings show how TRACE will look; logins, weekly refresh and CRM sync are being built.</p>
+<p><b>What is real here:</b> the ten accounts, their facts and sources come from the double-checked When sample (Cal EDD WARN report, 2025 Form 5500 filings, cited news). <b>What is mocked:</b> the dashboard itself, the digest and the settings show how Tracer will look; logins, weekly refresh and CRM sync are being built.</p>
 <p>Cover estimate: three months of single cover at the KFF 2025 average premium ($9,325 a year) plus the 2% COBRA fee = $__PER__ per person. Not a quote.</p>
 </footer>
 </div>
@@ -271,7 +272,7 @@ function detail(a){
   <div class="learn" id="learn"></div>
   <div class="srcs">Sources: ${a.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' · ')}</div>`;
   det.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{a.status=b.dataset.s;render();
-    const m={Contacted:'Logged. TRACE tracks reply time for this signal type.',Meeting:'Meeting logged. Layoff signals like this one get ranked higher for you.',Won:'Won. This pattern now weighs more in next week\'s ranking.','Not a fit':'Noted. Similar accounts get ranked lower for you.'};
+    const m={Contacted:'Logged. Tracer records reply time for this signal type.',Meeting:'Meeting logged. Layoff signals like this one get ranked higher for you.',Won:'Won. This pattern now weighs more in next week\'s ranking.','Not a fit':'Noted. Similar accounts get ranked lower for you.'};
     document.getElementById('learn').textContent=m[a.status]||'';});
   document.getElementById('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(play(a)).then(()=>{document.getElementById('learn').textContent='Play copied.';}).catch(()=>{});};
 }
@@ -281,7 +282,7 @@ document.getElementById('export').onclick=()=>{
   const L=view(), esc=v=>'"'+String(v).replace(/"/g,'""')+'"';
   const csv=[['Company Name','Location','Signal','Effective Date','People Leaving','Est. 3-Month Cover (USD)','Plan Participants','Insurance on Filing','Firms Paid on Plan','Why Now','Status'].map(esc).join(',')]
     .concat(L.map(a=>[a.name,a.where,a.kind,a.date,a.cut,Math.round(a.cover),a.people,a.plan,a.firms,a.why.join(' '),a.status].map(esc).join(','))).join('\n');
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); const l=document.createElement('a'); l.href=url; l.download='trace-when-california.csv'; document.body.appendChild(l); l.click(); l.remove(); URL.revokeObjectURL(url);
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); const l=document.createElement('a'); l.href=url; l.download='tracer-when-california.csv'; document.body.appendChild(l); l.click(); l.remove(); URL.revokeObjectURL(url);
 };
 document.querySelectorAll('nav.side button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.side button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);});
@@ -297,4 +298,5 @@ out = D / 'dist'; out.mkdir(exist_ok=True)
 (out / 'index.html').write_text(html)
 (out / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (out / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n')
+(out / 'favicon.svg').write_text((D.parent / 'brand/tracer-icon.svg').read_text())
 print('built', len(html), 'bytes | dashes', sum(c in '–—' for c in html))

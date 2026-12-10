@@ -1,6 +1,6 @@
-# TRACE engine internals
+# Tracer engine internals
 
-Python 3 standard library only. One SQLite file (`trace.db`) holds the graph. Each script owns one step and can be re-run on its own.
+Python 3 standard library only. One SQLite file (`tracer.db`) holds the graph. Each script owns one step and can be re-run on its own.
 
 ## Pipeline
 
@@ -11,7 +11,7 @@ WARN .xlsx ───────────────> build_graph.py ──�
 SEC EDGAR full-text ──────> sec_events.py ────────┤  sec_* events, linked by EIN (cache/sub_<cik>.json)
 Trade-press RSS ──────────> rss_events.py ────────┘  rss_item history + news_* events
                                                   │
-clients/<slug>.json ──────> client_run.py ─> out/<slug>/accounts.json, trace-<slug>-<date>.csv, digest.html
+clients/<slug>.json ──────> client_run.py ─> out/<slug>/accounts.json, tracer-<slug>-<date>.csv, digest.html
                             dashboard.py ──> out/<slug>/dashboard/index.html
 ```
 

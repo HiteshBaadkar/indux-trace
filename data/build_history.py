@@ -1,18 +1,18 @@
 """Indux Pipeline engine, step 1: compact yearly extracts of every single-employer health plan (100+ people)
 from the DOL Form 5500 bulk files, 2009 to 2025. Reads the zips directly (disk is tight; nothing is unzipped).
-Output: data/hist/<year>.json (or $TRACE_HIST), one record per plan, keyed EIN-PN.
+Output: data/hist/<year>.json (or $TRACER_HIST), one record per plan, keyed EIN-PN.
 Fields per plan: n name, c city, st state, zip, naics, py plan year begin, l participants (any benefit), act active,
 sf 1 if general assets or a trust fund the plan (needed before stop-loss counts as self-funding), ins insurance box ticked,
 sl the largest stop-loss contract [carrier, from, to, premium (10a, else 9a), persons covered, claims paid, also-health flag, 9a-report flag],
 prev the plan's previous EIN-PN when it was refiled under a new sponsor EIN,
 car insured medical carriers, brk firms paid, pv service providers, fin final filing, short short plan year, init first filing.
-Run: python3 data/build_history.py [years...]   (raw zips from data/fetch_dol.sh, or TRACE_DOL_RAW=<folder>)
+Run: python3 data/build_history.py [years...]   (raw zips from data/fetch_dol.sh, or TRACER_DOL_RAW=<folder>)
 """
 import os, csv, io, json, re, sys, zipfile, collections
 from pathlib import Path
 csv.field_size_limit(10**9)
-RAW = Path(os.environ.get('TRACE_DOL_RAW', Path(__file__).resolve().parent / 'dol-raw'))
-OUT = Path(os.environ.get('TRACE_HIST', Path(__file__).resolve().parent / 'hist'))
+RAW = Path(os.environ.get('TRACER_DOL_RAW', Path(__file__).resolve().parent / 'dol-raw'))
+OUT = Path(os.environ.get('TRACER_HIST', Path(__file__).resolve().parent / 'hist'))
 OUT.mkdir(parents=True, exist_ok=True)
 
 def rows(year, kind):

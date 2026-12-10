@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Download the DOL Form 5500 bulk files TRACE needs (public, free), into data/dol-raw/.
-# Usage: bash data/fetch_dol.sh 2024 2025      (about 55 MB per year; TRACE uses 2024 and 2025)
+# Download the DOL Form 5500 bulk files Tracer needs (public, free), into data/dol-raw/.
+# Usage: bash data/fetch_dol.sh 2024 2025      (about 55 MB per year; Tracer uses 2024 and 2025)
 # Source page: https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets
 set -euo pipefail
 cd "$(dirname "$0")"; mkdir -p dol-raw

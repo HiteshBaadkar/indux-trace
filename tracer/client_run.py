@@ -1,4 +1,4 @@
-"""TRACE step 3: rank accounts for one client, explain the fit, and deliver (dashboard data, Monday digest, CRM CSV).
+"""Tracer step 3: rank accounts for one client, explain the fit, and deliver (dashboard data, Monday digest, CRM CSV).
 Client config: clients/<slug>.json with
   name, product, money ('cobra' or none), signals [event types], states [optional filter on HQ or event site],
   window_days (how far back events count), examples [names or EINs of the client's best customers], max_accounts
@@ -121,9 +121,9 @@ json.dump(dict(client=cfg['name'], product=cfg.get('product'), generated=TODAY.i
           open(out / 'accounts.json', 'w'), indent=1)
 
 # ---- CRM export (HubSpot company import columns) ----
-with open(out / f'trace-{slug}-{TODAY}.csv', 'w', newline='') as f:
+with open(out / f'tracer-{slug}-{TODAY}.csv', 'w', newline='') as f:
     w = csv.writer(f)
-    w.writerow(['Company name', 'City', 'State/Region', 'Industry code', 'TRACE score', 'Fit score', 'Why now', 'Key date', 'People leaving',
+    w.writerow(['Company name', 'City', 'State/Region', 'Industry code', 'Tracer score', 'Fit score', 'Why now', 'Key date', 'People leaving',
                 'Plan participants', 'Firms paid on plan', 'Sources'])
     for a in accounts:
         e = a['events'][-1]
@@ -135,7 +135,7 @@ top = accounts[:5]
 li = ''.join(f"<li><b>{a['name']}</b> ({a['city']}, {a['state']}): {a['events'][-1]['title']}"
              f"{f' · {a['leaving']:,} leaving' if a['leaving'] else ''}{f' · fit {a['fit']}' if a['fit'] is not None else ''}</li>" for a in top)
 (out / 'digest.html').write_text(f'''<div style="font-family:Arial,sans-serif;max-width:620px;color:#0f1b2d">
-<p style="font-size:12px;letter-spacing:.1em;color:#5d6574">TRACE · {cfg['name']} · week of {TODAY.strftime('%B %-d, %Y')}</p>
+<p style="font-size:12px;letter-spacing:.1em;color:#5d6574">Tracer · {cfg['name']} · week of {TODAY.strftime('%B %-d, %Y')}</p>
 <h2 style="margin:4px 0 10px">Your top {len(top)} reasons to call this week</h2><ol style="line-height:1.55">{li}</ol>
-<p style="color:#5d6574;font-size:13px">Every account links to its sources in your dashboard. Reply to this email with any account that turned into a meeting and TRACE will learn from it.</p></div>''')
+<p style="color:#5d6574;font-size:13px">Every account links to its sources in your dashboard. Reply to this email with any account that turned into a meeting and Tracer will learn from it.</p></div>''')
 print(slug, '| accounts', len(accounts), '| reference customers', len(prof), '| top:', [(a['name'][:28], a['score'], a['fit']) for a in accounts[:6]])

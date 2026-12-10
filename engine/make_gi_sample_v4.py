@@ -16,7 +16,7 @@ Writes Green Imaging sample/index.html and verify/gi_claims_v4.json. Run: python
 import json, re, sys, collections
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'trace'))
+sys.path.insert(0, str(ROOT / 'tracer'))
 from common import HIST, norm
 assert HIST == ROOT / 'data/hist', HIST      # the rebuilt extracts, not the old ones
 CSS = (ROOT / 'engine/sample.css').read_text()
