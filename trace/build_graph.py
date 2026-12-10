@@ -33,7 +33,11 @@ def st_of(e): return c.execute('select state from company where ein=?', (e,)).fe
 FUND_OVERRIDE = {'260130381-501': 'stop-loss line on the filing is accident cover, not medical (reviewer)'}
 def fund(p, k=None):
     if k in FUND_OVERRIDE: return FUND_OVERRIDE[k]
-    if p.get('sl'): return 'stop-loss on file (self-funded, verify contract)'
+    # self-funded only with stop-loss AND employer funding (general assets or trust); an insurance-only plan with a
+    # stop-loss line is an experience-rated insured contract (Green Imaging reviews, December 10, 2026)
+    if p.get('sl') and p.get('sf'):
+        return 'stop-loss on file (self-funded, verify contract)' + ('; shares a contract with health cover' if len(p['sl']) > 6 and p['sl'][6] else '')
+    if p.get('sl'): return 'stop-loss line on an insurance-only plan (likely insured)'
     if not p.get('car'): return 'no insured medical contract on file'
     return 'insured contract on file'
 
@@ -45,8 +49,17 @@ years = {}
 for y in (2024, 2025):
     years[y] = json.load(open(HIST / f'{y}.json'))
 best = {}   # ein -> (year, plan)
+ended = {k for y in (2024, 2025) for k, p in years[y].items() if p.get('fin')}   # a plan that filed a final return is over
+# a plan refiled under a new sponsor EIN in or after its own latest filing is the same plan: keep only the new key (name-checked)
+last = {k: y for y in (2024, 2025) for k in years[y]}
+def w1(s): return (norm(s).split() or [''])[0]
+for y in (2024, 2025):
+    f = HIST / f'refiled_{y}.json'
+    for old, (new, yr, py, newname, oldname) in (json.load(open(f)).items() if f.exists() else []):
+        if old in last and y >= last[old] and w1(years[last[old]][old]['n']) in (w1(oldname), w1(newname)): ended.add(old)
 for y in (2024, 2025):
     for k, p in years[y].items():
+        if k in ended: continue
         ein = k.split('-')[0]
         if k in bad_plan: continue
         if p.get('car') and not medical(p) and not p.get('sl'): continue          # dental or vision only

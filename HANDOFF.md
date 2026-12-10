@@ -1,6 +1,6 @@
 # TRACE handoff
 
-Last updated 9 Dec 2026. For Mayank and anyone else picking this up. Hitesh owns every decision on prices, messages and deploys.
+Last updated December 10, 2026. For Mayank and anyone else picking this up. Hitesh owns every decision on prices, messages and deploys.
 
 ## The business in one paragraph
 
@@ -18,14 +18,14 @@ Don't quote any of those.
 
 | Piece | State |
 |---|---|
-| Company graph | Done. 60,552 employers from the 2024 and 2025 Form 5500 health plans. Funding labels are strict (see the rules below) |
+| Company graph | Done. 58,255 employers from the 2024 and 2025 Form 5500 health plans, on extracts rebuilt December 10. The rebuild reads stop-loss premiums from line 10a, adds persons covered, prefers full-year filings and amendments, and drops plans that ended or moved to a new EIN. Funding labels are strict (see the rules below) |
 | WARN layoffs | Done for **California only** (EDD report, 1 Jul to 2 Dec 2026). 639 rows, 318 matched to an employer, 23 flagged for a person to check |
 | SEC 8-K events | Done. 801 filings since 1 Jun 2026, 184 employers linked exactly by EIN |
 | News | Done. 11 trade-press RSS feeds, 135 items stored, 7 events, all checked as real. GDELT was tried and dropped (rate limits, empty results) |
 | Scoring and fit | Done. Fit stays neutral until a client gives us reference customers |
 | Client dashboard, CRM CSV, Monday digest | Done, local only. Status buttons are saved only in the viewer's browser |
-| When sample v2 | Done. 10 accounts, checked by two blind reviewers (`verify/`). PDF may need regenerating after the last fixes |
-| Green Imaging sample | **Needs rebuilding.** It scored 3/10 in the trust audit (`Send now/Trust audit.md`): the $142k Webber figure uses the Blue Cross rate while the email says UHC |
+| When sample v2 | Done. 10 accounts, checked by two blind reviewers (`verify/`). PDF rebuilt December 10 with clean metadata and a contact line (`engine/make_pdf.py`) |
+| Green Imaging sample | **Done December 10 (v4).** Nine accounts, each with stop-loss and employer funding on its latest filing. Two blind reviewers checked it, then checked it again after their fixes went in (`verify/review_GI_A.md`, `review_GI_B.md`). Build with `engine/make_gi_sample_v4.py`; the PDF is in `Send now/`. v1 failed the strict rule (none of its 10 accounts had stop-loss on file) |
 | Team preview | Live: https://indux-trace-preview.netlify.app (noindex) |
 | Public TRACE page | Built in `trace-site/dist`, **not deployed**. Some features it describes aren't finished, so soften or finish them first |
 
@@ -52,7 +52,7 @@ Ford, Ecolab, Kimberly-Clark, Intel, PVH and VS Service rest on SEC filings alon
 2. **More WARN states.** California is the only state so far.
    - Start with NY, TX, WA, IL and NJ, which publish WARN data as files or tables.
    - Each state needs a reader that feeds the same `event` rows.
-3. **Rebuild the Green Imaging sample** with strict funding labels and the two-reviewer check.
+3. **Before Green Imaging and When go out:** on the morning of the send, re-open the sources for the account named in each email (`Send now/First emails v2.md`).
 4. **A first non-healthcare client config:** construction or government contracting.
    - That needs new event sources: building permits or USAspending/SAM awards.
    - New sources follow the pattern in `trace/HANDOFF.md`.
@@ -67,7 +67,7 @@ Ford, Ecolab, Kimberly-Clark, Intel, PVH and VS Service rest on SEC filings alon
   - Every claim traces to a source file or URL.
   - No sample ships until **two blind reviewers** have checked every account.
   - Unreviewed matches stay marked "verify" or "needs check".
-- **"Self-funded"** only when a stop-loss contract is on Schedule A. A trust or general-asset tick on the Form 5500 is **not** proof: 49% of those plans also had an insured medical contract.
+- **"Self-funded"** only when a stop-loss contract is on Schedule A **and** the plan is funded from general assets or a trust. A trust or general-asset tick on the Form 5500 is **not** proof: 49% of those plans also had an insured medical contract.
 - **Clients see firms, never individuals.** The dashboard and samples show broker firms only (`is_firm()` in `client_run.py`). Internal working files can hold whatever the filing says.
 - **No scraping or reselling personal contact data** (LinkedIn, guessed email formats). US data-broker laws and LinkedIn's terms apply. Contacts will come from a licensed provider, which Hitesh hasn't chosen yet.
 - **Nothing is sent, deployed or published without Hitesh's yes.** That covers emails, the public page, Netlify deploys and new prices.
@@ -104,4 +104,8 @@ Ford, Ecolab, Kimberly-Clark, Intel, PVH and VS Service rest on SEC filings alon
 7. Tiger Group
 8. Integra
 
-`Send now/First emails.md` holds the drafts. They are on hold until the trust-audit fixes are in.
+`Send now/First emails v2.md` holds the current drafts (the December 7 ones are superseded). They wait on four things:
+- a postal address;
+- SPF and DMARC records (`Send now/Email DNS records.md`);
+- sending from xperience@indux.studio;
+- the TRACE page live on indux.studio.

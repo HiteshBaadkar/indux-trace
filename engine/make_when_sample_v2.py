@@ -74,7 +74,7 @@ for i, a in enumerate(ACCTS, 1):
     src = ' · '.join(f'<a href="{u}">{t}</a>' for t, u in a['src'])
     cards.append(f'''
   <article class="acct">
-    <div class="top"><div><h2><span class="idx">{i:02d}</span>{a['n']}</h2><span class="where">{a['where']}</span></div><div class="save"><b class="num">{money(a['cut'] * PER)}</b><span>3 months of cover, {a['cut']:,} leaving</span></div></div>
+    <div class="top"><div><h2><span class="idx">{i:02d}</span>{a['n']}</h2><span class="where">{a['where']}</span></div><div class="save"><b class="num">{money(a['cut'] * PER)}</b><span>3 months of cover at the average premium, {a['cut']:,} leaving</span></div></div>
     <div class="facts">
       <div><span>Plan participants (2025 filing)</span><b class="num">{a['people']}</b></div>
       <div><span>Insurance on the filing</span><b>{a['plan']}</b></div>
@@ -102,8 +102,8 @@ html = f'''<!doctype html>
 <div class="wrap">
 
 <header>
-  <p class="eyebrow">Prepared for When by Indux Studio · Sample · December 8, 2026</p>
-  <h1>Who is deciding severance health cover this month</h1>
+  <p class="eyebrow">Prepared for When by Indux Studio · Sample · December&nbsp;8,&nbsp;2026</p>
+  <h1>Who is deciding severance health cover, December to February</h1>
   <p class="lede">We read every California layoff notice processed between July 1 and December 2, 2026, and matched each one to the employer's federal benefit filing, where one exists. These ten employers still have layoff dates ahead. For each: who is leaving and when, the health plan, the firms paid on it, and what three months of cover would cost.</p>
   <div class="stats">
     <div><b>10</b><span>employers chosen for this sample, each with permanent layoffs or closures still ahead in California</span></div>
@@ -134,7 +134,8 @@ html = f'''<!doctype html>
 </section>
 
 <footer>
-  <p>Indux Studio · indux.studio · Public sources only: California EDD WARN reports, federal Form 5500 filings (Department of Labor), the KFF Employer Health Benefits Survey 2025, company releases and news. No personal contact details and no member or health data.</p>
+  <p>Research Lead, Indux Studio · xperience@indux.studio · indux.studio</p>
+  <p>Public sources only: California EDD WARN reports, federal Form 5500 filings (Department of Labor), the KFF Employer Health Benefits Survey 2025, company releases and news. No personal contact details and no member or health data.</p>
   <p>A WARN notice states what the employer planned when it filed; final numbers can change. Plan details come from the 2025 filings and may have changed since. We only call a plan self-funded when a stop-loss contract on the filing has been verified. Cover costs are estimates, not quotes.</p>
 </footer>
 </div>
@@ -143,6 +144,6 @@ html = f'''<!doctype html>
 '''
 out = ROOT / 'When sample/index.html'
 old = out.read_text() if out.exists() else None
-if old: (ROOT / 'When sample/_pre_review_index.html').write_text(old)
+if old: (ROOT / 'When sample/_previous_index.html').write_text(old)   # the reviewed v1 is in git history; never overwrite _pre_review_index.html
 out.write_text(html)
 print(out, len(html), 'bytes | dashes', sum(c in '–—' for c in html), '| total leaving', TOTAL, '| per person', PER)

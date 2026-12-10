@@ -1,0 +1,1842 @@
+{
+ "generated": "December 10, 2026",
+ "universe": {
+  "stop_loss": 130,
+  "no_insured_contract": 928,
+  "insured": 1375
+ },
+ "brokers": {
+  "Marsh McLennan Agency": [
+   29,
+   310
+  ],
+  "Avant Specialty Benefits": [
+   15,
+   45
+  ],
+  "Holmes Murphy": [
+   15,
+   69
+  ],
+  "Lockton": [
+   13,
+   332
+  ],
+  "Willis Towers Watson": [
+   10,
+   68
+  ],
+  "USI": [
+   9,
+   340
+  ],
+  "HUB International": [
+   7,
+   102
+  ]
+ },
+ "accounts": [
+  {
+   "rank": 1,
+   "key": "205345817-501",
+   "filing_name": "MCR INVESTORS LLC",
+   "city": "Dallas",
+   "zip": "75019",
+   "naics": "523900",
+   "latest_filing": 2024,
+   "participants": 2980,
+   "stop_loss": [
+    "United Healthcare",
+    "2024-06-01",
+    "2025-05-31",
+    0
+   ],
+   "insured_medical": [],
+   "plan_year_begin": "2024-06-01",
+   "firms_paid_on_filing": [
+    [
+     "BROWN & BROWN INS SERVICES",
+     191634,
+     "Manassas",
+     "VA"
+    ],
+    [
+     "THE PLEXUS GROUPE LLC",
+     111120,
+     "Deer Park",
+     "IL"
+    ],
+    [
+     "HAYS COMPANIES INC",
+     88206,
+     "Minneapolis",
+     "MN"
+    ],
+    [
+     "BROWN & BROWN INS SERVICES INC",
+     42361,
+     "Manassas",
+     "VA"
+    ],
+    [
+     "BROWN & BROWN INSURANCES SERVICES",
+     5230,
+     "Daytona Beach",
+     "FL"
+    ]
+   ],
+   "display_name": "MCR",
+   "where": "Dallas \u00b7 hotel ownership and management (MCR Investors LLC on the filing)",
+   "firms_shown": "Brown &amp; Brown (including Hays Companies), The Plexus Groupe",
+   "why": [
+    "The plan doubled to 2,980 people on the 2024 filing, from 1,451 a year earlier.",
+    "The first stop-loss contract on file, with UnitedHealthcare, runs June 1, 2024 to May 31, 2025. The 2014 to 2022 filings show insured contracts, with Cigna and then Blue Cross.",
+    "The plan year starts June 1. Renewal decisions usually close 60 to 90 days before the plan year, so in March and April 2027."
+   ],
+   "angle": "A large plan in its first self-funded years, so each MRI is paid from the company's own claims budget.",
+   "saving_range": [
+    62000.0,
+    166000.0
+   ],
+   "metro": "Dallas",
+   "history": {
+    "2014": {
+     "participants": 389,
+     "stop_loss": null,
+     "insured_medical": [
+      "Aetna Life Insurance Company"
+     ],
+     "firms": [
+      "CENTERSTONE INS. FINANCIAL SVCS.",
+      "NFP CORPORATE SERVICES",
+      "LENOX ADVISORS, INC."
+     ]
+    },
+    "2015": {
+     "participants": 591,
+     "stop_loss": null,
+     "insured_medical": [
+      "Unitedhealthcare Insurance Company"
+     ],
+     "firms": [
+      "NFP CORPORATE SERVICES (NY) LLC",
+      "NFP INSURANCE SERVICES INC",
+      "NFP INSURANCE SERVICES, INC."
+     ]
+    },
+    "2016": {
+     "participants": 800,
+     "stop_loss": null,
+     "insured_medical": [
+      "Unitedhealthcare Insurance Company"
+     ],
+     "firms": [
+      "NFP CORPORATE SERVICES (NY) LLC",
+      "NFP INSURANCE SERVICES INC",
+      "NFP INSURANCE SERVICES, INC."
+     ]
+    },
+    "2017": {
+     "participants": 904,
+     "stop_loss": null,
+     "insured_medical": [
+      "Unitedhealthcare Insurance Company"
+     ],
+     "firms": [
+      "NFP CORPORATE SERVICES (NY) LLC",
+      "NFP INSURANCE SERVICES INC"
+     ]
+    },
+    "2018": {
+     "participants": 685,
+     "stop_loss": null,
+     "insured_medical": [
+      "Unitedhealthcare Insurance Company"
+     ],
+     "firms": [
+      "NFP CORPORATE SERVICES (NY) LLC",
+      "NFP INSURANCE SERVICES INC"
+     ]
+    },
+    "2019": {
+     "participants": 703,
+     "stop_loss": null,
+     "insured_medical": [
+      "Cigna Health And Life Insurance Company And Affiliates"
+     ],
+     "firms": [
+      "NFP CORPORATE SERVICES (NY) LLC",
+      "FORESTER BENEFITS MANAGEMENT LLC",
+      "NFP INSURANCE SERVICES INC"
+     ]
+    },
+    "2020": {
+     "participants": 1164,
+     "stop_loss": null,
+     "insured_medical": [
+      "Cigna Health And Life Insurance Company And Affiliates"
+     ],
+     "firms": [
+      "NFP CORPORATE SERVICES (NY) LLC",
+      "NFP INSURANCE SERVICES INC",
+      "FORESTER BENEFITS MANAGEMENT LLC"
+     ]
+    },
+    "2021": {
+     "participants": 836,
+     "stop_loss": null,
+     "insured_medical": [
+      "Blue Cross Blue Sheild Of Texas"
+     ],
+     "firms": [
+      "NFP CORPORATE SERVICES (NY) LLC",
+      "NFP INSURANCE SERVICES INC"
+     ]
+    },
+    "2022": {
+     "participants": 1659,
+     "stop_loss": null,
+     "insured_medical": [
+      "Bluecross Blueshield Of Texas"
+     ],
+     "firms": [
+      "NFP CORPORATE SERVICES",
+      "HAYS COMPANIES, INC.",
+      "NFP CORPORATE SERVICES LLC",
+      "BROWN AND BROWN OF OKLAHOMA, INC."
+     ]
+    },
+    "2023": {
+     "participants": 1451,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "HAYS COMPANIES, INC.",
+      "HAYS COMPANIES INC"
+     ]
+    },
+    "2024": {
+     "participants": 2980,
+     "stop_loss": [
+      "United Healthcare",
+      "2024-06-01",
+      "2025-05-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "BROWN & BROWN INS SERVICES",
+      "THE PLEXUS GROUPE LLC",
+      "HAYS COMPANIES INC",
+      "BROWN & BROWN INS SERVICES INC"
+     ]
+    }
+   }
+  },
+  {
+   "rank": 2,
+   "key": "463497180-501",
+   "filing_name": "APACHE INDUSTRIAL HOLDINGS, INC.",
+   "city": "Houston",
+   "zip": "77044",
+   "naics": "238290",
+   "latest_filing": 2025,
+   "participants": 4012,
+   "stop_loss": [
+    "Berkshire Hathaway (Stealth)",
+    "2025-01-01",
+    "2025-12-31",
+    0
+   ],
+   "insured_medical": [],
+   "plan_year_begin": "2025-01-01",
+   "firms_paid_on_filing": [
+    [
+     "MARSH & MCLENNAN AGENCY LLC",
+     197112,
+     "Conshohocken",
+     "PA"
+    ],
+    [
+     "EMERSON ROGERS LLC",
+     42623,
+     "Fresno",
+     "CA"
+    ],
+    [
+     "MARSH & MCLENNAN",
+     13303,
+     "Saddle Brook",
+     "NJ"
+    ]
+   ],
+   "display_name": "Apache Industrial Holdings",
+   "where": "Houston \u00b7 industrial services",
+   "firms_shown": "Marsh McLennan Agency, Emerson Rogers",
+   "why": [
+    "The plan grew from 1,373 people on the 2024 filing to 4,012 on the 2025 filing, almost three times the size.",
+    "Stop-loss with Berkshire Hathaway (Stealth) on both filings. The plan year starts January 1."
+   ],
+   "angle": "The filing doesn't say why the plan grew, so it's a good opening question. Industrial crews on a self-funded plan.",
+   "saving_range": [
+    8000.0,
+    127000.0
+   ],
+   "metro": "Houston",
+   "history": {
+    "2024": {
+     "participants": 1373,
+     "stop_loss": [
+      "Berkshire Hathway (Stealth)",
+      "2024-01-01",
+      "2024-12-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "MARSH & MCLENNAN AGENCY LLC",
+      "EMERSON ROGERS LLC",
+      "MARSH & MCLENNAN"
+     ]
+    },
+    "2025": {
+     "participants": 4012,
+     "stop_loss": [
+      "Berkshire Hathaway (Stealth)",
+      "2025-01-01",
+      "2025-12-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "MARSH & MCLENNAN AGENCY LLC",
+      "EMERSON ROGERS LLC",
+      "MARSH & MCLENNAN"
+     ]
+    }
+   }
+  },
+  {
+   "rank": 3,
+   "key": "752296427-501",
+   "filing_name": "RIO GRANDE PACIFIC CORPORATION, INC.",
+   "city": "Fort Worth",
+   "zip": "76109",
+   "naics": "482110",
+   "latest_filing": 2025,
+   "participants": 556,
+   "stop_loss": [
+    "Cigna Health And Life Insurance Company",
+    "2025-04-01",
+    "2026-03-31",
+    1385820
+   ],
+   "insured_medical": [],
+   "plan_year_begin": "2025-04-01",
+   "firms_paid_on_filing": [
+    [
+     "USI SOUTHWEST INC",
+     266564,
+     "Dallas",
+     "TX"
+    ],
+    [
+     "USI INSURANCE SERVICES LLC",
+     31460,
+     "New York",
+     "NY"
+    ],
+    [
+     "CHRISTOPHER M GARDNER",
+     20699,
+     "Prosper",
+     "TX"
+    ]
+   ],
+   "display_name": "Rio Grande Pacific",
+   "where": "Fort Worth \u00b7 short-line railroads",
+   "firms_shown": "USI",
+   "why": [
+    "The premium on its stop-loss contract rose from $777,991 for the policy year starting April 2022 to $1,385,820 for April 2025, up 78% over three renewals.",
+    "Self-funded with Cigna stop-loss since April 2022, after Blue Cross insured contracts on the 2018 to 2021 filings.",
+    "The plan year starts April 1, so the 2027 renewal is usually settled in January and February."
+   ],
+   "angle": "Stop-loss premiums follow claims. A cost line that has risen this fast is worth a conversation before April.",
+   "saving_range": [
+    12000.0,
+    31000.0
+   ],
+   "metro": "Dallas",
+   "history": {
+    "2009": {
+     "participants": 136,
+     "stop_loss": [
+      "Connecticut General Ins Company For Great-West Insurance Company",
+      "2009-04-01",
+      "2010-03-31",
+      311433
+     ],
+     "insured_medical": [],
+     "firms": [
+      "CONN MUTUAL - GREAT WEST HEALTHCARE",
+      "WELLS FARGO INSURANCE SERVICES OF T",
+      "CHRISTOPHER M GARDNER"
+     ]
+    },
+    "2010": {
+     "participants": 164,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company",
+      "2010-04-01",
+      "2011-03-31",
+      366970
+     ],
+     "insured_medical": [],
+     "firms": [
+      "CIGNA HEALTH INS",
+      "WELLS FARGO INSURANCE SERVICES OF T",
+      "CHRISTOPHER M GARDNER"
+     ]
+    },
+    "2011": {
+     "participants": 194,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company",
+      "2011-04-01",
+      "2012-03-31",
+      510964
+     ],
+     "insured_medical": [],
+     "firms": [
+      "CIGNA INSURANCE COMPANY",
+      "WELLS FARGO INSURANCE SERVICES OF T",
+      "CHRISTOPHER M GARDNER"
+     ]
+    },
+    "2012": {
+     "participants": 215,
+     "stop_loss": [
+      "Cigna Healthcare",
+      "2012-04-01",
+      "2013-03-31",
+      577888
+     ],
+     "insured_medical": [],
+     "firms": [
+      "CIGNA INSURANCE COMPANY",
+      "WELLS FARGO INSURANCE SERVICES OF T",
+      "CHRISTOPHER M GARDNER"
+     ]
+    },
+    "2013": {
+     "participants": 215,
+     "stop_loss": [
+      "Cigna Healthcare",
+      "2013-04-01",
+      "2014-03-31",
+      539252
+     ],
+     "insured_medical": [],
+     "firms": [
+      "CIGNA INSURANCE COMPANY",
+      "WELLS FARGO INSURANCE SERVICES OF T",
+      "CHRISTOPHER M GARDNER"
+     ]
+    },
+    "2014": {
+     "participants": 255,
+     "stop_loss": [
+      "Aetna",
+      "2014-05-01",
+      "2015-03-31",
+      293439
+     ],
+     "insured_medical": [],
+     "firms": [
+      "WELLS FARGO INSURANCE SERVICES OF T",
+      "AETNA INSURANCE",
+      "CIGNA INSURANCE COMPANY",
+      "CHRISTOPHER M GARDNER"
+     ]
+    },
+    "2015": {
+     "participants": 273,
+     "stop_loss": [
+      "Aetna",
+      "2015-05-01",
+      "2016-03-31",
+      349133
+     ],
+     "insured_medical": [],
+     "firms": [
+      "AETNA INSURANCE",
+      "WELLS FARGO INS SERVICES USA",
+      "CHRISTOPHER M GARDNER"
+     ]
+    },
+    "2016": {
+     "participants": 250,
+     "stop_loss": [
+      "Aetna",
+      "2016-05-01",
+      "2017-03-31",
+      361738
+     ],
+     "insured_medical": [],
+     "firms": [
+      "AETNA INSURANCE",
+      "WELLS FARGO INS SERVICES USA",
+      "CHRISTOPHER M GARDNER",
+      "WELLS FARGO INS SERVICES"
+     ]
+    },
+    "2017": {
+     "participants": 257,
+     "stop_loss": [
+      "Cigna Health And Life Ins Company",
+      "2017-04-01",
+      "2018-03-31",
+      283581
+     ],
+     "insured_medical": [],
+     "firms": [
+      "CIGNA HEALTH AND LIFE INS COMPANY",
+      "CHRISTOPHER M GARDNER",
+      "USI INSURANCE SERVICES"
+     ]
+    },
+    "2018": {
+     "participants": 237,
+     "stop_loss": null,
+     "insured_medical": [
+      "Bluecross Blueshield Of Texas"
+     ],
+     "firms": [
+      "USI INSURANCE SERVICES NATIONAL INC",
+      "CHRISTOPHER M GARDNER",
+      "USI INSURANCE SERVICES",
+      "USI SOUTHWEST INC"
+     ]
+    },
+    "2019": {
+     "participants": 360,
+     "stop_loss": null,
+     "insured_medical": [
+      "Bluecross Blueshield Of Texas"
+     ],
+     "firms": [
+      "USI INSURANCE SERVICES NATIONAL INC",
+      "CHRISTOPHER M GARDNER",
+      "USI SOUTHWEST INC"
+     ]
+    },
+    "2020": {
+     "participants": 380,
+     "stop_loss": null,
+     "insured_medical": [
+      "Bluecross Blueshield Of Texas"
+     ],
+     "firms": [
+      "USI SOUTHWEST INC",
+      "CHRISTOPHER M GARDNER",
+      "USI INSURANCE SERVICES NATIONAL INC"
+     ]
+    },
+    "2021": {
+     "participants": 466,
+     "stop_loss": null,
+     "insured_medical": [
+      "Bluecross Blueshield Of Texas"
+     ],
+     "firms": [
+      "USI SOUTHWEST INC",
+      "CHRISTOPHER M GARDNER"
+     ]
+    },
+    "2022": {
+     "participants": 493,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company",
+      "2022-04-01",
+      "2023-03-31",
+      777991
+     ],
+     "insured_medical": [],
+     "firms": [
+      "USI SOUTHWEST INC",
+      "CHRISTOPHER M GARDNER"
+     ]
+    },
+    "2023": {
+     "participants": 461,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company",
+      "2023-04-01",
+      "2024-03-31",
+      987865
+     ],
+     "insured_medical": [],
+     "firms": [
+      "USI SOUTHWEST INC",
+      "CHRISTOPHER M GARDNER"
+     ]
+    },
+    "2024": {
+     "participants": 495,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company",
+      "2024-04-01",
+      "2025-03-31",
+      1156449
+     ],
+     "insured_medical": [],
+     "firms": [
+      "USI SOUTHWEST INC",
+      "CHRISTOPHER M GARDNER"
+     ]
+    },
+    "2025": {
+     "participants": 556,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company",
+      "2025-04-01",
+      "2026-03-31",
+      1385820
+     ],
+     "insured_medical": [],
+     "firms": [
+      "USI SOUTHWEST INC",
+      "USI INSURANCE SERVICES LLC",
+      "CHRISTOPHER M GARDNER"
+     ]
+    }
+   }
+  },
+  {
+   "rank": 4,
+   "key": "981126161-501",
+   "filing_name": "BURNCO TEXAS, LLC",
+   "city": "Irving",
+   "zip": "75063",
+   "naics": "327300",
+   "latest_filing": 2025,
+   "participants": 481,
+   "stop_loss": [
+    "Cigna Health And Life Insurance Company",
+    "2025-04-01",
+    "2026-03-31",
+    0
+   ],
+   "insured_medical": [],
+   "plan_year_begin": "2025-04-01",
+   "firms_paid_on_filing": [
+    [
+     "MARSH & MCLENNAN AGENCY LLC",
+     97767,
+     "Conshohocken",
+     "PA"
+    ]
+   ],
+   "display_name": "Burnco Texas",
+   "where": "Irving \u00b7 ready-mix concrete",
+   "firms_shown": "Marsh McLennan Agency",
+   "why": [
+    "First stop-loss contract in its filings back to 2015: Cigna, April 1, 2025 to March 31, 2026.",
+    "The plan year starts April 1, so the 2027 renewal is usually settled in January and February."
+   ],
+   "angle": "In its first self-funded year, with drivers and plant crews on the plan.",
+   "saving_range": [
+    10000.0,
+    27000.0
+   ],
+   "metro": "Dallas",
+   "history": {
+    "2015": {
+     "participants": 113,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "HIGGINBOTHAM INSURANCE AGENCY, INC.",
+      "WORTHAM-FORT WORTH INC",
+      "HIGGINBOTHAM & ASSOCIATES",
+      "WORTHAM INSURANCE FORT WORTH"
+     ]
+    },
+    "2016": {
+     "participants": 167,
+     "stop_loss": null,
+     "insured_medical": [
+      "Aetna Life Insurance Company"
+     ],
+     "firms": [
+      "WORTHAM-FORT WORTH INC."
+     ]
+    },
+    "2017": {
+     "participants": 160,
+     "stop_loss": null,
+     "insured_medical": [
+      "Aetna Life Insurance Company",
+      "Cigna Health And Life Insurance Company"
+     ],
+     "firms": [
+      "WORTHAM-FORT WORTH, INC.",
+      "WORTHAM-FORT WORTH INC."
+     ]
+    },
+    "2018": {
+     "participants": 400,
+     "stop_loss": null,
+     "insured_medical": [
+      "Unitedhealthcare Insurance Company"
+     ],
+     "firms": [
+      "WORTHAM FORT WORTH, INC.",
+      "WORTHAM-FORT WORTH INC."
+     ]
+    },
+    "2019": {
+     "participants": 491,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "MARSH USA INC",
+      "WORTHAM-FORT WORTH INC."
+     ]
+    },
+    "2020": {
+     "participants": 382,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "MARSH USA INC - WORTHAM FT WORTH",
+      "MARSH USA INC",
+      "MERCER HUMAN RESOURCES CONSULTING"
+     ]
+    },
+    "2021": {
+     "participants": 361,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "MARSH USA INC - WORTHAM FT WORTH",
+      "MARSH USA INC",
+      "MARSH USA INC."
+     ]
+    },
+    "2022": {
+     "participants": 344,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "MARSH & MCLENNAN AGENCY LLC",
+      "MARSH USA INC"
+     ]
+    },
+    "2023": {
+     "participants": 402,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "MARSH & MCLENNAN AGENCY LLC",
+      "MARSH USA INC"
+     ]
+    },
+    "2024": {
+     "participants": 572,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "MARSH USA INC.",
+      "MARSH & MCLENNAN AGENCY LLC"
+     ]
+    },
+    "2025": {
+     "participants": 481,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company",
+      "2025-04-01",
+      "2026-03-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "MARSH & MCLENNAN AGENCY LLC"
+     ]
+    }
+   }
+  },
+  {
+   "rank": 5,
+   "key": "475678076-501",
+   "filing_name": "SWISS-AMERICAN CDMO, LLC",
+   "city": "Carrollton",
+   "zip": "75006",
+   "naics": "325410",
+   "latest_filing": 2025,
+   "participants": 244,
+   "stop_loss": [
+    "Nationwide Life Insurance Company",
+    "2025-03-01",
+    "2026-02-28",
+    0
+   ],
+   "insured_medical": [],
+   "plan_year_begin": "2025-03-01",
+   "firms_paid_on_filing": [
+    [
+     "RELATION INSURANCE SERVICES",
+     10812,
+     "Modesto",
+     "CA"
+    ],
+    [
+     "CENTRO BENEFITS RESEARCH LLC",
+     3605,
+     "Atlanta",
+     "GA"
+    ]
+   ],
+   "display_name": "Swiss-American CDMO",
+   "where": "Carrollton \u00b7 contract manufacturing (skin care and over-the-counter products)",
+   "firms_shown": "Relation Insurance Services, Centro Benefits",
+   "why": [
+    "First stop-loss contract on file: Nationwide, March 1, 2025 to February 28, 2026. The 2022 to 2024 filings show Cigna insured contracts.",
+    "The plan year starts March 1, so the 2027 renewal is usually settled in December and January."
+   ],
+   "angle": "A plan of 244 people in its first self-funded year, where a handful of high-cost scans shows up in the claims report.",
+   "saving_range": [
+    5000.0,
+    14000.0
+   ],
+   "metro": "Dallas",
+   "history": {
+    "2022": {
+     "participants": 153,
+     "stop_loss": null,
+     "insured_medical": [
+      "Cigna Health And Life Insurance Company"
+     ],
+     "firms": [
+      "RELATION INSURANCE SERVICES INC",
+      "DMS INSURANCE AGENCY OF TEXAS LLC"
+     ]
+    },
+    "2023": {
+     "participants": 153,
+     "stop_loss": null,
+     "insured_medical": [
+      "Cigna Health And Life Insurance Company"
+     ],
+     "firms": [
+      "RELATION INSURANCE SERVICES INC"
+     ]
+    },
+    "2024": {
+     "participants": 250,
+     "stop_loss": null,
+     "insured_medical": [
+      "Cigna Health And Life Insurance Company",
+      "Principal Life Insurance Company"
+     ],
+     "firms": [
+      "RELATION INSURANCE SERVICES INC",
+      "RELATION INSURANCE SERVICES",
+      "CENTRO BENEFITS RESEARCH LLC"
+     ]
+    },
+    "2025": {
+     "participants": 244,
+     "stop_loss": [
+      "Nationwide Life Insurance Company",
+      "2025-03-01",
+      "2026-02-28",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "RELATION INSURANCE SERVICES",
+      "CENTRO BENEFITS RESEARCH LLC"
+     ]
+    }
+   }
+  },
+  {
+   "rank": 6,
+   "key": "760366138-504",
+   "filing_name": "WHIRLWIND STEEL BUILDINGS INC.",
+   "city": "Houston",
+   "zip": "77075",
+   "naics": "332300",
+   "latest_filing": 2024,
+   "participants": 1253,
+   "stop_loss": [
+    "Health Care Service Corporation",
+    "2024-01-01",
+    "2024-12-31",
+    6771241
+   ],
+   "insured_medical": [],
+   "plan_year_begin": "2024-01-01",
+   "firms_paid_on_filing": [
+    [
+     "DAVID STUART LEISS",
+     118549,
+     "Houston",
+     "TX"
+    ],
+    [
+     "USI SOUTHWEST INC",
+     100421,
+     "Virginia Beach",
+     "VA"
+    ],
+    [
+     "TRUVERIS INC",
+     7750,
+     "Wilmington",
+     "DE"
+    ]
+   ],
+   "display_name": "Whirlwind Steel Buildings",
+   "where": "Houston \u00b7 metal building manufacturing",
+   "firms_shown": "USI, Truveris",
+   "why": [
+    "The premium on its stop-loss contract rose from $3,291,035 (2022) to $5,162,355 (2023) and $6,771,241 (2024), more than double in two years.",
+    "Over the same years the plan grew from 798 to 1,253 people, so the premium per person rose from about $4,100 to about $5,400.",
+    "Self-funded on every filing since 2009. The plan year starts January 1."
+   ],
+   "angle": "Cost per person is rising, not just headcount. That is the conversation an imaging carve-out fits into.",
+   "saving_range": [
+    3000.0,
+    40000.0
+   ],
+   "metro": "Houston",
+   "history": {
+    "2009": {
+     "participants": 717,
+     "stop_loss": [
+      "Health Care Services Corporation",
+      "2009-01-01",
+      "2009-12-31",
+      1686965
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID S LEISS",
+      "PLUMHOFF & ASSOCIATES, INC."
+     ]
+    },
+    "2011": {
+     "participants": 423,
+     "stop_loss": [
+      "Health Care Services Corporation",
+      "2011-01-01",
+      "2011-12-31",
+      988376
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID S LEISS",
+      "PLUMHOFF & ASSOCIATES, INC."
+     ]
+    },
+    "2012": {
+     "participants": 367,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2012-01-01",
+      "2012-12-31",
+      973850
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID S LEISS",
+      "PLUMHOFF & ASSOCIATES INC"
+     ]
+    },
+    "2013": {
+     "participants": 418,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2013-01-01",
+      "2013-12-31",
+      1060379
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID S LEISS",
+      "PLUMHOFF & ASSOCIATES INCORPORATED",
+      "ANCO INSURANCE SERVICES OF HOUSTON"
+     ]
+    },
+    "2014": {
+     "participants": 495,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2014-01-01",
+      "2014-12-31",
+      1783790
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID S LEISS",
+      "USI SOUTHWEST, INC."
+     ]
+    },
+    "2015": {
+     "participants": 594,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2015-01-01",
+      "2015-12-31",
+      1990751
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID S. LEISS",
+      "USI SOUTHWEST, INC."
+     ]
+    },
+    "2016": {
+     "participants": 598,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2016-01-01",
+      "2016-12-31",
+      2088845
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID STUART LEISS",
+      "USI SOUTHWEST, INC."
+     ]
+    },
+    "2017": {
+     "participants": 585,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2017-01-01",
+      "2017-12-31",
+      1694586
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID STUART LEISS",
+      "USI SOUTHWEST, INC."
+     ]
+    },
+    "2018": {
+     "participants": 610,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2018-01-01",
+      "2018-12-31",
+      1899370
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID S LEISS",
+      "USI SOUTHWEST, INC"
+     ]
+    },
+    "2019": {
+     "participants": 648,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2019-01-01",
+      "2019-12-31",
+      2520614
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID STUART LEISS",
+      "USI SOUTHWEST, INC.",
+      "USI SOUTHWEST INC."
+     ]
+    },
+    "2020": {
+     "participants": 735,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2020-01-01",
+      "2020-12-31",
+      3058869
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID STUART LEISS",
+      "USI SOUTHWEST, INC."
+     ]
+    },
+    "2021": {
+     "participants": 755,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2021-01-01",
+      "2021-12-31",
+      3202098
+     ],
+     "insured_medical": [],
+     "firms": [
+      "USI SOUTHWEST, INC.",
+      "DAVID STUART LEISS"
+     ]
+    },
+    "2022": {
+     "participants": 798,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2022-01-01",
+      "2022-12-31",
+      3291035
+     ],
+     "insured_medical": [],
+     "firms": [
+      "USI SOUTHWEST, INC",
+      "DAVID STUART LEISS"
+     ]
+    },
+    "2023": {
+     "participants": 880,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2023-01-01",
+      "2023-12-31",
+      5162355
+     ],
+     "insured_medical": [],
+     "firms": [
+      "USI SOUTHWEST INC",
+      "TRUVERIS, INC",
+      "DAVID STUART LEISS"
+     ]
+    },
+    "2024": {
+     "participants": 1253,
+     "stop_loss": [
+      "Health Care Service Corporation",
+      "2024-01-01",
+      "2024-12-31",
+      6771241
+     ],
+     "insured_medical": [],
+     "firms": [
+      "DAVID STUART LEISS",
+      "USI SOUTHWEST INC",
+      "TRUVERIS INC"
+     ]
+    }
+   }
+  },
+  {
+   "rank": 7,
+   "key": "270387107-502",
+   "filing_name": "CEC ELECTRICAL, INC.",
+   "city": "Irving",
+   "zip": "75061",
+   "naics": "238210",
+   "latest_filing": 2025,
+   "participants": 1155,
+   "stop_loss": [
+    "Unitedhealthcare Stop Loss-United Health",
+    "2025-09-01",
+    "2025-12-31",
+    0
+   ],
+   "insured_medical": [],
+   "plan_year_begin": "2025-09-01",
+   "firms_paid_on_filing": [
+    [
+     "ALLIANT INSURANCE SERVICES INC (GA)",
+     21912,
+     "Los Angeles",
+     "CA"
+    ],
+    [
+     "ALLIANT INSURANCE SERVICES INC",
+     12463,
+     "San Diego",
+     "CA"
+    ],
+    [
+     "LOCKTON SPECIALITIES, LLC",
+     10903,
+     "",
+     ""
+    ],
+    [
+     "LOCKTON COMPANIES, LLC",
+     8597,
+     "Pasadena",
+     "CA"
+    ],
+    [
+     "LOCKTON SPECIALTIES, LLC",
+     5030,
+     "Dallas",
+     "TX"
+    ]
+   ],
+   "display_name": "CEC Electrical",
+   "where": "Irving \u00b7 electrical contracting",
+   "firms_shown": "Alliant, Lockton",
+   "why": [
+    "The plan grew from 524 people on the 2024 filing to 1,155 on the 2025 filing.",
+    "Alliant became the highest-paid firm on the plan in 2025, ahead of Lockton, and the stop-loss moved from Tokio Marine to UnitedHealthcare.",
+    "The 2025 stop-loss contract runs September 1 to December 31, 2025, which points to a change in plan year. Worth confirming on the first call."
+   ],
+   "angle": "A new advisor, a new stop-loss carrier and a plan that doubled, all in one year.",
+   "saving_range": [
+    24000.0,
+    64000.0
+   ],
+   "metro": "Dallas",
+   "history": {
+    "2012": {
+     "participants": 152,
+     "stop_loss": null,
+     "insured_medical": [
+      "Humana Insurance Company"
+     ],
+     "firms": [
+      "HOLMES MURPHY AND ASSOC INC",
+      "ITO LAH INC"
+     ]
+    },
+    "2013": {
+     "participants": 365,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company And Affiliates (Cigna)",
+      "2013-09-01",
+      "2014-08-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "HOLMES MURPHY & ASSOCIATES INC",
+      "HOLMES MURPHY & ASSOCIATE"
+     ]
+    },
+    "2014": {
+     "participants": 289,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company And Affiliates (Cigna)",
+      "2014-09-01",
+      "2015-08-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "HOLMES MURPHY & ASSOCIATES INC",
+      "HOLMES MURPHY & ASSOCIATE"
+     ]
+    },
+    "2015": {
+     "participants": 303,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company And Affiliates (Cigna)",
+      "2015-09-01",
+      "2016-08-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "HOLMES MURPHY & ASSOCIATES",
+      "HOLMES MURPHY & ASSOCIATE",
+      "HOLMES MURPHY & ASSOCIATES INC"
+     ]
+    },
+    "2016": {
+     "participants": 381,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company And Affiliates (Cigna)",
+      "2016-09-01",
+      "2017-08-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "HOLMES MURPHY & ASSOCIATES",
+      "HOLMES MURPHY & ASSOCIATE"
+     ]
+    },
+    "2017": {
+     "participants": 476,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "HOLMES MURPHY & ASSOCIATE",
+      "HOLMES MURPHY & ASSOCIATES",
+      "HOLMES MURPHY & ASSOC.",
+      "C2 CENTRIC LLC"
+     ]
+    },
+    "2018": {
+     "participants": 628,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "HOLMES MURPHY & ASSOCIATE",
+      "HOLMES MURPHY & ASSOCIATES",
+      "HOLMES MURPHY & ASSOCIATES - DALLAS",
+      "HOLMES MURPHY & ASSOC.(DALLAS TX)"
+     ]
+    },
+    "2019": {
+     "participants": 674,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "HOLMES MURPHY & ASSOCIATES",
+      "HOLMES MURPHY & ASSOCIATES LLC",
+      "HOLMES, MURPHY & ASSOCIATES"
+     ]
+    },
+    "2020": {
+     "participants": 664,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "HOLMES MURPHY AND ASSOCIATES, LLC",
+      "HAYS COMPANIES, INC."
+     ]
+    },
+    "2021": {
+     "participants": 394,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "HAYS COMPANIES, INC.",
+      "IBENEFIT COMMUNICATION, LLC",
+      "HOLMES MURPHY AND ASSOCIATES"
+     ]
+    },
+    "2022": {
+     "participants": 468,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "HAYS COMPANIES, INC.",
+      "IBENEFIT COMMUNICATION, LLC",
+      "BROWN AND BROWN OF TEXAS, INC."
+     ]
+    },
+    "2023": {
+     "participants": 678,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "IBENEFIT COMMUNICATION, INC.",
+      "BROWN AND BROWN OF MINNESOTA, INC.",
+      "HAYS COMPANIES, INC.",
+      "LOCKTON COMPANIES, LLC"
+     ]
+    },
+    "2024": {
+     "participants": 524,
+     "stop_loss": [
+      "Tokio Marine",
+      "2024-09-01",
+      "2025-08-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "LOCKTON COMPANIES LLC (DUNNING)",
+      "LOCKTON COMPANIES, LLC",
+      "IBENEFIT COMMUNICATION, LLC",
+      "LOCKTONE SPECIALITIES, LLC"
+     ]
+    },
+    "2025": {
+     "participants": 1155,
+     "stop_loss": [
+      "Unitedhealthcare Stop Loss-United Health",
+      "2025-09-01",
+      "2025-12-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "ALLIANT INSURANCE SERVICES INC (GA)",
+      "ALLIANT INSURANCE SERVICES INC",
+      "LOCKTON SPECIALITIES, LLC",
+      "LOCKTON COMPANIES, LLC"
+     ]
+    }
+   }
+  },
+  {
+   "rank": 8,
+   "key": "141904332-501",
+   "filing_name": "TARGA RESOURCES LLC",
+   "city": "Houston",
+   "zip": "77002",
+   "naics": "221210",
+   "latest_filing": 2025,
+   "participants": 3351,
+   "stop_loss": [
+    "Berkshire Hathaway Specialty Insurance Company",
+    "2025-01-01",
+    "2025-12-31",
+    3750242
+   ],
+   "insured_medical": [],
+   "plan_year_begin": "2025-01-01",
+   "firms_paid_on_filing": [
+    [
+     "PLEXUS GROUPE LLC",
+     541357,
+     "Deep Park",
+     "IN"
+    ]
+   ],
+   "display_name": "Targa Resources",
+   "where": "Houston \u00b7 natural gas pipelines and processing (NYSE: TRGP)",
+   "firms_shown": "The Plexus Groupe",
+   "why": [
+    "Stop-loss with Berkshire Hathaway Specialty, with a premium of $3,750,242 on the 2025 filing.",
+    "The Blue Cross insured contract on the 2022 to 2024 filings is gone from the 2025 filing, and so is EPIC, paid on every filing from 2019 to 2024. The Plexus Groupe is now the only firm paid."
+   ],
+   "angle": "The largest plan here (3,351 people), with one advisor now running it.",
+   "saving_range": [
+    7000.0,
+    106000.0
+   ],
+   "metro": "Houston",
+   "history": {
+    "2009": {
+     "participants": 959,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "JAMES STONE",
+      "JAMES E. STONE",
+      "STONE PARTNERS, INC."
+     ]
+    },
+    "2010": {
+     "participants": 1010,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "EMPLOYEE BENEFIT SOLUTIONS INC",
+      "JAMES STONE",
+      "EMPLOYEE BENEFIT SOLUTIONS, INC.",
+      "JAMES E. STONE"
+     ]
+    },
+    "2011": {
+     "participants": 1037,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "EMPLOYEE BENEFIT SOLUTIONS INC",
+      "EMPLOYEE BENEFIT SOLUTIONS, INC.",
+      "EMPLOYEE BENEFIT SOLUTIONS",
+      "HARVARD PRINTING GROUP"
+     ]
+    },
+    "2012": {
+     "participants": 1108,
+     "stop_loss": null,
+     "insured_medical": [
+      "Ceridian Corporation"
+     ],
+     "firms": [
+      "EMPLOYEE BENEFIT SOLUTIONS, INC.",
+      "ASCENDE INC"
+     ]
+    },
+    "2013": {
+     "participants": 1208,
+     "stop_loss": null,
+     "insured_medical": [
+      "Ceridian Corporation"
+     ],
+     "firms": [
+      "ASCENDE, INC.",
+      "ASCENDE INC"
+     ]
+    },
+    "2014": {
+     "participants": 1271,
+     "stop_loss": null,
+     "insured_medical": [
+      "Ceridian Corporation"
+     ],
+     "firms": [
+      "ASCENDE, INC.",
+      "ASCENDE INC"
+     ]
+    },
+    "2015": {
+     "participants": 1360,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "ASCENDE, INC.",
+      "ASCENDE INC"
+     ]
+    },
+    "2016": {
+     "participants": 1885,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "ASCENDE, INC.",
+      "ASCENDE INC"
+     ]
+    },
+    "2017": {
+     "participants": 1980,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "EDGEWOOD PARTNERS INSURANCE CENTER",
+      "ASCENDE, INC."
+     ]
+    },
+    "2018": {
+     "participants": 2113,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "EDGEWOOD PARTNERS INSURANCE CENTER",
+      "ASCENDE, INC."
+     ]
+    },
+    "2019": {
+     "participants": 2470,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "EDGEWOOD PARTNERS INSURANCE CENTER"
+     ]
+    },
+    "2020": {
+     "participants": 2711,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "EDGEWOOD PARTNERS INSURANCE CENTER"
+     ]
+    },
+    "2021": {
+     "participants": 2520,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "EDGEWOOD PARTNERS INSURANCE CENTER"
+     ]
+    },
+    "2022": {
+     "participants": 2708,
+     "stop_loss": [
+      "Symetra Life Insurance Company",
+      "2022-01-01",
+      "2022-12-31",
+      0
+     ],
+     "insured_medical": [
+      "Bluecross Blueshield Of Texas"
+     ],
+     "firms": [
+      "EDGEWOOD PARTNERS INSURANCE CENTER",
+      "EDGEWOOD PARTNERS INSURANCE"
+     ]
+    },
+    "2023": {
+     "participants": 2713,
+     "stop_loss": [
+      "Sun Life Assurance Company Of Canada",
+      "2023-01-01",
+      "2023-12-31",
+      0
+     ],
+     "insured_medical": [
+      "Bluecross Blueshield Of Texas"
+     ],
+     "firms": [
+      "EDGEWOOD PARTNERS INSURANCE CENTER",
+      "THE PLEXUS GROUPE LLC",
+      "STEALTH PARTNER GROUP LLC"
+     ]
+    },
+    "2024": {
+     "participants": 3187,
+     "stop_loss": [
+      "Berkshire Hathaway Specialty Insurance Company",
+      "2024-01-01",
+      "2024-12-31",
+      0
+     ],
+     "insured_medical": [
+      "Bluecross Blueshield Of Texas"
+     ],
+     "firms": [
+      "THE PLEXUS GROUPE LLC",
+      "EDGEWOOD PARTNERS INSURANCE CENTER"
+     ]
+    },
+    "2025": {
+     "participants": 3351,
+     "stop_loss": [
+      "Berkshire Hathaway Specialty Insurance Company",
+      "2025-01-01",
+      "2025-12-31",
+      3750242
+     ],
+     "insured_medical": [],
+     "firms": [
+      "PLEXUS GROUPE LLC"
+     ]
+    }
+   }
+  },
+  {
+   "rank": 9,
+   "key": "832548871-502",
+   "filing_name": "CDI ENGINEERING SOLUTIONS, LLC",
+   "city": "Houston",
+   "zip": "77082",
+   "naics": "541330",
+   "latest_filing": 2025,
+   "participants": 516,
+   "stop_loss": [
+    "Cigna Health And Life Insurance Company",
+    "2025-01-01",
+    "2025-12-31",
+    0
+   ],
+   "insured_medical": [],
+   "plan_year_begin": "2025-01-01",
+   "firms_paid_on_filing": [
+    [
+     "HUB INTERNATIONAL TEXAS INC",
+     163007,
+     "Dallas",
+     "TX"
+    ],
+    [
+     "CENTRO BENEFITS GROUP, LLC",
+     45917,
+     "Kirkwood",
+     "MO"
+    ],
+    [
+     "PAYCOR, INC",
+     28926,
+     "Cincinnati",
+     "OH"
+    ],
+    [
+     "MARSH & MCLENNAN AGENCY LLC",
+     14558,
+     "Conshohocken",
+     "PA"
+    ],
+    [
+     "HAROLD J KIDD",
+     1435,
+     "Schertz",
+     "TX"
+    ]
+   ],
+   "display_name": "CDI Engineering Solutions",
+   "where": "Houston \u00b7 engineering services",
+   "firms_shown": "HUB International, Centro Benefits, Paycor",
+   "why": [
+    "First stop-loss contract on file: Cigna, January 1 to December 31, 2025. The 2024 filing shows a Cigna insured contract, and 2023 a Blue Cross one.",
+    "HUB International has been paid on the plan since the 2024 filing."
+   ],
+   "angle": "In its first self-funded year, with a broker that arrived the year before.",
+   "saving_range": [
+    1000.0,
+    16000.0
+   ],
+   "metro": "Houston",
+   "history": {
+    "2023": {
+     "participants": 444,
+     "stop_loss": null,
+     "insured_medical": [
+      "Blue Cross Blue Shield Of Texas"
+     ],
+     "firms": [
+      "ANCO INSURANCE BRYAN"
+     ]
+    },
+    "2024": {
+     "participants": 595,
+     "stop_loss": null,
+     "insured_medical": [
+      "Cigna Health And Life Insurance Co."
+     ],
+     "firms": [
+      "ANCO INSURANCE SERVICES OF BRYAN CS",
+      "HUB INTERNATIONAL TEXAS, INC.",
+      "CENTRO BENEFITS RESEARCH, LLC"
+     ]
+    },
+    "2025": {
+     "participants": 516,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company",
+      "2025-01-01",
+      "2025-12-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "HUB INTERNATIONAL TEXAS INC",
+      "CENTRO BENEFITS GROUP, LLC",
+      "PAYCOR, INC",
+      "MARSH & MCLENNAN AGENCY LLC"
+     ]
+    }
+   }
+  },
+  {
+   "rank": 10,
+   "key": "760559237-501",
+   "filing_name": "REM SERVICES, INC.",
+   "city": "Houston",
+   "zip": "77098",
+   "naics": "561300",
+   "latest_filing": 2024,
+   "participants": 345,
+   "stop_loss": [
+    "Cigna Health And Life Insurance Company",
+    "2024-09-01",
+    "2025-08-31",
+    0
+   ],
+   "insured_medical": [],
+   "plan_year_begin": "2024-09-01",
+   "firms_paid_on_filing": [
+    [
+     "MARSH & MCLENNAN AGENCY, LLC",
+     17004,
+     "Worcester",
+     "MA"
+    ],
+    [
+     "MCGRIFF INSURANCE SERVICES, LLC",
+     3767,
+     "Charlotte",
+     "NC"
+    ]
+   ],
+   "display_name": "REM Services",
+   "where": "Houston",
+   "firms_shown": "Marsh McLennan Agency (including McGriff)",
+   "why": [
+    "The plan grew from 197 to 345 people between the 2023 and 2024 filings.",
+    "First stop-loss contract on file: Cigna, from September 1, 2023. Insured contracts on the filings to 2020.",
+    "The plan year starts September 1."
+   ],
+   "angle": "A small plan growing fast in its first self-funded years.",
+   "saving_range": [
+    1000.0,
+    11000.0
+   ],
+   "metro": "Houston",
+   "history": {
+    "2014": {
+     "participants": 130,
+     "stop_loss": null,
+     "insured_medical": [
+      "Bluecross Blueshield Of Texas"
+     ],
+     "firms": [
+      "MARY ANN GARZA PEREZ",
+      "MCGRIFF, SEIBELS AND WILLIAMS OF TX",
+      "TED MAREK INSURANCE AGENCY, LP",
+      "BENEFITS BROKERS EXCHANGE"
+     ]
+    },
+    "2015": {
+     "participants": 155,
+     "stop_loss": null,
+     "insured_medical": [
+      "Aetna Life Insurance Company"
+     ],
+     "firms": [
+      "MCGRIFF, SEIBELS AND WILLIAMS OF TX"
+     ]
+    },
+    "2016": {
+     "participants": 105,
+     "stop_loss": null,
+     "insured_medical": [
+      "Bluecross Blueshield Of Texas"
+     ],
+     "firms": [
+      "MCGRIFF, SEIBELS & WILLIAMS",
+      "MCGRIFF, SEIBELS AND WILLIAMS",
+      "MCGRIFF, SEIBELS AND WILLIAMS OF TX",
+      "WEALTH DESIGN GROUP,LLC"
+     ]
+    },
+    "2020": {
+     "participants": 101,
+     "stop_loss": null,
+     "insured_medical": [
+      "United Healthcare Insurance Company"
+     ],
+     "firms": [
+      "HIGGINBOTHAM INS AGENCY INC"
+     ]
+    },
+    "2021": {
+     "participants": 155,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "HIGGINBOTHAM INS AGENCY INC"
+     ]
+    },
+    "2022": {
+     "participants": 130,
+     "stop_loss": null,
+     "insured_medical": [],
+     "firms": [
+      "HIGGINBOTHAM INS AGENCY INC",
+      "CENTRO BENEFITS RESEARCH LLC",
+      "MCGRIFF INSURANCE SERVICES, INC."
+     ]
+    },
+    "2023": {
+     "participants": 197,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company",
+      "2023-09-01",
+      "2024-08-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "MCGRIFF INSURANCE SERVICES, INC.",
+      "MCGRIFF INSURANCE SERVICES, LLC"
+     ]
+    },
+    "2024": {
+     "participants": 345,
+     "stop_loss": [
+      "Cigna Health And Life Insurance Company",
+      "2024-09-01",
+      "2025-08-31",
+      0
+     ],
+     "insured_medical": [],
+     "firms": [
+      "MARSH & MCLENNAN AGENCY, LLC",
+      "MCGRIFF INSURANCE SERVICES, LLC"
+     ]
+    }
+   }
+  }
+ ]
+}

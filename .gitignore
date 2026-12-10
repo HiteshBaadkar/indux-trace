@@ -23,3 +23,4 @@ _pre_review_*
 # Secrets, if any ever appear
 .env
 *.pem
+_previous_index.html

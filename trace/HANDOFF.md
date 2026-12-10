@@ -22,7 +22,7 @@ clients/<slug>.json ──────> client_run.py ─> out/<slug>/accounts.j
 | Table | Key columns |
 |---|---|
 | `company` | ein (PK), name, norm, city, state, zip, naics, people, people_prev, cik, ticker |
-| `plan` | key `EIN-PN` (PK), ein, year, participants, active, plan_year_begin, fund, medical (JSON list of insurers), stoploss, final, union_flag |
+| `plan` | key `EIN-PN` (PK), ein, year, participants, active, plan_year_begin, fund, medical (JSON list of insurers), stoploss ([carrier, from, to, premium 9a+10a, persons covered, claims paid, also-health flag]), final, union_flag |
 | `firm` | plan_key, name, comp (dollars paid), city, state |
 | `site` | ein, address, county, source |
 | `event` | ein, date (filed or reported), effective, type, strength 0 to 1, title, detail (JSON), source, url, confidence, flags. Unique on (ein, type, date, title) |
@@ -66,15 +66,25 @@ clients/<slug>.json ──────> client_run.py ─> out/<slug>/accounts.j
 - Names made only of ordinary words ("The Children's Place") count only when the headline writes them as a proper name.
 - Every match is stored as `headline, verify`.
 
-## Funding labels (strict)
+## Funding labels (strict, tightened December 10, 2026)
 
 | Label | Means |
 |---|---|
-| `stop-loss on file (self-funded, verify contract)` | Schedule A shows a stop-loss contract. The only case we call self-funded |
-| `no insured medical contract on file` | Probably self-funded, but **don't say so** |
+| `stop-loss on file (self-funded, verify contract)` | Schedule A shows a stop-loss contract **and** the plan is funded from general assets or a trust. The only case we call self-funded |
+| `...; shares a contract with health cover` | Same, but stop-loss sits on one contract with health cover. Flag it to confirm |
+| `stop-loss line on an insurance-only plan (likely insured)` | Stop-loss is ticked but the funding boxes say insurance only: usually an experience-rated insured contract (Whirlwind Steel was one) |
+| `no insured medical contract on file` | Probably self-funded with the stop-loss held outside the plan, but **don't say so** |
 | `insured contract on file` | Fully insured medical on Schedule A |
 
-To overrule one plan by hand, add it to `FUND_OVERRIDE` in `build_graph.py`.
+Plans that filed a final return in 2024 or 2025 are dropped (`ended` in `build_graph.py`). To overrule one plan by hand, add it to `FUND_OVERRIDE` in `build_graph.py`.
+
+What the Form 5500 can and can't tell you (from the two Green Imaging reviews):
+- **Stop-loss premium.** It's on line 9a or line **10a**. Most stop-loss premiums sit on 10a, and `data/build_history.py` reads both.
+- **People covered.** "People on the plan" (`l`) counts everyone in any benefit, including life, disability and dental. For medical, use the stop-loss contract's persons covered (`sl[4]`) when it is lower and the contract is stand-alone.
+- **Switching to self-funding.** A missing stop-loss contract does not mean the plan was insured: employers often hold stop-loss outside the plan, and Cigna level-funded plans file a "health" contract. Write "first stop-loss contract on its filing", never "first self-funded year".
+- **Blue Cross on a self-funded plan.** It often reports the plan's whole claims as a contract, which looks like a huge "premium". Check claims against premium.
+- **Short plan years.** A short year means the plan year changed. The extract prefers the full-year filing.
+- **Status.** Always check ownership changes: `LAST_RPT_SPONS_NAME`, the 401(k) sponsor under the same EIN, and news. Two of the first ten Green Imaging accounts had been bought.
 
 ## Scoring (`client_run.py`)
 

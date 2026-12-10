@@ -1,5 +1,7 @@
 # First emails, 7 Dec 2026 (after creative review)
 
+> **Superseded on December 10, 2026 by `First emails v2.md`.** Don't send these: the numbers rest on the old, loose "self-funded" test.
+
 Hitesh sends. Gmail connector was down, so these are to paste. No price in either (price comes on the call: $2,500 pilot, then $3,000 a month, approved 7 Dec).
 
 **Before sending:** the From name must read "Indux Studio", not a personal name. Gmail: Settings > Accounts > "Send mail as" > edit info > Name. Or send from an indux.studio address.
