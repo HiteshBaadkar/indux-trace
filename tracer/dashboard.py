@@ -13,6 +13,8 @@ Every value from accounts.json comes from public feeds (headlines, filer names) 
   - the digest (built by client_run.py) sits in a sandboxed iframe (no scripts);
   - the CSV export guards against formula injection.
 Works with the older accounts.json too (before December 11, 2026), where the newer fields are missing.
+Timeline dates: an NJ or PA notice (date_is 'effective') shows its published month ('notice posted November 2026'), never
+its stored layoff day; an effective date the engine replaced or dropped also shows what the state lists.
 """
 import sys, json, re, html, base64, hashlib
 from common import ROOT, OUT, PRODUCT_NAME, STATUSES, SIGNAL_TYPES, load_client, ConfigError
@@ -129,6 +131,11 @@ const link=(u,t)=>{const h=okUrl(u);return h?`<a href="${esc(h)}" target="_blank
 const num=n=>Number.isFinite(+n)&&n!==null&&n!==''?(+n).toLocaleString('en-US'):esc(n);
 const fd=s=>/^\d{4}-\d{2}-\d{2}/.test(s||'')?new Date(s.slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):esc(s||'');
 const money=n=>'$'+Math.round(+n).toLocaleString('en-US');
+/* NJ and PA publish only the month of a notice: such an event is stored under its layoff day (date_is 'effective', for
+   ordering) and shows 'notice posted November 2026', never a day. A date the engine changed shows what the state lists. */
+const monthOnly=e=>e.date_is==='effective'||!!(e.detail&&e.detail.date_is==='effective');
+const noticeOf=e=>monthOnly(e)?esc(e.notice||'notice date not published'):fd(e.date);
+const listed=e=>{const p=e.detail&&e.detail.effective_as_published;return p&&String(p).slice(0,10)!==String(e.effective||'').slice(0,10)?' · the state lists '+fd(String(p))+' for this site':''};
 const arr=v=>Array.isArray(v)?v:[];
 const LBL={warn_layoff:'WARN layoff',warn_closure:'WARN closure',sec_restructuring:'SEC restructuring',sec_bankruptcy:'SEC bankruptcy',sec_acquisition:'SEC acquisition',news_layoff:'News: layoffs',news_closure:'News: closure',news_bankruptcy:'News: bankruptcy',news_acquisition:'News: deal',news_funding:'News: funding',news_leadership:'News: leadership',plan_shrink:'Plan shrank',plan_growth:'Plan grew'};
 const lbl=t=>LBL[t]||C.signal_labels[t]||String(t);
@@ -186,7 +193,7 @@ function det(a){const el=document.getElementById('det');if(!a){el.innerHTML='<p 
  ${a.cleared===false&&a.review_note?`<p class="quiet">${esc(a.review_note)}</p>`:''}
  ${a.review?`<div class="alert">Needs check: ${esc(a.review)}</div>`:''}
  ${a.cover&&a.leaving?`<div class="money"><b>${money(a.cover)}</b> <span class="muted">3 months of cover, ${num(a.leaving)} leaving</span></div>`:''}
- <b>Timeline</b><ul class="tl">${a.events.map(e=>`<li><span class="d">${fd(e.date)}${e.effective?' · effective '+fd(e.effective):''}</span><br>${link(e.url,e.title)}<span class="conf">${esc(e.source)}${e.confidence?' · '+esc(e.confidence):''}</span></li>`).join('')}</ul>
+ <b>Timeline</b><ul class="tl">${a.events.map(e=>`<li><span class="d">${noticeOf(e)}${e.effective?' · effective '+fd(e.effective):''}${listed(e)}</span><br>${link(e.url,e.title)}<span class="conf">${esc(e.source)}${e.confidence?' · '+esc(e.confidence):''}</span></li>`).join('')}</ul>
  ${plan(a)}
  ${a.fit_reasons.length?`<b>Why it fits you</b><ul>${a.fit_reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
  <b>Play</b><div class="play">${esc(play(a))}</div>

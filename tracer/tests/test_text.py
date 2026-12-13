@@ -147,9 +147,15 @@ class FundLabels(unittest.TestCase):
                         self.assertEqual('self-funded' in label, bool(sl and sf))
 
     def test_reviewer_override_wins(self):
-        self.assertTrue(self.override, 'FUND_OVERRIDE is empty; this test needs one reviewer override')
-        key, label = next(iter(self.override.items()))
-        self.assertEqual(self.fund(dict(sl=self.SL, sf=1, car=[]), key), label)
+        # FUND_OVERRIDE is empty since 14 Dec 2026 (the Dole override was wrong; test_plan_facts.py): when it is, a stand-in
+        # entry checks that the mechanism still wins over the rules
+        key, label = next(iter(self.override.items()), ('999999999-599', 'reviewer label for this plan'))
+        added = key not in self.override
+        self.override[key] = label
+        try:
+            self.assertEqual(self.fund(dict(sl=self.SL, sf=1, car=[]), key), label)
+        finally:
+            if added: del self.override[key]
 
     def test_labels_have_no_dashes(self):
         for p in (dict(sl=self.SL, sf=1), dict(sl=self.SL[:6] + [1, 0], sf=1), dict(sl=self.SL, sf=0), dict(sf=0), dict(car=['x'])):

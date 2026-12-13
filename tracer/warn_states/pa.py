@@ -12,6 +12,9 @@ Mapping:
     company         the accordion title, as published (a block that names its own company, "Saxton Market, Inc. - 58
                     Employees", uses that name)
     notice_date     None: PA gives only the month the notice was received, not the day
+    notice_month    'YYYY-MM': the month heading the notice is listed under, with its year heading ("2026 > October" is
+                    2026-10). The page lists "WARN Notices received by the department", so clients read "notice received
+                    October 2026"
     effective_date  the earliest date in EFFECTIVE DATE (dates without a year, "May 19, 23, 30", give None)
     count           # AFFECTED: the leading number ("15 (PA based employees)" -> 15), summed when it lists numbered
                     parts ("501 @ Etters location; 595 @ Philadelphia location" -> 1096); "Unknown" or "TBD" -> None
@@ -23,7 +26,7 @@ The reader returns the two most recent years on the page (the current and the pr
 import datetime, re, time, urllib.request
 from html.parser import HTMLParser
 import warn_states as ws
-from warn_states import row, iso, Blocked
+from warn_states import row, iso, Blocked, month
 from common import UA
 
 STATE = 'PA'
@@ -132,17 +135,17 @@ def _address(lines):
 LABEL = re.compile(r'^\s*(#?\s*AFFECTED|COUNT(?:Y|IES)|EFFECTIVE DATES?|CLOSURE OR LAYOFF)\s*:\s*(.*)$')
 
 
-def _sites(company, paras):
+def _sites(company, paras, notice_month=None):
     """one entry's paragraphs -> rows (several sites can share one entry)"""
     lines = [ln.strip() for p in paras for ln in p.split('\n') if ln.strip()]
-    if not any(LABEL.match(ln) for ln in lines): return _free_text(company, paras)
+    if not any(LABEL.match(ln) for ln in lines): return _free_text(company, paras, notice_month)
     out, addr, f = [], [], {}
 
     def emit():
         a, city = _address(addr)
         out.append(row(state=STATE, company=company, notice_date=None, effective_date=first_date(f.get('EFFECTIVE')),
                        count=count(f.get('AFFECTED')), kind=_kind(f.get('CLOSURE', '')), address=a, city=city,
-                       county=' '.join(f.get('COUNT', '').split()), url=PAGE))
+                       county=' '.join(f.get('COUNT', '').split()), url=PAGE, notice_month=notice_month))
     for ln in lines:
         m = LABEL.match(ln)
         if m:
@@ -156,7 +159,7 @@ def _sites(company, paras):
     return out
 
 
-def _free_text(company, paras):
+def _free_text(company, paras, notice_month=None):
     """blocks written as 'Saxton Market, Inc. - 58 Employees / 509 Main Street / Saxton, PA 16678 / County: Bedford /
     Closure / Layoff Date - 04/20/26' (one block per paragraph)"""
     out = []
@@ -172,26 +175,27 @@ def _free_text(company, paras):
             elif not county and not re.search(r'\d{1,2}/\d{1,2}/\d{2}', ln): addr.append(ln)
         a, city = _address(addr)
         out.append(row(state=STATE, company=name, notice_date=None, effective_date=first_date(p), count=n, kind=kind,
-                       address=a, city=city, county=county, url=PAGE))
+                       address=a, city=city, county=county, url=PAGE, notice_month=notice_month))
     return out
 
 
 def parse(dest):
     files = sorted(dest.glob('*.html'))
     if not files: return []
-    entries = []                                                  # (year, company, [paragraphs])
+    entries = []                                                  # (year, month received 'YYYY-MM' or None, company, [paragraphs])
     for f in files:
         flat = _Flat(); flat.feed(f.read_text(encoding='utf-8', errors='replace'))
-        year, cur = None, None
+        year, mon, cur = None, None, None
         for kind, text in flat.out:
-            if kind == 'year': year, cur = int(text), None
-            elif kind == 'acc-h3' and year: cur = (year, ' '.join(text.split()), []); entries.append(cur)
-            elif kind == 'p' and cur is not None: cur[2].append(text)
-            elif kind in ('acc-h2', 'h'): cur = None
+            if kind == 'year': year, mon, cur = int(text), None, None
+            elif kind == 'acc-h3' and year: cur = (year, mon, ' '.join(text.split()), []); entries.append(cur)
+            elif kind == 'p' and cur is not None: cur[3].append(text)
+            elif kind == 'acc-h2': mon, cur = month(year, text) if year else None, None     # the month heading
+            elif kind == 'h': cur = None
     if not entries: raise ValueError('PA WARN page: no notices found (layout changed?)')
-    keep = sorted({y for y, _, _ in entries}, reverse=True)[:2]
+    keep = sorted({y for y, *_ in entries}, reverse=True)[:2]
     out = []
-    for year, company, paras in entries:
+    for year, mon, company, paras in entries:
         if year not in keep or re.search(r'rescind', company + ' '.join(paras), re.I): continue
-        out.extend(_sites(company, paras))
+        out.extend(_sites(company, paras, mon))
     return out

@@ -9,7 +9,8 @@
   "address": "355 Church Street, Westfield, PA  16950",
   "city": "Westfield",
   "county": "Tioga",
-  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html"
+  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html",
+  "notice_month": "2026-12"
  },
  {
   "state": "PA",
@@ -21,7 +22,8 @@
   "address": "43 Greaves Road, West Alexander, PA  15376",
   "city": "West Alexander",
   "county": "Washington",
-  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html"
+  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html",
+  "notice_month": "2026-12"
  },
  {
   "state": "PA",
@@ -33,7 +35,8 @@
   "address": "1000 Tresckow Road, McAdoo, PA 18237",
   "city": "McAdoo",
   "county": "Schuylkill",
-  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html"
+  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html",
+  "notice_month": "2026-12"
  },
  {
   "state": "PA",
@@ -45,7 +48,8 @@
   "address": "2709 Commerce Way, Philadelphia, PA  19154",
   "city": "Philadelphia",
   "county": "Philadelphia",
-  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html"
+  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html",
+  "notice_month": "2026-12"
  },
  {
   "state": "PA",
@@ -57,6 +61,7 @@
   "address": "303 North Plum Street, Lancaster, PA  17602",
   "city": "Lancaster",
   "county": "Lancaster",
-  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html"
+  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html",
+  "notice_month": "2026-11"
  }
 ]

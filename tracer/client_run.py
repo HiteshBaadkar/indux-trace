@@ -11,7 +11,12 @@ Ranks accounts from the graph (score formula unchanged, see tracer/HANDOFF.md), 
   - writes out/<slug>/: accounts.json (dashboard data), the CRM CSV, the Monday digest (digest.html, digest.txt and
     digest.eml, a draft: nothing is sent) and review_queue.json (accounts held back for review).
 Firms only: the firms on a plan come from firm_name(), which drops people (a named broker before or after ' - ', 'C/O ...',
-'LAURA BUCK', 'BUCK, JENNIFER N') and keeps the firm part of a name.
+'LAURA BUCK', 'BUCK, JENNIFER N') and keeps the firm part of a name; a partnership of surnames ('CONNER STRONG & BUCKELEW')
+or a name ending in a firm word ('MORGAN WHITE LIMITED') is a firm.
+Dates (review of December 13, 2026): NJ and PA publish only the month a notice was posted or received. Their events are
+stored under the layoff day for ordering (detail.date_is 'effective') and every client text says 'notice posted November
+2026' (event field 'notice'), never a day. settle() checks each WARN effective date against the other rows of the same
+notice before anything is counted.
 
 Run: python3 client_run.py <slug> [--deliver | --preview] [--check]
   --deliver  record the delivered accounts in the client state DB (run id = the day, TRACER_TODAY or today; rerunning the
@@ -44,7 +49,9 @@ def tidy(s):
         return '-'.join(cap(x) for x in w.split('-')) if w.isupper() else w
     return ' '.join(word(w) for w in s.split()).replace(' Inc.', ' Inc').replace('Llc', 'LLC').replace(' And ', ' and ').replace(' Of ', ' of ')
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-BIZ = r'\b(INC|LLC|L L C|LLP|LP|LTD|CORP|CORPORATION|CO|COMPANY|COMPANIES|GROUP|AGENCY|INSURANCE|INS|BENEFIT|BENEFITS|BNFTS|PARTNERS|SERVICES|SERVICE|SVCS|ASSOCIATES|ASSOC|CONSULTING|CONSULTANTS|SOLUTIONS|FINANCIAL|ADVISORS|ADVISORY|BROKERAGE|TRUST|PLANS|ADMINISTRATORS|ADMINISTRA\w*|RISK|HEALTH|CAPITAL|FUNDING|MANAGEMENT|NETWORK|SYSTEMS|SYS|HOLDINGS|SECURITIES|CENTER|INTERNATIONAL|WATSON|MERCER|AON|MARSH|LOCKTON|GALLAGHER|HUB|USI|NFP|EPIC|ALERA|ONEDIGITAL|SEQUOIA|NEWFRONT|CBIZ|BSWIFT|WEX|TRION|ACRISURE|ALLIANT|SEGAL|BUCK|PAYCHEX|ADP)\b'
+# firm words, with the cut-off spellings Schedule C names come in ('COTTINGHAM AND BUTLER INSURANC', 'ASSURANCE, MARSH & MCLENNAN
+# AGCY', 'MARSHALL & STERLING EMPLOYEE BENEFI'). BENEFIELD and BENEFIEL are surnames, so the BENEFIT cut-offs are listed one by one
+BIZ = r'\b(INC|INCORPORATED|LLC|L L C|LLP|LP|LTD|LIMITED|CORP|CORPORATION|CO|COMPANY|COMPANIES|GROUP|AGENC\w*|AGCY|AGNCY|AGY|INSUR\w*|INS|BENEFITS?|BENEFI|BENEF|BENE|BENFTS|BNFTS|PARTNERS|SERVICES|SERVICE|SVCS|ASSOC\w*|CONSULTING|CONSULTANTS|SOLUTIONS|FINANCIAL|ADVISORS|ADVISORY|BROKERAGE|TRUST|PLANS|ADMINISTRATORS|ADMINISTRA\w*|RISK|HEALTH|CAPITAL|FUNDING|MANAGEMENT|NETWORK|SYSTEMS|SYS|HOLDINGS|SECURITIES|CENTER|INTERNATIONAL|WATSON|MERCER|AON|MARSH|LOCKTON|GALLAGHER|HUB|USI|NFP|EPIC|ALERA|ONEDIGITAL|SEQUOIA|NEWFRONT|CBIZ|BSWIFT|WEX|TRION|ACRISURE|ALLIANT|SEGAL|BUCK|PAYCHEX|ADP)\b'
 # broker brands that are also surnames or plain words: 'LAURA BUCK', 'ELLEN H GALLAGHER' and 'BUCK, JENNIFER N' are people on
 # Schedule C, so a brand counts alone only when it leads the name or sits in a firm phrase ('J W Terrill, a Marsh & McLennan Agency')
 BRANDS = r'\b(WATSON|MERCER|AON|MARSH|LOCKTON|GALLAGHER|HUB|USI|NFP|EPIC|ALERA|ONEDIGITAL|SEQUOIA|NEWFRONT|CBIZ|BSWIFT|WEX|TRION|ACRISURE|ALLIANT|SEGAL|BUCK|PAYCHEX|ADP)\b'
@@ -52,14 +59,66 @@ GENERIC = BIZ.replace(BRANDS[3:-3], '').replace('||', '|').replace('|)', ')')   
 BRAND_PHRASE = (r'\b(AN? (MARSH|ALERA|HUB|LOCKTON|GALLAGHER)|DIV(ISION)? OF (HUB|MARSH|ALERA|LOCKTON)|SERIES OF LOCKTON|'
                 r'WILLIS TOWERS? WATSON|TOWERS? WATSON|ARTHUR (J )?GALLAGHER)\b')
 assert not re.search(BRANDS, GENERIC) and re.search(GENERIC, 'X AGENCY')
+# common US given names. A partnership of surnames ('CONNER STRONG & BUCKELEW') is a firm, but a side that reads as a person
+# ('ELIZABETH SAMPLE BROWN & BROWN', 'SMITH, JOHN & MARY') is not. Names that are also common firm surnames (ALLEN,
+# GORDON, HOWARD, LEWIS, MARSHALL, MORRIS, PARKER, ROSS, WALLACE, CONNER...) are left out on purpose: they only count when
+# they lead a word group, and in a firm name they stand alone ('COBBS, ALLEN & HALL', 'MARSHALL & STERLING')
+GIVEN = set('''AARON ABIGAIL ADAM ADRIAN ALAN ALBERT ALEXANDER ALEXANDRA ALEXIS ALICE ALICIA ALISON ALLISON ALYSSA AMANDA AMBER AMY
+ANA ANDREA ANDREW ANGELA ANGELICA ANGIE ANITA ANN ANNA ANNE ANNETTE ANNIE ANTHONY ANTONIO APRIL ASHLEY AUDREY BARBARA BARRY BECKY
+BEN BENJAMIN BETH BETTY BEVERLY BILL BILLY BOB BOBBY BONNIE BRAD BRADLEY BRANDI BRANDON BRANDY BRENDA BRETT BRIAN BRIANNA BRITTANY
+BRUCE BRYAN CAITLIN CANDACE CARL CARLA CARLOS CAROL CAROLINE CAROLYN CARRIE CASEY CATHERINE CATHY CHAD CHARLENE CHARLES CHARLOTTE
+CHERYL CHRIS CHRISTINA CHRISTINE CHRISTOPHER CHRISTY CINDY CLAUDIA COURTNEY CRYSTAL CYNTHIA DAN DANA DANIEL DANIELLE DANNY DARLENE
+DARREN DAVE DAVID DAWN DEBBIE DEBORAH DEBRA DENISE DENNIS DEREK DIANA DIANE DONALD DONNA DOROTHY DOUG EDWARD ELAINE ELIZABETH
+ELLEN EMILY EMMA ERIC ERICA ERIK ERIN EVAN FRANK GARY GEORGE GERALD GINA GLORIA GREG GREGORY HAILEY HANNAH HAROLD HEATHER HEIDI
+HELEN HOLLY IAN JACK JACKIE JACOB JACQUELINE JAIME JAMES JAMIE JANE JANET JANICE JASMINE JASON JAVIER JEAN JEFF JEFFREY JENNA
+JENNIFER JENNY JEREMY JERRY JESSE JESSICA JILL JIM JIMMY JOAN JOANNE JODI JODY JOE JOEL JOHN JOHNNY JON JONATHAN JORGE JOSE JOSEPH
+JOSH JOSHUA JOY JOYCE JUAN JUDITH JUDY JULIA JULIE JUSTIN KAREN KARI KARL KATHERINE KATHLEEN KATHRYN KATHY KATIE KAYLA KEITH KELLY
+KEN KENNETH KERRY KEVIN KIM KIMBERLY KRISTEN KRISTIN KRISTINA KRISTY KURT KYLE LARRY LAURA LAUREN LEAH LINDA LISA LORI LUIS LYNN
+MANDY MARC MARCIA MARCUS MARGARET MARIA MARIE MARILYN MARISOL MARK MARTHA MARY MATT MATTHEW MEGAN MELANIE MELISSA MICHAEL MICHELE
+MICHELLE MIGUEL MIKE MISTY MONICA NANCY NATALIE NATHAN NICHOLAS NICOLE NICK NOAH OLIVIA PAM PAMELA PATRICIA PATRICK PAUL PAULA
+PEGGY PETER PHILIP PHILLIP RACHAEL RACHEL RANDY REBECCA RICHARD RICK RICKY ROBERT ROBIN RODNEY RON RONALD ROSA ROSE RUTH RYAN SALLY
+SAMANTHA SAMUEL SANDRA SANDY SARA SARAH SEAN SHANNON SHARON SHAWN SHEILA SHELLY SHERRY SHIRLEY STACY STEPHANIE STEPHEN STEVE
+STEVEN SUSAN SUZANNE TAMMY TARA TERESA TERRI TERRY THERESA THOMAS TIFFANY TIM TIMOTHY TINA TODD TOM TONY TRACY TRAVIS TRICIA
+TROY VALERIE VANESSA VICKI VICTOR VICTORIA VIRGINIA WENDY WILLIAM ZACHARY'''.split())
+OTHERS = {'OTHER', 'OTHERS', 'VARIOUS', 'ALL', 'AGENT', 'AGENTS'}   # 'JANE MARIE SAMPLE & OTHER AGENTS' names a person
+NOT_PERSON = {'OF', 'THE', 'FOR'}                                     # 'BROWN & BROWN OF FLORIDA': a person's name has none
+# firm phrases whose parts are two words each, like two people's names ('WELLMARK BLUE CROSS AND BLUE SHIELD')
+FIRM_PHRASE = r'\bBLUE (CROSS|SHIELD)\b|\bMARSH (&|AND) MC ?LENN'
+
+def partnership(raw):
+    """'CONNER STRONG & BUCKELEW', 'COTTINGHAM AND BUTLER', 'BROWN & BROWN OF FLORIDA': surnames joined by '&' or 'and' are a
+    firm. Not when a part is an initial ('R & T SAMPLE'), a given name followed by another word or after a comma
+    ('ELIZABETH SAMPLE BROWN & BROWN', 'SMITH, JOHN & MARY'), 'others' or 'agents' ('LISA SAMPLE & OTHERS'), when every
+    part has two or three words like a person's name ('JOHN SMITH & MARY JONES'), or when the name was cut off ('PEDERSEN,
+    DOWIE, CLABBY &'). Only the part before 'DBA' is read ('DAWN SAMPLE DBA JJ & DR ENTERPRISES' is a person; firm_name()
+    then shows the trade name after DBA, never the person). An escaped ampersand is one ampersand ('KELLY &AMP;' and
+    'KELLY & AMP' are 'KELLY &', cut off). Words like BLUE CROSS or MARSH & MCLENNAN (FIRM_PHRASE) make a firm of parts
+    that read like two people's names, but never one led by a given name."""
+    s = re.sub(r'&\s*AMP\b;?', '&', (raw or '').upper())
+    s = re.split(r'\bD\.?B\.?A\b', re.sub(r'\([^)]*\)?', ' ', s))[0]
+    sides = re.split(r'\s*&\s*|\s+AND\s+', ' ' + s.strip() + ' ')
+    if len(sides) < 2: return False
+    words = []
+    for side in sides:
+        side = side.strip(' ,.')
+        w = re.findall(r"[A-Z][A-Z']*", side)
+        if not w or set(w) & OTHERS or any(len(x) == 1 for x in w): return False
+        for i, x in enumerate(w):
+            if x in GIVEN and (i + 1 < len(w) or re.search(r',\s*' + x + r'\b', side)): return False
+        words.append(w)
+    if re.search(FIRM_PHRASE, ' '.join(s.split())): return True
+    return not all(2 <= len(w) <= 3 and not set(w) & NOT_PERSON for w in words)
+
 def is_firm(name):
     """firms only: never show an individual broker's name (house rule). A name counts as a firm when it has a business word
-    (INC, AGENCY, INSURANCE, BENEFITS...), or a broker brand that leads it or sits in a firm phrase and it is not shaped like a
-    person ('LAST, FIRST M', or an initial: 'JENNIFER N BUCK', 'WATSON JAMES W')"""
+    (INC, AGENCY, INSURANCE, BENEFITS, LIMITED...), ends '& SON' or '& SONS', is a partnership of surnames (partnership()),
+    or has a broker brand that leads it or sits in a firm phrase and it is not shaped like a person ('LAST, FIRST M', or an
+    initial: 'JENNIFER N BUCK', 'WATSON JAMES W')"""
     raw = (name or '').upper()
     u = re.sub(r'[^A-Z ]', ' ', raw)
     if u.strip() in ('', 'N A', 'NA', 'NONE'): return False
-    if re.search(GENERIC, u): return True
+    if re.search(GENERIC, u) or re.search(r'(&|\bAND\b)\s*SONS?\b', raw): return True
+    if partnership(raw): return True
     if not re.search(BRANDS, u): return False
     words, phrase = u.split(), re.search(BRAND_PHRASE, ' '.join(u.split()))
     if re.fullmatch(r"\s*[A-Z'-]+\s*,\s*(?!USA\b)[A-Z'-]+(\s+[A-Z]\.?)?\s*", raw): return False     # 'BUCK, JENNIFER N'
@@ -70,15 +129,27 @@ def is_firm(name):
 def firm_name(raw):
     """the firm part of a Schedule C name, or None: drops '(...)', 'C/O ...', 'ATTN ...' and anything after ' - ' (a site or a
     person: 'Lockton Companies, LLC - Robert Vog', 'Gallagher - Elizabeth A Flynn'). A code or state before the dash is skipped
-    ('NY - GJK Insurance Agency'); any other non-firm part first ('Katherine Henry - NFP Corporate') drops the whole name."""
-    s = re.sub(r'\([^)]*\)?', ' ', str(raw or ''))
-    parts = [p.strip(' ,;:&/.') for p in re.split(r'\s+-\s*|\s*-\s+|\bC/O\b|\bATTN\b:?', s, flags=re.I)]
+    ('NY - GJK Insurance Agency'); any other non-firm part first ('Katherine Henry - NFP Corporate') drops the whole name.
+    A person trading under a firm name shows only that name ('Ellen Sample DBA Winning Team Agcy' -> 'Winning Team Agcy'),
+    and words a cut-off left hanging go ('Brown & Brown of', 'Acrisure LLC DBA', 'Simkiss & Block, An': dangling())."""
+    s = re.sub(r'\([^)]*\)?', ' ', re.sub(r'(?i)&\s*amp\b;?', '&', str(raw or '')))      # 'KELLY &AMP; ASSOC': one '&'
+    parts = [dangling(p.strip(' ,;:&/.')) for p in re.split(r'\s+-\s*|\s*-\s+|\bC/O\b|\bATTN\b:?', s, flags=re.I)]
     for p in parts:
         if not p: continue
-        if is_firm(p): return re.sub(r'\s+', ' ', p)
+        dba = re.split(r'(?i)\s*,?\s*\b(?:d\.?b\.?a|t/a)\b\.?\s*', p, maxsplit=1)
+        if len(dba) == 2 and dba[1] and not is_firm(dba[0]) and is_firm(dba[1]): return dangling(dba[1])   # 'ELLEN SAMPLE DBA WINNING TEAM AGCY'
+        if is_firm(p): return p
         if re.search(r'\d', p) or re.fullmatch(r'[A-Za-z]{1,4}', p): continue          # 'NFP008', '0009K726', 'NY', 'KSPH'
         return None
     return None
+def dangling(p):
+    """a firm name without the words a cut-off left hanging at its end ('BROWN & BROWN OF', 'SIMKISS & BLOCK, AN') or a stray
+    quote in front ("'WORD & BROWN")"""
+    p = re.sub(r'\s+', ' ', p).strip(" '\"`")
+    while True:
+        q = re.sub(r'(?i)[\s,&/]+(of|an|a|the|and|dba|d/b/a|t/a|for)$', '', p).strip(' ,;:&/.')
+        if q == p or not q: return p
+        p = q
 def firm_family(name):
     w = [x for x in re.sub(r'[^A-Z ]', ' ', (name or '').upper()).split() if x not in ('THE', 'A')]
     return w[0] if w else ''
@@ -88,8 +159,13 @@ EV = ('ein', 'date', 'effective', 'type', 'strength', 'title', 'detail', 'source
 Ev = collections.namedtuple('Ev', EV)
 
 def ev_key(e):
-    """the review ledger key of one event (fact plus its match to this company)"""
-    return event_review_key(e.ein, e.type, e.date, e.title, e.effective)
+    """the review ledger key of one event (fact plus its match to this company). The facts shown are folded in: the effective
+    date (common.event_review_key) and, for a WARN notice whose state publishes only the month (NJ, PA), the notice line the
+    client reads ('notice posted November 2026', or 'notice date not published' while the graph holds no month). So a
+    verdict given while such an event still showed its layoff day as the notice date (before December 14, 2026) stops
+    counting, and so does one given before the month reached the graph"""
+    extra = f'|notice:{notice_text(detail_of(e))}' if month_only(e) else ''
+    return event_review_key(e.ein, e.type, e.date, (e.title or '') + extra, e.effective)
 
 def detail_of(e):
     try: d = json.loads(e.detail or '{}')
@@ -127,12 +203,101 @@ def family(t): return (t or '').split('_')[0]
 def plausible(e):
     """a WARN effective date more than a year before its own notice date is a typo on the state's page (Indiana lists Cummins,
     Whitestown: notice 5/1/2026, effective 7/31/2020): the date is dropped, never stated, and the event is marked 'needs check'.
-    The key (ein, type, date, title) is unchanged, so review verdicts still apply."""
+    The review key follows what is shown (no effective date), so a reviewer checks the event as the client reads it."""
     if not (family(e.type) == 'warn' and e.effective and e.date and re.match(r'\d{4}-\d{2}-\d{2}$', e.date[:10])
             and re.match(r'\d{4}-\d{2}-\d{2}$', e.effective[:10])): return e
     if e.effective[:10] >= (datetime.date.fromisoformat(e.date[:10]) - datetime.timedelta(days=365)).isoformat(): return e
     d = detail_of(e); d['effective_as_published'] = e.effective
     return e._replace(effective=None, confidence='needs check', detail=json.dumps(d))
+
+SIBLING_GAP = 90   # days: a row this far from the date its sibling rows share is checked against them
+
+def settle(E):
+    """WARN effective dates checked against the notice's own other rows, then plausible() on each event.
+
+    Siblings are the rows of one multi-site notice: the same employer, state, filer without its site suffix ('Qualcomm
+    Incorporated (3000 Oakmead Village Court)' is 'Qualcomm Incorporated') and published notice date. When a notice has
+    three rows or more and a strict majority of them share one effective date, a row more than SIBLING_GAP days from that
+    date is marked 'needs check', keeps its published date in detail.effective_as_published and gets a note for reviewers
+    (detail.effective_note). When the row also looks like a typo at the source, it takes its siblings' date, so the sentence
+    counts every site of the notice once, on the date the notice gives. A typo means: the published date is before the
+    notice's own date while the siblings' date is not, or it differs from the siblings' date only in the year. CA EDD,
+    Qualcomm, notice 2026-11-13: nine sites say 2027-01-12 and 3000 Oakmead Village Court says 2026-01-12, so the sentence
+    reads ten sites and 517 people, not nine and 515. A far date with no typo sign (a later phase at one site) keeps its
+    date and is only marked. Ties, notices of one or two rows and month-only notices (NJ, PA: no notice day to group by)
+    are left as published. A one-row notice whose table date differs from its own document (Haynes Furniture, VA: table
+    12/13/2026, letter February 15 to 28, 2027) has no siblings: review.py asks reviewers to open the document whenever a
+    notice gives fewer than 60 days."""
+    groups = collections.defaultdict(list)
+    for i, e in enumerate(E):
+        if family(e.type) != 'warn' or month_only(e) or not (_iso(e.effective) and _iso(e.date)): continue
+        groups[(e.ein, site_state(e), norm(site_free(detail_of(e).get('filer'))), e.date[:10])].append(i)
+    out = list(E)
+    for idx in groups.values():
+        if len(idx) < 3: continue
+        effs = collections.Counter(E[i].effective[:10] for i in idx)
+        (mode, n), *rest = effs.most_common()
+        if n < 2 or 2 * n <= len(idx) or (rest and rest[0][1] == n): continue      # no clear majority date
+        for i in idx:
+            e = E[i]
+            pub, sib, notice = _iso(e.effective), _iso(mode), _iso(e.date)
+            gap = abs((pub - sib).days)
+            if gap <= SIBLING_GAP: continue
+            typo = (pub < notice <= sib) or (pub.month, pub.day) == (sib.month, sib.day)
+            d = detail_of(e)
+            d['effective_as_published'] = e.effective
+            d['effective_note'] = (f"the state lists {e.effective[:10]} for this site, {gap} days from {mode}, the date the other "
+                                   f"{n} sites of this notice give; " + ("shown with their date, as a likely typo at the source, until a "
+                                   "reviewer checks the notice" if typo else "shown as published until a reviewer checks the notice"))
+            out[i] = e._replace(effective=mode if typo else e.effective, confidence='needs check', detail=json.dumps(d))
+    return [plausible(e) for e in out]
+
+def _iso(s):
+    """a date from 'YYYY-MM-DD...', else None"""
+    try: return datetime.date.fromisoformat(str(s or '')[:10])
+    except ValueError: return None
+
+# ---- WARN notices with no published day (NJ, PA) ----
+NOTICE_VERB = {'NJ': 'posted', 'PA': 'received'}   # NJ's archive column is "Month Posted"; PA lists "WARN Notices received"
+
+def month_only(e):
+    """a WARN event whose state publishes no notice day, only the month (NJ, PA). build_graph.py dates it by its layoff day
+    for ordering (detail.date_is 'effective'), so its 'date' is never a notice date and is never shown as one."""
+    return family(e.type) == 'warn' and detail_of(e).get('date_is') == 'effective'
+
+def month_text(ym):
+    """'2026-11' -> 'November 2026'; None when it is not a month"""
+    m = re.fullmatch(r'(\d{4})-(\d{2})', str(ym or ''))
+    return f'{MONTHS[int(m.group(2)) - 1]} {m.group(1)}' if m and 1 <= int(m.group(2)) <= 12 else None
+
+def notice_text(d):
+    """what a month-only notice's date may say: 'notice posted November 2026' (NJ), 'notice received October 2026' (PA), or
+    'notice date not published' when the graph holds no month (built before December 13, 2026). Never a day."""
+    m = month_text(d.get('notice_month'))
+    return f"notice {NOTICE_VERB.get(str(d.get('state') or '').upper(), 'posted')} {m}" if m else 'notice date not published'
+
+def notice_month(e):
+    """'YYYY-MM' of a month-only notice (NJ, PA) when the graph holds it, else None"""
+    nm = str(detail_of(e).get('notice_month') or '') if month_only(e) else ''
+    return nm if re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', nm) else None
+
+def published_after(e, day_):
+    """was this event published after day_ ('YYYY-MM-DD')? A month-only notice only when its month is later than day_'s
+    (it may have been posted on any day of its own month); with no month in the graph its date, the layoff day, is all
+    there is (reopens() reads it that way, as it always has)"""
+    nm = notice_month(e)
+    if nm: return nm > day_[:7]
+    return (e.date or '')[:10] > day_
+
+def shown_title(e):
+    """the event title as clients read it: a WARN notice with no street address ('WARN: 89 layoff at ', New Jersey lists
+    only a town) names its place from the same record ('WARN: 89 layoff at Newark, NJ')"""
+    t = nodash(e.title or '')
+    if family(e.type) == 'warn' and re.search(r'\bat\s*$', t):
+        d = detail_of(e)
+        place = [str(d.get(k) or '').strip() for k in ('city', 'county', 'state')]
+        if any(place): t = t.rstrip() + ' ' + ', '.join(x for x in place if x)
+    return t
 
 def timing(e):
     today = TODAY.isoformat()
@@ -185,6 +350,14 @@ def join_and(xs):
     return '' if not xs else xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' and ' + xs[-1]
 
 def sites(n, states, cap=False):
+    """'nine California sites', 'two sites in New York and Virginia'; n None: a notice names several places, so no number
+    is given ('New Jersey sites', 'sites in Pennsylvania and Washington')"""
+    if n is None:
+        if len(states) == 1: return f'{US_STATES.get(states[0], states[0])} sites'
+        w = 'Sites' if cap else 'sites'
+        if len(states) == 2: return f'{w} in {US_STATES.get(states[0], states[0])} and {US_STATES.get(states[1], states[1])}'
+        if len(states) > 2: return f'{w} in {num(len(states))} states'
+        return w
     w = 'site' if n == 1 else 'sites'
     if len(states) == 1: return f'{num(n, cap)} {US_STATES.get(states[0], states[0])} {w}'
     if len(states) == 2: return f'{num(n, cap)} {w} in {US_STATES.get(states[0], states[0])} and {US_STATES.get(states[1], states[1])}'
@@ -193,22 +366,59 @@ def sites(n, states, cap=False):
 
 def site_id(d):
     """one WARN site: street number plus ZIP when the address has both ('5808 W. Sunset Blvd' and '5808 Sunset Blvd' in
-    90028 are one site), else the address without punctuation"""
+    90028 are one site; a Queens number keeps its hyphen, so '205-06 Hillside Ave' and '205-19 Jamaica Avenue' in 11423 are
+    two), else the address without punctuation"""
     a = re.sub(r'\s+', ' ', str(d.get('address') or '')).strip()
-    num_, zip_ = re.match(r'(\d+)\b', a), re.search(r'\b(\d{5})(?:-\d{4})?\s*$', a)
+    num_, zip_ = re.match(r'(\d+(?:-\d+)?)\b', a), re.search(r'\b(\d{5})(?:-\d{4})?\s*$', a)
     if num_ and zip_: return f'{num_.group(1)}|{zip_.group(1)}'
     return re.sub(r'[^a-z0-9]+', ' ', a.lower()).strip()
 
+def several_places(d):
+    """does one WARN notice name several places, so it can't count as one site? Several street sites joined with ';' (PA:
+    '2201 South Street, Philadelphia, PA 19146; 1018 North Second Street...'), a list of towns or counties (NJ: 'Atlantic,
+    Bergen, Camden...'; WA: 'Seattle, Redmond, Vancouver, and Spokane'; PA county 'York and Philadelphia'), or 'Statewide',
+    'various', 'multiple', 'multi-state', 'locations'. One street address ('1730 North First Street, Suites 650 & 500 San
+    Jose CA 95112', 'Elm & Carlton Sts Buffalo, NY, 14203'), one town ('Newark', 'Waco, TX') or one landmark ("O'Hare
+    Terminal 2") is one site."""
+    a = re.sub(r'\s+', ' ', str(d.get('address') or '')).strip()
+    county = re.sub(r'\s+', ' ', str(d.get('county') or '')).strip()
+    if ';' in a: return True
+    if re.search(r'\b(statewide|various|multiple|multi-?state|throughout|counties|several|locations)\b', f'{a} {county}', re.I): return True
+    if re.search(r'[,;&]|\band\b', county, re.I): return True
+    if not a or re.match(r'\d', a) or re.search(r'\b\d{5}(-\d{4})?\W*$', a): return False
+    town = re.sub(r'\([^)]*\)?', ' ', a).strip(' ,')                         # 'Atlanta, GA (work location: Newark Airport)'
+    if re.fullmatch(r"[A-Za-z.' -]+,\s*[A-Z]{2}\.?", town): return False      # 'Waco, TX'
+    return bool(re.search(r',|&|\band\b', town, re.I))
+
+def tally(E):
+    """(sites, people, partial) for WARN events. Each site counts once (site_id); the same layoff listed twice (same place,
+    effective date, headcount and type: a repeated or amended notice, or one site written two ways) counts its people once.
+    A notice with no street address is its own site. partial: some notice gives no headcount."""
+    seen, sites, total, partial = set(), set(), 0, False
+    for i, e in enumerate(E):
+        d = detail_of(e)
+        sid = site_id(d)
+        place = sid or ' '.join(str(d.get(k) or '') for k in ('city', 'county', 'state')).strip().lower() or f'#{i}'
+        k = (place, (e.effective or '')[:10], count_of(d), e.type)
+        if k in seen: continue
+        seen.add(k); sites.add(sid or f'#{i}')
+        c = count_of(d)
+        if c: total += c
+        else: partial = True
+    return len(sites), total, partial
+
 def warn_sentence(E):
-    """'Nine California sites closing from February 1, 2027: 693 people leaving.' Notices still ahead count; else all of them"""
+    """'Nine California sites closing from February 1, 2027: 693 people leaving.' Notices still ahead count; else all of them.
+    Built only from the events given: build() removes an event a reviewer marked wrong before any sentence is written, and
+    settle() has already put a likely typo of a multi-site notice on its siblings' date, so the counts say exactly what
+    remains (tally(): each site once, the same layoff listed twice once). When a notice names several places (several_places())
+    no site number is given: 'Layoffs at New Jersey sites on February 4, 2027'. NJ and PA notices never give a notice day."""
     today = TODAY.isoformat()
     ahead = [e for e in E if e.effective and e.effective >= today]
     use = ahead or E
-    D = [detail_of(e) for e in use]
-    n = len({site_id(d) or f'#{i}' for i, d in enumerate(D)})
+    n, total, partial = tally(use)
+    if any(several_places(detail_of(e)) for e in use): n = None          # a notice names several places: no site number
     states = sorted({site_state(e) for e in use} - {''})
-    counts = [count_of(d) for d in D]
-    total, partial = sum(x for x in counts if x), any(not x for x in counts)
     closing = [e.type == 'warn_closure' for e in use]
     kind = 'closure' if all(closing) else ('layoff' if not any(closing) else 'mixed')
     effs = sorted({e.effective[:10] for e in use if e.effective})
@@ -216,10 +426,12 @@ def warn_sentence(E):
         if ahead: when = f'on {day(effs[0])}' if len(effs) == 1 else f'from {day(effs[0])}'
         else: when = f'on {day(effs[0])}' if len(effs) == 1 else f'between {day(effs[0])} and {day(effs[-1])}'
     else:
-        notices = sorted({e.date[:10] for e in use if e.date})
-        when = f'(notice filed {day(notices[-1])})' if notices else ''
+        notices = sorted({e.date[:10] for e in use if e.date and not month_only(e)})
+        months = sorted((e for e in use if month_only(e)), key=lambda e: str(detail_of(e).get('notice_month') or ''))
+        when = (f'(notice filed {day(notices[-1])})' if notices else f'({notice_text(detail_of(months[-1]))})' if months else '')
     verb = 'closing' if ahead or not effs else 'closed'
-    head = {'closure': f'{sites(n, states, True)} {verb} {when}', 'layoff': f'Layoffs at {sites(n, states)} {when}',
+    sc = sites(n, states, True)
+    head = {'closure': f'{sc[:1].upper() + sc[1:]} {verb} {when}', 'layoff': f'Layoffs at {sites(n, states)} {when}',
             'mixed': f'Closures and layoffs at {sites(n, states)} {when}'}[kind].strip()
     if not total: return head + ('; the notice gives no headcount.' if len(use) == 1 else '; the notices give no headcount.')
     return f"{head}: {'at least ' if partial else ''}{people_n(total)} {'leaving' if ahead else 'affected'}."
@@ -297,9 +509,9 @@ def reopens(E, at, h):
     m = re.match(r'\d{4}-\d{2}-\d{2}', at or '')
     if not m: return False
     seen = set().union(*[k for run, k in (h or {}).get('runs', []) if run <= m.group(0)])
-    return any((e.date or '')[:10] > m.group(0) and ev_key(e) not in seen for e in E)
+    return any(published_after(e, m.group(0)) and ev_key(e) not in seen for e in E)
 
-# a WARN event dated by its layoff day, not a notice date (NJ and PA publish none): detail.date_is 'effective'. CASE keeps
+# a WARN event dated by its layoff day, not a notice date (NJ and PA publish only the month): detail.date_is 'effective'. CASE keeps
 # json_extract away from a detail that isn't JSON.
 DATED_BY_LAYOFF = "(CASE WHEN json_valid(detail) THEN json_extract(detail, '$.date_is') END) IS 'effective'"
 
@@ -347,16 +559,23 @@ def build(slug, preview=False, cfg=None):
                          where type in ({qs}) and strength>0 and
                          (date>=? or (effective is not null and effective>=?))''',
                       (*types, since, today)).fetchall()
-    ev, removed = collections.defaultdict(list), []
+    ev, removed, cands = collections.defaultdict(list), [], []
     for e in map(Ev._make, rows):
         if not e.ein: continue
         # every flag must be a soft 'check: ...' one: a hard flag anywhere in the list (e.g. '...; temporary') drops the event
         if any(f.strip() and not f.strip().startswith('check') for f in (e.flags or '').split(';')): continue
-        # nothing filed after TODAY, so a replay sees only what was known. NJ and PA publish no notice date, so their events
-        # are dated by the layoff day (detail.date_is 'effective'); those stay even when the layoff is still ahead.
-        if e.date and e.date[:10] > today and detail_of(e).get('date_is') != 'effective': continue
+        # nothing filed after TODAY, so a replay sees only what was known. NJ and PA publish only the month, so their events
+        # are dated by the layoff day (detail.date_is 'effective'); those stay even when the layoff is still ahead, unless
+        # the month they were posted or received is after TODAY's.
+        if month_only(e):
+            if (notice_month(e) or '') > today[:7]: continue
+        elif e.date and e.date[:10] > today: continue
+        cands.append(e)
+    # effective dates checked against each notice's other rows (settle), then the review key of what is shown: an event a
+    # reviewer marked wrong is removed before anything is counted, so every sentence is built from the events that remain
+    for e in settle(cands):
         if wrong(ev_key(e)): removed.append(e); continue
-        ev[e.ein].append(plausible(e))
+        ev[e.ein].append(e)
 
     accounts, suppressed = [], []
     for ein, E in ev.items():
@@ -387,7 +606,7 @@ def build(slug, preview=False, cfg=None):
         if cfg['states'] and st not in cfg['states'] and not any(site_state(e) in cfg['states'] for e in E if e.type.startswith('warn')):
             continue                                                     # neither headquarters nor a WARN site in the client's states
         ahead = [e for e in E if e.effective and e.effective >= today]
-        leaving = sum((count_of(detail_of(e)) or 0) for e in E if e.type.startswith('warn') and e in ahead)
+        leaving = tally([e for e in ahead if e.type.startswith('warn')])[1]       # each site and each layoff once
         # score = signal (strength x timing, client weights) + scale (people affected) + fit, each 0..1
         sig = min(1, max(e.strength * W.get(e.type, 1) * timing(e) for e in E) + .08 * (len({e.type for e in E}) - 1))
         impact = leaving if leaving else (people or 0) * cfg['unknown_share']
@@ -401,8 +620,10 @@ def build(slug, preview=False, cfg=None):
             funding=p[4] if p else ('no Form 5500 health plan matched' if unmatched else ''), medical=[nodash(x) for x in json.loads(p[5] or '[]')] if p else [],
             firms=[nodash(x) for x in firms], leaving=leaving, review=nodash(lab.get('review')), cover=leaving * PER if cfg['money'] == 'cobra' else None,
             score=score, fit=fscore, fit_reasons=why,
-            events=[dict(date=e.date, effective=e.effective, type=e.type, title=nodash(e.title), source=nodash(e.source), url=e.url, confidence=e.confidence,
-                         key=ev_key(e), detail=({k: nodash(v) for k, v in detail_of(e).items()} if family(e.type) == 'warn' else None)) for e in Es],
+            events=[dict(date=e.date, effective=e.effective, type=e.type, title=shown_title(e), source=nodash(e.source), url=e.url, confidence=e.confidence,
+                         key=ev_key(e), detail=({k: nodash(v) for k, v in detail_of(e).items()} if family(e.type) == 'warn' else None),
+                         # NJ and PA: 'date' only orders the event (it is the layoff day); 'notice' is what may be said
+                         **({'date_is': 'effective', 'notice': notice_text(detail_of(e))} if month_only(e) else {})) for e in Es],
             delivery=None, first_seen=None, status='New', status_at=None, cleared=False, review_note=None,
             sentence=sentence(Es, W), unmatched=unmatched, plan_key=plan_review_key(*p[:6], raw) if p else None, _E=Es)
         s, at = statuses.get(ein, (None, None))
@@ -491,7 +712,7 @@ def crm_csv(run):
     for a in run['shown']:
         e = a['events'][-1]
         rows.append([a['ein'], a['name'], a['city'], a['state'], a['naics'], a['score'], a['fit'] if a['fit'] is not None else '', a['status'],
-                     NEWNESS[a['delivery']], a['sentence'].replace('‑', '-'), e['effective'] or e['date'], a['leaving'] or '', a['people'],
+                     NEWNESS[a['delivery']], a['sentence'].replace('‑', '-'), e['effective'] or e.get('notice') or e['date'], a['leaving'] or '', a['people'],
                      '; '.join(a['firms']), ' | '.join(sorted({x['url'] for x in a['events'] if web_url(x['url'])})),
                      'Yes' if a.get('needs_check') else ''])
     import io

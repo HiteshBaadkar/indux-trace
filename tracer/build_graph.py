@@ -1,13 +1,14 @@
 """Tracer step 1: the company graph.
 One node per employer (EIN) from the latest two years of Form 5500 health-plan extracts (data/hist/<year>.json, or
-TRACER_YEARS=2024,2025), with its primary plan, the firms paid on it, strict funding labels, and dated events: state WARN
+TRACER_YEARS=2024,2025), with its current medical plan (or none, when it files only side plans such as a retiree trust or
+an FSA: see current_plan() and side_plan()), the firms paid on it, strict funding labels, and dated events: state WARN
 notices from every reader in warn_states/ (matched with confidence and reviewer labels; notices with no matching employer
 are kept under ein 'warn:<name>') and plan changes. No network: warn_fetch.py downloads the WARN files beforehand.
 Run: python3 build_graph.py [path.xlsx ...]   (.xlsx paths: read California from these EDD reports instead of the cache)
      TRACER_WARN_STATES=CA,TX limits the states read.
 """
 import json, os, sys, datetime, collections, re
-from common import HIST, PIPE, DB, CACHE, db, norm, TODAY
+from common import HIST, PIPE, DB, CACHE, db, norm, nodash, TODAY
 import warn_states
 
 
@@ -37,6 +38,9 @@ LABELS = [
     ('plan', '710427007-526', 'not_medical', 'FedEx plan 526 is a spending-account plan, not the medical plan', 'review B'),
     ('company', '203688273', 'merged', 'Everidge merged into KPS Global 31 Jul 2026; its plans filed final returns', 'review B'),
     ('company', '710427007', 'review', 'FedEx: medical plan likely under a different EIN; WARN rows at other site names also missed', 'review A+B'),
+    # blind reviews of the When accounts, 13 Dec 2026: FedEx's plan 524 is the pilots' health FSA (now dropped by side_plan()); the
+    # next plan under the EIN, 527, covers pilots only, while the WARN notices are couriers' and handlers' sites
+    ('plan', '710427007-527', 'wrong', "FedEx plan 527 is the Group Health Plan for Pilots only (5,867 people); the staff in the WARN notices are not on it. FedEx Corporation's Group Health Plan is under another EIN (621721435, plan 501)", 'review A+B 13 Dec 2026'),
     # audit of the matches outside California, 13 Dec 2026 (each checked against the notice, the state record or the press)
     ('warn_match', 'COMPASS|561874931', 'wrong', 'WARN filer Compass Inc. (Madison NJ, 110) is Compass, the real estate brokerage, cutting staff at the former Anywhere Real Estate head office after their January 2026 merger; not Compass Group USA (food service)', 'audit 13 Dec 2026'),
     ('warn_match', 'EVEREST GROUP|815423461', 'wrong', 'WARN filer Everest Group (Warren NJ, 110) is the reinsurer Everest Group, Ltd., whose head office is in Warren NJ; not Everest Group Holdings LLC, a Wexford PA property manager (NAICS 531310)', 'audit 13 Dec 2026'),
@@ -67,25 +71,123 @@ bad_filers = {'LEVY', '24HR HOMECARE', '24 HR HOMECARE'}   # WARN filer names co
 verified = {'270000798', '113723753', '060570975', '770059951', '042207613', '561546236', '202056195', '131456110', '953685934', '260130381', '042711626', '231707864', '751932711', '752007383', '351781118'}
 VERIFIED_IN = {'CA'}   # the reviewers checked these matches on California notices; another state's notice by the same name is unreviewed
 
-FUND_OVERRIDE = {'260130381-501': 'stop-loss line on the filing is accident cover, not medical (reviewer)'}
-def fund(p, k=None):
+# A reviewer's funding label for one plan, for a case the rules below can't decide. Empty since 14 Dec 2026: Dole's override
+# ('260130381-501', "stop-loss line ... is accident cover") was wrong. Its Anthem contract 174140 costs $2.52M for 325 people and
+# ticked health and PPO on the 2024 filing (both reviewers, 13 Dec), so the rules now decide it.
+FUND_OVERRIDE = {}
+def fund(p, k=None, most=.8):
+    """the strict funding label of one plan record (tracer/HANDOFF.md). `most`: the share of active participants the insured
+    medical contracts must cover before a plan that also pays benefits from general assets or a trust reads as insured."""
     if k in FUND_OVERRIDE: return FUND_OVERRIDE[k]
     # self-funded only with stop-loss AND employer funding (general assets or trust); an insurance-only plan with a
     # stop-loss line is an experience-rated insured contract (Green Imaging reviews, December 10, 2026)
-    if p.get('sl') and p.get('sf'):
-        return 'stop-loss on file (self-funded, verify contract)' + ('; shares a contract with health cover' if len(p['sl']) > 6 and p['sl'][6] else '')
-    if p.get('sl'): return 'stop-loss line on an insurance-only plan (likely insured)'
+    sl = p.get('sl')
+    if sl and p.get('sf'):
+        # 'shares a contract': the stop-loss row also ticks health, PPO or HMO, or its contract number is ticked health
+        # on another row of this filing or the plan's other filing (p['hc']; Dole's Anthem 174140 ticked health in 2024)
+        shared = (len(sl) > 6 and sl[6]) or (len(sl) > 8 and sl[8] and sl[8] in (p.get('hc') or ()))
+        return 'stop-loss on file (self-funded, verify contract)' + ('; shares a contract with health cover' if shared else '')
+    if sl: return 'stop-loss line on an insurance-only plan (likely insured)'
     if not p.get('car'): return 'no insured medical contract on file'
+    # Insured medical on a plan that also pays benefits from general assets or a trust (When reviews, 13 Dec 2026): it reads
+    # as insured only when the medical contracts cover at least `most` (80%) of the active participants: persons covered at
+    # the end of the year (p['mp'], insured medical contracts only) against active participants at the end of the year
+    # (else at the start, else all participants). Below that, the label gives both numbers and never says self-funded
+    # (no stop-loss on Schedule A): Kimberly-Clark 28 of 11,661, Intel 62 of 37,660, Ford's hourly plan about 17,500.
+    # Insurance-only funding stays insured whatever the share: nothing else can pay the benefits (people who waive cover).
+    # Unknown when a medical contract gives no head count (mp None): the label stays as before.
+    act = next((x for x in (p.get('act'), p.get('ab'), p.get('l')) if x), 0)
+    mp = p.get('mp')
+    if p.get('sf') and mp is not None and act and mp < most * act:
+        src = {'g': 'general assets', 't': 'a trust', 'gt': 'general assets and a trust'}.get(p.get('sfk'), 'general assets or a trust')
+        return (f'partly insured on the filing: insured medical covers about {mp:,} of {act:,} active participants; '
+                f'benefits also paid from {src} (no stop-loss filed)')
     return 'insured contract on file'
 
 def medical(p):
     return [x for x in (p.get('car') or []) if 'DENTAL' not in x.upper() and 'VISION' not in x.upper()]
 
+# ---- which plan is the employer's current medical plan (14 Dec 2026, after the blind reviews of the When accounts) ----
+# Every plan in the extract ticks welfare code 4A (health). Per EIN the graph shows one plan:
+#  1. Each plan (EIN-PN) is read from its newest plan year on file, whatever the dataset year: a late or amended return for an
+#     old plan year never beats a newer one (Starbucks: the 2025 dataset holds amended returns for plan years 2021 and 2022;
+#     the newest is plan year 2024-10-01, 211,247 people, in the 2024 dataset). Dental or vision only records are skipped.
+#  2. Never shown: a plan that filed a final return, and the side plans side_plan() finds: retiree only (Health Research's
+#     postretirement trust), no active participant at year end, a health FSA or HRA only (FedEx's pilots' FSA), an employee
+#     assistance plan (Servatron's EAP), an accident or injury plan (FedEx's business travel accident plan).
+#  3. Of the plans left: current ones first (plan year starting less than a year before the newest one's), then plans with
+#     medical cover on file (an insured medical contract, stop-loss, or benefits paid from general assets or a trust), then
+#     the largest, then the lower plan number. A plan with a July plan year that has not filed its 2025 return yet is still
+#     current, so Clorox's group insurance plan (6,051 people, July 2024) beats its health reimbursement account (294, 2025).
+# An EIN whose only health plans are side plans stays in the graph with no plan row: nothing from the side plan is shown, its
+# WARN events get a 'check: ...' flag and the company a 'review' label (Health Research: the employees' plan is not under its
+# EIN). Extracts built before 14 Dec 2026 lack the fields side_plan() reads (wc, pnm, act left blank): their plans pass.
+SIDE_CODES = {'4A', '4Q', '4R', '4S', '4T', '4U'}     # health, other, and the filing codes: no other cover (dental, life...) named
+SIDE_TEXT = {'retiree': 'a retiree plan', 'inactive': 'a plan with no active participants', 'fsa': 'a health FSA or HRA',
+             'eap': 'an employee assistance plan', 'limited': 'an accident or injury plan'}
+RETIREE_RE = re.compile(r'RETIREE|RETIRED|POST ?RETIREMENT')
+ACTIVES_RE = re.compile(r'\bACTIVES?\b|\bEMPLOYEES? (AND )?RETIRE|\bRETIREE LIFE\b')       # 'employee and retiree', 'active and retired'
+FSA_RE = re.compile(r'FLEX\w* SPENDING|\bFSA\b|SPENDING ACCOUNT|REIMBURSEMENT (ACCOUNT|ARRANGEMENT|PLAN)|HEALTH REIMBURSEMENT|'
+                    r'\b(I?C?HRA|QSEHRA|HSA)\b|HEALTH SAVINGS')
+EAP_RE = re.compile(r'\bEAP\b|EMPLOYEE ASSISTANCE')
+LIMITED_RE = re.compile(r'ACCIDENT|\bTRAVEL\b|CRITICAL ILLNESS|HOSPITAL INDEMNITY|CANCER|TELE ?MEDICINE|TELE ?HEALTH|INJURY|OCCUPATIONAL')
+COVER_RE = re.compile(r'MEDICAL|HEALTH|WELFARE|DENTAL|VISION|DISABILITY|PRESCRIPTION|\bRX\b|HOSPITALIZATION')
+
+def own_words(p):
+    """the plan name without the sponsor's own words: 'HEALTH RESEARCH, INC. POSTRETIREMENT HEALTH BENEFIT TRUST' by HEALTH
+    RESEARCH, INC. -> 'POSTRETIREMENT HEALTH BENEFIT TRUST', so a sponsor called Florida Cancer Specialists is no cancer plan"""
+    w = re.sub(r'[^A-Z0-9 ]', ' ', (p.get('pnm') or '').upper()).split()
+    for x in re.sub(r'[^A-Z0-9 ]', ' ', (p.get('n') or '').upper()).split():
+        if x in w: w.remove(x)
+    return ' '.join(w)
+
+def side_plan(p):
+    """'' for a plan that can be the employer's medical plan, else why not: 'retiree', 'inactive', 'limited', 'fsa' or 'eap'"""
+    if 'wc' not in p: return ''                                         # an extract from before 14 Dec 2026
+    name, act = own_words(p), p.get('act')
+    if RETIREE_RE.search(name) and not ACTIVES_RE.search(name): return 'retiree'
+    if act == 0 or (act is None and p.get('ab') == 0): return 'inactive'
+    if LIMITED_RE.search(name) and not COVER_RE.search(name): return 'limited'
+    if p.get('car') or p.get('sl'): return ''                           # insured medical or stop-loss: medical whatever its name
+    if set(re.findall(r'4[A-Z]', p.get('wc') or '')) <= SIDE_CODES:    # only health (and 'other') ticked
+        if FSA_RE.search(name): return 'fsa'
+        if EAP_RE.search(name): return 'eap'
+    return ''
+
+def dental_only(p):
+    """every health, HMO or PPO contract names a dental or vision carrier and there is no stop-loss (the rule since 10 Dec)"""
+    if p.get('sl'): return False
+    return bool(p['dvn']) if 'dvn' in p else bool(p.get('car') and not medical(p))
+
+def newest_records(years, skip=()):
+    """plan key -> (dataset year, record) for its newest plan year on file: the later plan year begin date wins, then the
+    later dataset (an amendment filed in it), then an amended return. Dental or vision only records and keys in skip are left out."""
+    out = {}
+    for y, plans in years.items():
+        for k, p in plans.items():
+            if k in skip or dental_only(p): continue
+            s = (p.get('py') or '', y, p.get('amd', 0))
+            if k not in out or s > out[k][0]: out[k] = (s, y, p)
+    return {k: (y, p) for k, (s, y, p) in out.items()}
+
+def current_plan(cands):
+    """the employer's current medical plan among [(key, year, record)] that are not side plans"""
+    def day(p):
+        try: return datetime.date.fromisoformat((p.get('py') or '')[:10])
+        except ValueError: return datetime.date.min
+    newest = max(day(p) for k, y, p in cands)
+    # ties go to the lower plan number (501 before 502: a cafeteria or prescription plan filed beside the medical one)
+    return min(cands, key=lambda t: ((newest - day(t[2])).days >= 365, 0 if (medical(t[2]) or t[2].get('sl') or t[2]['sf']) else 1,
+                                     -t[2]['l'], t[0]))
+
+def plan_name(p):
+    """the plan's name as filed, made safe for client text"""
+    return nodash(' '.join(re.sub(r'[\x00-\x1f\x7f-\x9f]', ' ', p.get('pnm') or '').replace(';', ',').split()))   # ';' splits flags
+
 # ---- companies and plans ----
 years = {}
 for y in YEARS:
     years[y] = json.load(open(HIST / f'{y}.json'))
-best = {}   # ein -> (year, plan)
 ended = {k for y in YEARS for k, p in years[y].items() if p.get('fin')}   # a plan that filed a final return is over
 # a plan refiled under a new sponsor EIN in or after its own latest filing is the same plan: keep only the new key (name-checked)
 last = {k: y for y in YEARS for k in years[y]}
@@ -94,20 +196,25 @@ for y in YEARS:
     f = HIST / f'refiled_{y}.json'
     for old, (new, yr, py, newname, oldname) in (json.load(open(f)).items() if f.exists() else []):
         if old in last and y >= last[old] and w1(years[last[old]][old]['n']) in (w1(oldname), w1(newname)): ended.add(old)
-for y in YEARS:
-    for k, p in years[y].items():
-        if k in ended: continue
-        ein = k.split('-')[0]
-        if k in bad_plan: continue
-        if p.get('car') and not medical(p) and not p.get('sl'): continue          # dental or vision only
-        score = (0 if p.get('fin') else 1, y, 1 if (medical(p) or p.get('sl') or p['sf']) else 0, p['l'])   # prefer plans still running
-        if ein not in best or score > best[ein][0]: best[ein] = (score, y, k, p)
+plans_of = collections.defaultdict(list)                      # ein -> [(key, dataset year, newest record)]
+for k, (y, p) in newest_records(years, ended | bad_plan).items(): plans_of[k.split('-')[0]].append((k, y, p))
+best, no_plan = {}, {}   # ein -> (key, year, record): its current medical plan; or the side plans it has instead
+for ein, L in plans_of.items():
+    cands = [t for t in L if not side_plan(t[2])]
+    if cands: best[ein] = current_plan(cands)
+    else: no_plan[ein] = sorted(L, key=lambda t: (t[2].get('py') or '', t[2]['l']), reverse=True)
+# people_prev and the plan_growth / plan_shrink events compare the shown plan with its own filing for an earlier plan year in
+# Y_PREV (under its earlier EIN-PN when it was refiled), never with another plan: until 14 Dec 2026 they took the EIN's largest
+# Y_PREV plan of any kind (CVS: 'shrank from 298,847 to 19,861' compared its welfare plan with its retiree plan)
 prev = {}
-for k, p in (years[Y_PREV].items() if Y_PREV else ()):
-    e = k.split('-')[0]; prev[e] = max(prev.get(e, 0), p['l'])
-for ein, (_, y, k, p) in best.items():
+for ein, (k, y, p) in best.items():
+    q = (years[Y_PREV].get(k) or years[Y_PREV].get(p.get('prev') or '')) if Y_PREV and y == Y_LAST else None
+    if q and (q.get('py') or '') < (p.get('py') or ''): prev[ein] = q['l']
+    # contract numbers ticked health on either filing of this plan: a stop-loss contract among them shares a contract with
+    # health cover even when this year's row ticks stop-loss only
+    hc = sorted({x for yy in YEARS for x in (years[yy].get(k, {}).get('hc') or [])})
     c.execute('INSERT INTO company VALUES (?,?,?,?,?,?,?,?,?,?,?)', (ein, p['n'], norm(p['n']), p['c'], p['st'], p['zip'], p['naics'], p['l'], prev.get(ein) if y == Y_LAST else None, None, None))
-    c.execute('INSERT INTO plan VALUES (?,?,?,?,?,?,?,?,?,?,?)', (k, ein, y, p['l'], p.get('act'), p['py'], fund(p, k), json.dumps(medical(p)), json.dumps(p['sl']) if p.get('sl') else None, p.get('fin', 0), p.get('u', 0)))
+    c.execute('INSERT INTO plan VALUES (?,?,?,?,?,?,?,?,?,?,?)', (k, ein, y, p['l'], p.get('act'), p['py'], fund(dict(p, hc=hc), k), json.dumps(medical(p)), json.dumps(p['sl']) if p.get('sl') else None, p.get('fin', 0), p.get('u', 0)))
     for name, comp, city, st in (p.get('brk') or [])[:5]:
         c.execute('INSERT INTO firm VALUES (?,?,?,?,?)', (k, name, comp, city, st))
     # plan-change events from the previous year's filing to the latest
@@ -117,7 +224,23 @@ for ein, (_, y, k, p) in best.items():
             c.execute('INSERT OR IGNORE INTO event(ein,date,type,strength,title,detail,source,confidence) VALUES (?,?,?,?,?,?,?,?)',
                       (ein, p['py'], 'plan_growth' if b > a else 'plan_shrink', .4, f"Plan {'grew' if b > a else 'shrank'} from {a:,} to {b:,} participants",
                        'Compare filings; participant counting can change between years', f'Form 5500 {Y_PREV} vs {Y_LAST}', 'filing'))
-print('companies', c.execute('select count(*) from company').fetchone()[0])
+# employers whose only health plans are side plans: in the graph by name (WARN, SEC and news still match them), with no plan
+# row and a check on every match. people is 0, not the side plan's count (Health Research's 590 were retirees): no plan size
+# is known. 0 rather than NULL because rss_events.py compares people as numbers when two employers share a name.
+no_plan_flag = {}                  # ein -> the 'check: ...' flag its WARN events carry
+labelled = {k for kind, k, *_ in LABELS if kind == 'company'}
+for ein, L in no_plan.items():
+    k, y, p = L[0]
+    c.execute('INSERT INTO company VALUES (?,?,?,?,?,?,?,?,?,?,?)', (ein, p['n'], norm(p['n']), p['c'], p['st'], p['zip'], p['naics'], 0, None, None, None))
+    kinds = {}
+    for kk, yy, pp in L: kinds.setdefault(side_plan(pp), plan_name(pp))
+    what = ' and '.join(f'{SIDE_TEXT[s]} ({n})' for s, n in list(kinds.items())[:2])
+    no_plan_flag[ein] = f'check: no current medical plan to show under this EIN (side plans on file: {what})'
+    if ein not in labelled:          # an open reviewer or audit label keeps its own words; the event flag still says this
+        c.execute('INSERT OR REPLACE INTO label VALUES (?,?,?,?,?)', ('company', ein, 'review',
+                  f"No current medical plan to show under this EIN. Its Form 5500 health plans on file: {what}. Check where the employees' medical plan is filed.",
+                  'plan rules 14 Dec 2026'))
+print('companies', c.execute('select count(*) from company').fetchone()[0], f'({len(no_plan)} with no current medical plan: side plans only)')
 # re-attach SEC identifiers (CIK, ticker) from events already linked by EIN
 for ein, det in c.execute("select distinct ein, detail from event where type like 'sec%' and ein not like 'cik:%'").fetchall():
     cik = json.loads(det).get('cik'); f = CACHE / f'sub_{cik}.json'
@@ -206,7 +329,7 @@ for st, mod in readers.items():
         closure, temporary = 'closure' in kind.lower() and 'possible' not in kind.lower(), 'temporary' in kind.lower()
         filer = re.sub(r'\(.*?\)', ' ', company).split(' - ')[0]          # "Qualcomm Incorporated (3165 Kifer Road)", "Federal Express Corporation - Gardena"
         cands = name_to_ein.get(norm(filer), [])
-        ein = max(cands, key=lambda e: people_of[e]) if cands else 'warn:' + (norm(filer) or norm(company))
+        ein = max(cands, key=lambda e: people_of[e] or 0) if cands else 'warn:' + (norm(filer) or norm(company))
         if ein == 'warn:': n['no usable name'] += 1; continue
         key = (ein, notice, eff, address, cnt)
         if key in seen: n['duplicates'] += 1; continue           # same notice listed twice
@@ -219,7 +342,8 @@ for st, mod in readers.items():
             if len(norm(company).split()) == 1 and state_of[ein] != st and not reviewed: flags.append(f'check: one-word name matched {outside}')
             if st not in FROZEN: flags += soft_checks(company, filer, ein, st, outside)
         if temporary: flags.append('temporary')
-        if cands and cnt > 1.5 * max(people_of[ein], 1): flags.append('layoff larger than plan: check match')
+        if cands and ein not in no_plan_flag and cnt > 1.5 * max(people_of[ein], 1): flags.append('layoff larger than plan: check match')
+        if cands and ein in no_plan_flag: flags.append(no_plan_flag[ein])   # its only health plans are side plans (no plan size)
         # hard flags first: client_run keeps an event whose flags start with 'check:', so a hard flag must never follow a check
         # (California keeps its reviewed order; there "check: one-word ...; temporary" still reads as a check, see FROZEN)
         if st not in FROZEN: flags.sort(key=lambda f: f.startswith('check'))
@@ -229,6 +353,7 @@ for st, mod in readers.items():
         strength = 0 if flags and flags[0].startswith('wrong') else (.3 if temporary else (1.0 if closure else .8))
         detail = dict(count=cnt, kind=kind, address=address, county=d['county'], filer=company, state=st, city=d['city'])
         if not notice: detail['date_is'] = 'effective'          # no notice date published: the event is dated by the layoff
+        if d.get('notice_month'): detail['notice_month'] = d['notice_month']   # NJ and PA: the month the state published
         ev = (ein, notice or eff, eff, 'warn_' + ('closure' if closure else 'layoff'), strength,
               f"WARN: {cnt} {kind.lower()} at {address.strip()[:60]}", json.dumps(detail), source, url, conf, '; '.join(flags))
         if cands:
@@ -251,4 +376,5 @@ q = lambda sql: c.execute(sql).fetchone()[0]
 print('WARN all states:', total['read'], 'rows |', total['in window'], 'in window |', total['matched'], 'matched |', total['unmatched'], 'unmatched | events',
       q("select count(*) from event where type like 'warn%' and ein not like 'warn:%'"), 'matched +', q("select count(*) from event where ein like 'warn:%'"),
       'unmatched | flagged', q("select count(*) from event where type like 'warn%' and ein not like 'warn:%' and flags<>''"))
-print('funding labels', c.execute('select fund, count(*) from plan group by fund').fetchall())
+# one line per kind of label: the 'partly insured' ones carry their own numbers after the colon
+print('funding labels', sorted(collections.Counter(f.split(':')[0] for (f,) in c.execute('select fund from plan')).items()))

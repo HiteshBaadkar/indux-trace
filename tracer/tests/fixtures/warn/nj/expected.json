@@ -9,7 +9,8 @@
   "address": "",
   "city": "Montvale",
   "county": "",
-  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/"
+  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/",
+  "notice_month": "2026-01"
  },
  {
   "state": "NJ",
@@ -21,7 +22,8 @@
   "address": "",
   "city": "New Providence",
   "county": "",
-  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/"
+  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/",
+  "notice_month": "2026-01"
  },
  {
   "state": "NJ",
@@ -33,7 +35,8 @@
   "address": "",
   "city": "Robbinsville",
   "county": "",
-  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/"
+  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/",
+  "notice_month": "2026-01"
  },
  {
   "state": "NJ",
@@ -45,7 +48,8 @@
   "address": "",
   "city": "Robbinsville",
   "county": "",
-  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/"
+  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/",
+  "notice_month": "2026-01"
  },
  {
   "state": "NJ",
@@ -57,6 +61,7 @@
   "address": "Atlanta, GA (work location: Newark International Airport)",
   "city": "",
   "county": "",
-  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/"
+  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/",
+  "notice_month": "2026-01"
  }
 ]

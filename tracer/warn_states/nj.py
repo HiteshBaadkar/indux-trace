@@ -8,14 +8,15 @@ Columns: Company, City, Month Posted, Effective Date, Workforce Affected.
     City                -> city when it is one place ("Montvale"), county when it is one county ("Mercer County");
                            anything else is a site description and goes to address ("Statewide", "Paramus, Livingston,
                            Ramsey", "Atlanta, GA (work location: Newark International Airport)", "Company Location: ...")
-    Month Posted        -> not a date: NJ publishes only the month (and the sheet's year), so notice_date is None
+    Month Posted        -> notice_month 'YYYY-MM' (the month with the sheet's year: "November" on "2026 WARN Notices" is
+                           2026-11). NJ publishes no day, so notice_date is None and no day is ever made up
     Effective Date      -> effective_date: the earliest date written ("4/10/26 - 11/26/26", "3/31/26 (Paramus and
                            Ramsey), 4/30/26 (Livingston)"); an Excel date when the cell holds one
     Workforce Affected  -> count; "240 (Passaic), 417 (Bergen), ..." is summed
     kind                -> 'Layoff' for every row: the archive does not say layoff or closure
 """
 import datetime, re
-from warn_states import row, iso, download
+from warn_states import row, iso, download, month
 from xlsx import sheets
 
 STATE = 'NJ'
@@ -89,6 +90,7 @@ def parse(dest):
             col = {k: next((i for i, h in enumerate(head) if h.startswith(p)), None)
                    for k, p in (('company', 'company'), ('city', 'city'), ('eff', 'effective'), ('count', 'workforce'))}
             if None in col.values(): raise ValueError(f'{f.name} / {name}: columns changed: {head}')
+            posted = next((i for i, h in enumerate(head) if h.startswith('month')), None)   # "Month Posted"; rows stay without it
             for r in rows[hi + 1:]:
                 r = list(r) + [''] * (len(head) - len(r))
                 company = _clean(r[col['company']])
@@ -98,5 +100,6 @@ def parse(dest):
                 elif place and not re.search(r'[,;()&]|\band\b|counties|statewide|various|multiple|throughout', place, re.I):
                     place, city = '', place                                                          # one town
                 out.append(row(state=STATE, company=company, notice_date=None, effective_date=first_date(r[col['eff']]),
-                               count=count(r[col['count']]), kind='Layoff', address=place, city=city, county=county, url=PAGE))
+                               count=count(r[col['count']]), kind='Layoff', address=place, city=city, county=county, url=PAGE,
+                               notice_month=month(year, r[posted]) if posted is not None else None))
     return out

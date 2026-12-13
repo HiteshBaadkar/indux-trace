@@ -25,6 +25,15 @@ Each row has exactly these keys (row() checks them):
     city, county    '' if none
     url             the notice's own link when the state publishes one, else PAGE
 
+One optional key (added December 13, 2026; a row without it keeps the contract):
+    notice_month    'YYYY-MM': the month the state received or posted the notice, for a state that publishes only the month
+                    (NJ "Month Posted", PA's month headings), with notice_date None. Give it only when the state publishes
+                    no day; never turn it into a day. row() leaves the key out when it is None, so other readers' rows are
+                    unchanged and check() still passes a row without it. build_graph.py copies it into the event detail
+                    next to date_is (detail.notice_month); client_run.py, dashboard.py and review.py then say "notice posted
+                    November 2026" (NJ) or "notice received October 2026" (PA) and never a day. An event without it reads
+                    "notice date not published".
+
 Run a state's reader on its own:  python3 -m warn_states <st> [--fetch]   (from tracer/)
 Download every state:              python3 warn_fetch.py [st ...]          (logs each run with common.log_source)
 
@@ -32,7 +41,8 @@ What build_graph.py does with the rows (no network; it parses each state's folde
     - rows failing check() below are dropped and counted; a reader whose parse() raises is reported and skipped
     - keeps a notice when its notice date (its effective date when there is none) is no more than 400 days before
       common.TODAY, or its effective date is still ahead; a row with neither date is dropped. With no notice date, the
-      event is dated by the effective date (detail.date_is = 'effective')
+      event is dated by the effective date (detail.date_is = 'effective') for ordering only, and the published month goes in
+      detail.notice_month; that date is never shown as a notice date
     - count None is stored as 0 (the title then reads "WARN: 0 ..."; detail.count 0 means the state gave no number)
     - matches the filer to a Form 5500 employer by norm(company) after removing "(...)" and anything after " - "
       ("Federal Express Corporation - Gardena"), so keep the published name and its site suffix as they are
@@ -62,6 +72,8 @@ for p in (HERE.parent, HERE.parent.parent / 'engine'):          # tracer/ (commo
 from common import UA, CACHE   # noqa: E402
 
 KEYS = ('state', 'company', 'notice_date', 'effective_date', 'count', 'kind', 'address', 'city', 'county', 'url')
+OPTIONAL = ('notice_month',)          # given only by readers of states that publish the month alone (NJ, PA)
+MONTHS = ('january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december')
 
 
 class Blocked(Exception):
@@ -69,7 +81,7 @@ class Blocked(Exception):
 
 
 def row(**kw):
-    unknown = set(kw) - set(KEYS)
+    unknown = set(kw) - set(KEYS) - set(OPTIONAL)
     if unknown: raise ValueError(f'unknown WARN row keys: {sorted(unknown)}')
     r = {k: kw.get(k) for k in KEYS}
     r['state'] = (r['state'] or '').strip().upper()
@@ -77,7 +89,30 @@ def row(**kw):
         r[k] = '' if r[k] is None else str(r[k])
     r['notice_date'], r['effective_date'] = iso(r['notice_date']), iso(r['effective_date'])
     r['count'] = to_int(r['count'])
+    nm = month_iso(kw.get('notice_month'))
+    if nm: r['notice_month'] = nm                                   # only when the state gave a month: other rows stay as they were
     return r
+
+
+def month(year, name):
+    """'YYYY-MM' from a year and a month as published ('November', 'Nov.', 'Sept', 'OCTOBER 2026', '11'); None when either
+    is unreadable or the text names no month (an Excel date serial, 'TBD'). The year is the one given (the sheet's or the
+    heading's): a month cell never moves a notice to another year."""
+    y = to_int(year)
+    s = str(name or '').strip().lower()
+    if not y or not 1900 < y < 2100 or not s: return None
+    if re.fullmatch(r'\d{1,2}(\.0+)?', s): m = int(float(s))
+    else:
+        w = re.match(r'[a-z]+', re.sub(r'[^a-z0-9 ]', ' ', s).strip())
+        w = w.group(0) if w else ''
+        m = next((i for i, n in enumerate(MONTHS, 1) if len(w) >= 3 and n.startswith(w)), None)
+    return f'{y:04d}-{m:02d}' if m and 1 <= m <= 12 else None
+
+
+def month_iso(v):
+    """'YYYY-MM' from 'YYYY-MM' (or a full ISO date, cut to its month); None otherwise"""
+    m = re.fullmatch(r'\s*(\d{4})-(\d{1,2})(?:-\d{1,2})?\s*', str(v or ''))
+    return f'{int(m.group(1)):04d}-{int(m.group(2)):02d}' if m and 1 <= int(m.group(2)) <= 12 else None
 
 
 def _d(y, m, d):
@@ -153,6 +188,7 @@ def state_name(st):
 
 
 ISO = re.compile(r'\d{4}-\d{2}-\d{2}')
+MONTH = re.compile(r'\d{4}-(0[1-9]|1[0-2])')
 
 
 def check(rows, st):
@@ -168,6 +204,9 @@ def check(rows, st):
         elif r['count'] is not None and (not isinstance(r['count'], int) or isinstance(r['count'], bool) or r['count'] < 0):
             why['count not a whole number'] += 1
         elif any(not isinstance(r[k], str) for k in ('kind', 'address', 'city', 'county', 'url')): why['text field not a string'] += 1
+        elif r.get('notice_month') is not None and not (isinstance(r['notice_month'], str) and MONTH.fullmatch(r['notice_month'])):
+            why['notice month not YYYY-MM'] += 1
+        elif r.get('notice_month') and r['notice_date']: why['notice month with a notice date'] += 1
         else: good.append(r)
     return good, why
 

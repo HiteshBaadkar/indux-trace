@@ -17,6 +17,12 @@ Run:
                                                  rows with an empty verdict are skipped). Checks the whole file first.
   python3 review.py status <slug>                cleared and pending counts, and what each pending account still needs.
 How to review: verify/REVIEW_GUIDE.md.
+
+Dates in the packet. NJ and PA publish only the month a notice was posted or received: their events show "Notice: notice
+posted November 2026" and never a day (the event's stored date is its layoff day, kept only for ordering). A WARN date the
+engine changed or doubts gets a "Check the date" line: a row whose effective date is far from the other rows of the same
+notice (client_run.settle) and any notice giving fewer than 60 days between notice and effective date (Haynes Furniture,
+VA: the table said 12/13/2026, the letter February 15 to 28, 2027). Open the notice document itself for those.
 """
 import sys, csv, json, re, datetime, io
 from pathlib import Path
@@ -28,7 +34,8 @@ KEY_RE = re.compile(r'^(E:[0-9a-f]{12}|P:[0-9]{9}-[0-9A-Za-z]{1,4}:[0-9]{4}:[0-9
 
 OK_MEANS = {
     'warn': ('ok = the state WARN record at the link says this: same employer (filer name and site fit THIS company, not a '
-             'namesake), same notice and effective dates, same headcount, same kind (closure or layoff, permanent, not temporary).'),
+             'namesake), same notice and effective dates (NJ and PA publish only the month a notice was posted or received: '
+             'check that month), same headcount, same kind (closure or layoff, permanent, not temporary).'),
     'sec': ('ok = the 8-K at the link was filed by THIS company (EIN or CIK on the filing), on this date, and reports this item '
             '(2.05 restructuring, 1.03 bankruptcy, 2.01 completed acquisition or disposition).'),
     'news': ('ok = the article at the link is real, dated as shown, the headline says this, and it is about THIS company '
@@ -74,18 +81,52 @@ def plan_row(c, key):
     return dict(zip(('key', 'ein', 'year', 'participants', 'active', 'plan_year_begin', 'fund', 'medical', 'stoploss'), r))
 
 
+SHORT_NOTICE = 60   # days: the WARN Act's notice period. A notice giving fewer is checked against its own document
+
+
+def month_only(e):
+    """a WARN event whose state publishes only the month of the notice (NJ, PA): its 'date' is the layoff day, kept for
+    ordering, and is never shown as a notice date"""
+    return family(e['type']) == 'warn' and (e.get('date_is') == 'effective' or (e.get('detail') or {}).get('date_is') == 'effective')
+
+
+def when(e):
+    """the notice date as the packet shows it: the day, or for NJ and PA the published month ('notice posted November 2026')"""
+    if month_only(e): return e.get('notice') or 'notice date not published'
+    return e['date'] or 'none'
+
+
+def short_notice(e):
+    """days from the notice date to the effective date when that is under SHORT_NOTICE (negative: effective first), else None.
+    Month-only notices have no notice day, so none"""
+    if family(e['type']) != 'warn' or month_only(e) or not e.get('effective') or not e.get('date'): return None
+    try: gap = (datetime.date.fromisoformat(e['effective'][:10]) - datetime.date.fromisoformat(e['date'][:10])).days
+    except ValueError: return None
+    return gap if gap < SHORT_NOTICE else None
+
+
 def _event_lines(e):
     fam = family(e['type'])
     L = [f"- **{e['key']}**  {SIGNAL_TYPES.get(e['type'], e['type'])}",
-         f"  - Says: {_md(e['title'])}",
-         f"  - Date: {e['date'] or 'none'}" + (f"; effective {e['effective']}" if e.get('effective') else ''),
-         f"  - Source: {_md(e.get('source'))}: {_url(e.get('url'))}",
-         f"  - Match confidence: {_md(e.get('confidence')) or 'none given'}"]
+         f"  - Says: {_md(e['title'])}"]
+    if month_only(e):
+        L.append(f"  - Notice: {_md(when(e))} (the state publishes the month only, never the day)"
+                 + (f"; effective {e['effective']}" if e.get('effective') else ''))
+    else:
+        L.append(f"  - Date: {e['date'] or 'none'}" + (f"; effective {e['effective']}" if e.get('effective') else ''))
+    L += [f"  - Source: {_md(e.get('source'))}: {_url(e.get('url'))}",
+          f"  - Match confidence: {_md(e.get('confidence')) or 'none given'}"]
     d = e.get('detail') or {}
     if fam == 'warn' and d:
-        bits = [f"{k}: {_md(d[k])}" for k in ('filer', 'count', 'kind', 'address', 'city', 'county', 'state', 'effective_as_published')
-                if d.get(k) not in (None, '')]
+        bits = [f"{k}: {_md(d[k])}" for k in ('filer', 'count', 'kind', 'address', 'city', 'county', 'state', 'notice_month',
+                                               'effective_as_published') if d.get(k) not in (None, '')]
         if bits: L.append('  - WARN record: ' + '; '.join(bits))
+        if d.get('effective_note'):
+            L.append(f"  - Check the date: {_md(d['effective_note'])}. Open the notice itself and say which date it gives.")
+    gap = short_notice(e)
+    if gap is not None:
+        L.append(f"  - Check the date: the effective date is {abs(gap)} days {'after' if gap >= 0 else 'before'} the notice date "
+                 f"(the WARN Act asks for {SHORT_NOTICE}). Open the notice document itself, not only the state's table, and compare its dates.")
     L.append(f"  - {OK_MEANS.get(fam, OK_MEANS['news'])}")
     return L
 
@@ -120,7 +161,10 @@ def packet(slug, all_items=False):
            f"Rule: an account reaches the client only when each item below has {max(need, 1)} or more 'ok' verdicts from different "
            "reviewers and none says 'wrong'. How to check each kind of claim: verify/REVIEW_GUIDE.md.", '',
            'Fill in verdicts_template.csv next to this file: verdict is ok, wrong or unsure; put the reason and the source you used in note '
-           '(required for wrong and unsure). Then: python3 review.py record <your file.csv> --reviewer <your name>.', '']
+           '(required for wrong and unsure). Then: python3 review.py record <your file.csv> --reviewer <your name>.', '',
+           'Dates: an item marked "Check the date" has a date the engine changed or doubts. Open the notice document itself, not only '
+           "the state's table: tables and letters can disagree (Haynes Furniture, VA: the table said 12/13/2026, the letter February "
+           '15 to 28, 2027). NJ and PA publish only the month a notice was posted or received, so their items show that month and no day.', '']
     pend = run['pending']
     if not pend:
         md.append('Nothing is waiting for review: every account in this week\'s slate is cleared, or the client has require_reviews 0.')
@@ -138,7 +182,7 @@ def packet(slug, all_items=False):
             if k in evs:
                 e = evs[k]
                 md += _event_lines(e)
-                item = f"{e['type']} {e['date']}: {_md(e['title'])[:120]}"
+                item = f"{e['type']} {when(e)}: {_md(e['title'])[:120]}"
             elif k == a.get('plan_key'):
                 md += _plan_lines(a, plan_row(c, k))
                 item = f"plan facts {k[2:]}"
@@ -209,7 +253,8 @@ def status(slug):
     for a in run['delivered']:
         print(f"  cleared  {a['score']:>3}  {a['name'][:40]}")
     for e in run['removed']:
-        print(f"  removed as wrong: {e.ein} {e.type} {e.date} {e.title[:60]}")
+        on = client_run.notice_text(client_run.detail_of(e)) if client_run.month_only(e) else e.date
+        print(f"  removed as wrong: {e.ein} {e.type} {on} {e.title[:60]}")
     return run
 
 
