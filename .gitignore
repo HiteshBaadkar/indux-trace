@@ -9,6 +9,7 @@ tracer/tracer.db
 tracer/tracer.db-*
 tracer/cache/
 tracer/out/
+tracer/private/
 data/dol-raw/
 data/hist/
 

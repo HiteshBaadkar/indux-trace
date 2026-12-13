@@ -7,7 +7,7 @@ Replaces `First emails.md` (December 7). Rewritten to match the checked samples 
 1. **Postal address** in the signature. US anti-spam law (CAN-SPAM) requires one. A Dubai office or a virtual mailbox both work.
 2. **SPF and DMARC records live** on indux.studio (`Email DNS records.md`).
 3. **Send from xperience@indux.studio** (Google Workspace), never a personal Gmail.
-4. **indux.studio shows the Tracer page, not the old template.** A US buyer's first click is the domain in the signature. The page is built (`tracer-site/`) and needs your deploy approval, at tracer.indux.studio or on the main domain.
+4. **indux.studio shows the Indux Pipeline page, not the old template.** A US buyer's first click is the domain in the signature. The page is built (`tracer-site/build.py` writes `tracer-site/dist`) and needs your deploy approval, on the main domain or a subdomain of it. Check every claim on it is still true before it goes live.
 
 On the morning of each send, re-open the sources for the account named in the email and confirm nothing has changed.
 

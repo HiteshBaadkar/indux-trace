@@ -1,0 +1,62 @@
+[
+ {
+  "state": "VA",
+  "company": "Huntington Ingalls Mission Technologies",
+  "notice_date": "2026-11-13",
+  "effective_date": "2027-01-05",
+  "count": 58,
+  "kind": "Layoff",
+  "address": "1887 Viking Avenue, Virginia Beach, VA 23452",
+  "city": "Virginia Beach",
+  "county": "",
+  "url": "https://virginiaworks.gov/wp-content/uploads/2026/11/HII-Mission-Technologies-WARN.pdf"
+ },
+ {
+  "state": "VA",
+  "company": "Endeavors",
+  "notice_date": "2026-10-29",
+  "effective_date": "2026-12-31",
+  "count": 20,
+  "kind": "Closure",
+  "address": "Statewide, VA",
+  "city": "",
+  "county": "",
+  "url": "https://virginiaworks.gov/wp-content/uploads/2026/11/Endeavors-WARN.pdf"
+ },
+ {
+  "state": "VA",
+  "company": "General Dynamics Information Technology",
+  "notice_date": "2026-10-30",
+  "effective_date": "2026-12-30",
+  "count": 153,
+  "kind": "Layoff",
+  "address": "13857 McLearen Road, Herndon, VA 20171",
+  "city": "Herndon",
+  "county": "",
+  "url": "https://virginiaworks.gov/wp-content/uploads/2026/11/General-Dynamics-Information-Technology-GDIT-Herndon.pdf"
+ },
+ {
+  "state": "VA",
+  "company": "Haynes Furniture Company, Inc.",
+  "notice_date": "2026-10-30",
+  "effective_date": "2026-12-10",
+  "count": 83,
+  "kind": "Closure",
+  "address": "5324 Virginia Beach Boulevard, Virginia Beach, VA 23462., Virginia Beach, VA 23462",
+  "city": "Virginia Beach",
+  "county": "",
+  "url": "https://virginiaworks.gov/wp-content/uploads/2026/10/Haynes-Furniture-Company-Inc.-WARN.pdf"
+ },
+ {
+  "state": "VA",
+  "company": "Buitoni",
+  "notice_date": "2026-10-28",
+  "effective_date": "2026-12-28",
+  "count": 251,
+  "kind": "Closure",
+  "address": "201 Airside Drive, Danville, VA 24540",
+  "city": "Danville",
+  "county": "",
+  "url": "https://virginiaworks.gov/wp-content/uploads/2026/10/Buitoni-WARN.pdf"
+ }
+]

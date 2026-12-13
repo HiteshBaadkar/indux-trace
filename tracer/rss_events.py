@@ -4,10 +4,12 @@ Company matching is strict: the employer's full normalised name must appear in t
 one-word names need 6+ letters and must not be dictionary words; names made only of ordinary words count only when the
 headline writes them as a proper name ("Children's Place"). Every match is stored as 'headline, verify'.
 Run: python3 rss_events.py
+Each run is recorded with common.log_source('News RSS', ok, new items, newest item date, note naming any feed that failed);
+ok is false (and the exit code 1) only when every feed failed.
 """
-import re, json, time, html, urllib.request, email.utils
+import re, sys, json, time, html, urllib.request, email.utils
 import xml.etree.ElementTree as ET
-from common import db, UA, norm
+from common import db, UA, norm, log_source
 
 FEEDS = ['https://www.hrdive.com/feeds/news/', 'https://www.fooddive.com/feeds/news/', 'https://www.supplychaindive.com/feeds/news/',
          'https://www.constructiondive.com/feeds/news/', 'https://www.manufacturingdive.com/feeds/news/', 'https://www.retaildive.com/feeds/news/',
@@ -22,22 +24,31 @@ COMMON = set('GENERAL NATIONAL AMERICAN UNITED GLOBAL FIRST SERVICE SERVICES SYS
 
 c = db()
 c.executescript('CREATE TABLE IF NOT EXISTS rss_item(link TEXT PRIMARY KEY, feed TEXT, title TEXT, summary TEXT, date TEXT);')
-new = 0
+new = 0; failed = []; newest = None
 for f in FEEDS:
     try:
         req = urllib.request.Request(f, headers={'User-Agent': UA})
         with urllib.request.urlopen(req, timeout=30) as r: root = ET.fromstring(r.read())
     except Exception as e:
-        print('  feed error', f, e); continue
+        print('  feed error', f, e); failed.append(f"{re.sub(r'https?://(www[.])?', '', f).rstrip('/')} ({type(e).__name__}: {str(e)[:60]})")
+        time.sleep(1); continue
+    items = 0
     for it in root.iter('item'):
         link = (it.findtext('link') or '').strip(); title = html.unescape(it.findtext('title') or '').strip()
+        if not link: continue
         summ = re.sub('<[^>]+>', ' ', html.unescape(it.findtext('description') or ''))[:600]
         try: d = email.utils.parsedate_to_datetime(it.findtext('pubDate')).date().isoformat()
         except Exception: d = None
-        cur = c.execute('INSERT OR IGNORE INTO rss_item VALUES (?,?,?,?,?)', (link, f, title, summ, d)); new += cur.rowcount
+        if d and (newest is None or d > newest): newest = d
+        cur = c.execute('INSERT OR IGNORE INTO rss_item VALUES (?,?,?,?,?)', (link, f, title, summ, d)); new += cur.rowcount; items += 1
+    if not items: failed.append(f"{re.sub(r'https?://(www[.])?', '', f).rstrip('/')} (no items: has the feed moved?)")
     time.sleep(1)
 c.commit()
-print('rss items new', new, '| stored', c.execute('select count(*) from rss_item').fetchone()[0])
+print('rss items new', new, '| stored', c.execute('select count(*) from rss_item').fetchone()[0], '| newest', newest,
+      '| feeds failed', f'{len(failed)} of {len(FEEDS)}')
+ok = len(failed) < len(FEEDS)
+log_source('News RSS', ok, new, newest, (f'{len(FEEDS) - len(failed)} of {len(FEEDS)} feeds ok'
+                                        + ('; failed: ' + '; '.join(failed) if failed else '')))
 
 # index company names once: full normalised name -> employers (largest first)
 names = {}; names_plain = set()
@@ -67,3 +78,5 @@ c.commit()
 print('news events added', added)
 for r in c.execute("select c.name, e.date, e.type, substr(e.title,1,90) from event e join company c using(ein) where e.type like 'news%' order by e.date desc limit 15"):
     print(' ', r)
+if not ok:
+    print('FAILED: every feed failed'); sys.exit(1)

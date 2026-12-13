@@ -1,0 +1,62 @@
+[
+ {
+  "state": "WA",
+  "company": "Silgan Unicep Packaging LLC",
+  "notice_date": "2026-12-08",
+  "effective_date": "2027-02-06",
+  "count": 90,
+  "kind": "Closure Permanent",
+  "address": "Spokane",
+  "city": "Spokane",
+  "county": "",
+  "url": "https://fortress.wa.gov/esd/file/WARN/Public/DownloadFile.aspx?file=abb7ec5b-9da5-44e4-8233-1c6a71ae1cad.pdf&download=1"
+ },
+ {
+  "state": "WA",
+  "company": "Kontoor Brands_Helly Hansen (U.S.) Inc",
+  "notice_date": "2026-12-07",
+  "effective_date": "2027-03-01",
+  "count": 61,
+  "kind": "Closure Permanent",
+  "address": "Sumner",
+  "city": "Sumner",
+  "county": "",
+  "url": "https://fortress.wa.gov/esd/file/WARN/Public/DownloadFile.aspx?file=ce245d48-9e22-491a-915b-b311f10e1551.pdf&download=1"
+ },
+ {
+  "state": "WA",
+  "company": "Blue Star Growers, Inc.",
+  "notice_date": "2026-12-07",
+  "effective_date": "2027-02-02",
+  "count": 148,
+  "kind": "Layoff Permanent",
+  "address": "Cashmere",
+  "city": "Cashmere",
+  "county": "",
+  "url": "https://fortress.wa.gov/esd/file/WARN/Public/DownloadFile.aspx?file=60c072e8-af8c-46f0-8d85-fc7bb14fb808.pdf&download=1"
+ },
+ {
+  "state": "WA",
+  "company": "Catalight Foundation",
+  "notice_date": "2026-12-06",
+  "effective_date": "2026-12-04",
+  "count": 3,
+  "kind": "Layoff Permanent",
+  "address": "Teleworking in State",
+  "city": "",
+  "county": "",
+  "url": "https://fortress.wa.gov/esd/file/WARN/Public/DownloadFile.aspx?file=44db9d60-f575-403b-a4dd-4bf9bdce0b54.pdf&download=1"
+ },
+ {
+  "state": "WA",
+  "company": "Milgard Windows and Doors",
+  "notice_date": "2026-12-02",
+  "effective_date": "2027-02-12",
+  "count": 131,
+  "kind": "Layoff Permanent",
+  "address": "Fife",
+  "city": "Fife",
+  "county": "",
+  "url": "https://fortress.wa.gov/esd/file/WARN/Public/DownloadFile.aspx?file=66f82c1c-c22a-4c13-80ce-21aac720d4b9.pdf&download=1"
+ }
+]

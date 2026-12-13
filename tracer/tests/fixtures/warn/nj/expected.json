@@ -1,0 +1,62 @@
+[
+ {
+  "state": "NJ",
+  "company": "The Fresh Market",
+  "notice_date": null,
+  "effective_date": "2026-04-12",
+  "count": 55,
+  "kind": "Layoff",
+  "address": "",
+  "city": "Montvale",
+  "county": "",
+  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/"
+ },
+ {
+  "state": "NJ",
+  "company": "International Real Estate Partners US Corp",
+  "notice_date": null,
+  "effective_date": "2026-03-31",
+  "count": 61,
+  "kind": "Layoff",
+  "address": "",
+  "city": "New Providence",
+  "county": "",
+  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/"
+ },
+ {
+  "state": "NJ",
+  "company": "Lifetime Brands",
+  "notice_date": null,
+  "effective_date": "2026-04-10",
+  "count": 140,
+  "kind": "Layoff",
+  "address": "",
+  "city": "Robbinsville",
+  "county": "",
+  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/"
+ },
+ {
+  "state": "NJ",
+  "company": "SFC Global Supply Chain",
+  "notice_date": null,
+  "effective_date": "2026-04-10",
+  "count": 170,
+  "kind": "Layoff",
+  "address": "",
+  "city": "Robbinsville",
+  "county": "",
+  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/"
+ },
+ {
+  "state": "NJ",
+  "company": "ERMC",
+  "notice_date": null,
+  "effective_date": "2026-04-11",
+  "count": 205,
+  "kind": "Layoff",
+  "address": "Atlanta, GA (work location: Newark International Airport)",
+  "city": "",
+  "county": "",
+  "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/"
+ }
+]

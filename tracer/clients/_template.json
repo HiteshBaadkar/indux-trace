@@ -1,0 +1,48 @@
+{
+ "_readme": "Copy this file to clients/<slug>.json (lowercase letters, digits, - and _) and fill it in. Keys starting with _ are notes and are ignored. Check it with: python3 client_run.py <slug> --check. Only name and signals are required; every other field falls back to the default shown here. common.load_client() rejects unknown fields, unknown event types and wrong types, and lists every problem at once.",
+
+ "_name": "Required. The client's name as they see it: dashboard title, digest subject ('<name>: N accounts to call this week'). No em or en dashes.",
+ "name": "Example Client",
+
+ "_product": "What the client sells, shown on the dashboard. Default ''. No em or en dashes.",
+ "product": "Severance health cover",
+
+ "_money": "How the money at stake is shown. 'cobra' adds three months of cover per person leaving (client_run.PER dollars each). null shows no money figure. Default null.",
+ "money": null,
+
+ "_signals": "Required. The event types this client cares about (at least one). Known types: warn_layoff, warn_closure, sec_restructuring, sec_bankruptcy, sec_acquisition, news_layoff, news_closure, news_bankruptcy, news_acquisition, news_funding, news_leadership, plan_growth, plan_shrink (common.SIGNAL_TYPES).",
+ "signals": ["warn_layoff", "warn_closure", "sec_restructuring", "sec_bankruptcy"],
+
+ "_weights": "Per event type multiplier on its strength in the score (0 or more; 1 when not listed). Example: acquisitions count less for a severance product. Default {}.",
+ "weights": {"sec_bankruptcy": 1},
+
+ "_window_days": "How far back an event's date may be and still count (an event whose effective date is still ahead always counts). Whole days, 1 to 3650. Default 120.",
+ "window_days": 120,
+
+ "_scale_top": "Number of people affected that counts as full scale in the score. Above 1. Default 1000.",
+ "scale_top": 1000,
+
+ "_unknown_share": "Share of the plan assumed affected when an event gives no headcount (SEC and news events). Above 0, at most 1. Default 0.03.",
+ "unknown_share": 0.03,
+
+ "_states": "Optional filter: two-letter state codes. An account stays when its headquarters or one of its WARN sites is in one of them. Default [] (all states).",
+ "states": [],
+
+ "_examples": "The client's reference customers for fit scoring, as company names (matched on the normalised name) or 9-digit EINs, each as a string. Fit stays neutral (0.5) with none. Accounts the client marks Meeting or Won are added automatically (learned_customers). Default [].",
+ "examples": [],
+
+ "_max_accounts": "How many top accounts go through the review gate each week (1 to 500). Accounts held for review still take a slot, so fewer may be delivered. Default 25.",
+ "max_accounts": 25,
+
+ "_play": "The written opening message. Placeholders: {event}, {leaving}, {company}; the dashboard fills them. [first name] is left for the sender. No em or en dashes. Default: a short three-line play.",
+ "play": "Hi [first name],\n\nWe noticed: {event}.\n\nWorth 15 minutes this week?",
+
+ "_suppress": "Statuses that hide an account (from the client's status table) until an event dated after the status reopens it. Any of New, Contacted, Meeting, Won, Not a fit. Default ['Won', 'Not a fit'].",
+ "suppress": ["Won", "Not a fit"],
+
+ "_require_reviews": "The two-reviewer rule. Number of different reviewers who must mark every item of an account 'ok' in tracer/private/ledger.csv (one item per event, one for the plan facts) before it reaches the client. 0 to 5. Default 0 (no gate, for internal tests only); set 2 for any real client. Accounts not yet cleared go to out/<slug>/review_queue.json; review.py makes the packets.",
+ "require_reviews": 2,
+
+ "_include_unmatched": "true also builds accounts from WARN notices no Form 5500 employer matched (no plan facts, marked unmatched). They always need two reviewers, whatever require_reviews says. Default false.",
+ "include_unmatched": false
+}
