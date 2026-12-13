@@ -2,9 +2,9 @@
 Run: python3 dashboard.py <slug>   -> out/<slug>/dashboard/index.html
 """
 import sys, json
-from common import ROOT
+from common import ROOT, OUT
 slug = sys.argv[1]
-O = ROOT / 'out' / slug
+O = OUT / slug
 data = json.loads((O / 'accounts.json').read_text())
 cfg = json.loads((ROOT / 'clients' / f'{slug}.json').read_text())
 digest = (O / 'digest.html').read_text() if (O / 'digest.html').exists() else ''

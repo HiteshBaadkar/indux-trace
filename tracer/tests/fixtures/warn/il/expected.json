@@ -1,0 +1,62 @@
+[
+ {
+  "state": "IL",
+  "company": "Ferrara Candy Company",
+  "notice_date": "2026-11-05",
+  "effective_date": "2027-04-05",
+  "count": 154,
+  "kind": "Closure Permanent",
+  "address": "2945 W. 31st St.",
+  "city": "Chicago",
+  "county": "Cook",
+  "url": "https://www.illinoisworknet.com/DownloadPrint/Nov_2026_Monthly_WARN_Report.xlsx"
+ },
+ {
+  "state": "IL",
+  "company": "Heartland Human Care Services",
+  "notice_date": "2026-11-10",
+  "effective_date": "2026-12-31",
+  "count": 14,
+  "kind": "Closure Permanent",
+  "address": "O'Hare Terminal 2",
+  "city": "Chicago",
+  "county": "Cook",
+  "url": "https://www.illinoisworknet.com/DownloadPrint/Nov_2026_Monthly_WARN_Report.xlsx"
+ },
+ {
+  "state": "IL",
+  "company": "Heartland Human Care Services",
+  "notice_date": "2026-11-10",
+  "effective_date": "2026-12-31",
+  "count": 1,
+  "kind": "Closure Permanent",
+  "address": "915 W. Wilson",
+  "city": "Chicago",
+  "county": "Cook",
+  "url": "https://www.illinoisworknet.com/DownloadPrint/Nov_2026_Monthly_WARN_Report.xlsx"
+ },
+ {
+  "state": "IL",
+  "company": "Heartland Human Care Services",
+  "notice_date": "2026-11-10",
+  "effective_date": "2026-12-31",
+  "count": 1,
+  "kind": "Closure Permanent",
+  "address": "2201 W. Erie",
+  "city": "Chicago",
+  "county": "Cook",
+  "url": "https://www.illinoisworknet.com/DownloadPrint/Nov_2026_Monthly_WARN_Report.xlsx"
+ },
+ {
+  "state": "IL",
+  "company": "Heartland Human Care Services",
+  "notice_date": "2026-11-10",
+  "effective_date": "2026-12-31",
+  "count": 121,
+  "kind": "Closure Permanent",
+  "address": "4822 N. Broadway Ave.",
+  "city": "Chicago",
+  "county": "Cook",
+  "url": "https://www.illinoisworknet.com/DownloadPrint/Nov_2026_Monthly_WARN_Report.xlsx"
+ }
+]

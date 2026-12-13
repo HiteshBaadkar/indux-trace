@@ -1,0 +1,214 @@
+"""The two-reviewer rule, in code. Internal tool for the Indux team: nothing here is client-facing.
+
+Every account a client sees rests on items a reviewer can check against a source:
+  E:<12 hex>            one event (the fact and its match to this company): common.ekey(ein, type, date, title)
+  P:<plan key>:<year>   the Form 5500 plan facts shown (participants, plan year start, funding label, firms)
+A reviewer marks each item ok, wrong or unsure; the verdicts go into tracer/reviews/ledger.csv (TRACER_LEDGER overrides it),
+latest per key and reviewer wins. client_run.py delivers an account only when each of its items has the client's
+'require_reviews' ok verdicts from different reviewers and no 'wrong'. A 'wrong' event is removed from the account.
+
+Run:
+  python3 review.py packet <slug> [--all]       out/<slug>/review/packet_<date>.md and verdicts_template.csv, for the accounts
+                                                 still in review (blind: no earlier verdicts are shown). --all: every item of
+                                                 every pending account, not only the items still short of reviews.
+  python3 review.py record <file.csv> --reviewer NAME
+                                                 append a filled verdicts file to the ledger (verdicts ok, wrong, unsure;
+                                                 rows with an empty verdict are skipped). Checks the whole file first.
+  python3 review.py status <slug>                cleared and pending counts, and what each pending account still needs.
+How to review: verify/REVIEW_GUIDE.md.
+"""
+import sys, csv, json, re, datetime, io
+from pathlib import Path
+
+from common import OUT, TODAY, LEDGER, LEDGER_COLUMNS, VERDICTS, SIGNAL_TYPES, load_client, ConfigError, read_ledger, db
+
+TEMPLATE_COLUMNS = ['key', 'ein', 'company', 'item', 'verdict', 'note']
+KEY_RE = re.compile(r'^(E:[0-9a-f]{12}|P:[0-9]{9}-[0-9A-Za-z]{1,4}:[0-9]{4})$')
+
+OK_MEANS = {
+    'warn': ('ok = the state WARN record at the link says this: same employer (filer name and site fit THIS company, not a '
+             'namesake), same notice and effective dates, same headcount, same kind (closure or layoff, permanent, not temporary).'),
+    'sec': ('ok = the 8-K at the link was filed by THIS company (EIN or CIK on the filing), on this date, and reports this item '
+            '(2.05 restructuring, 1.03 bankruptcy, 2.01 completed acquisition or disposition).'),
+    'news': ('ok = the article at the link is real, dated as shown, the headline says this, and it is about THIS company '
+             '(not a namesake, not a roundup that only mentions it).'),
+    'plan': ('ok = the Form 5500 filing for this EIN and plan number shows these participants, this plan year start and these '
+             'firms paid, the funding label follows the strict rule in verify/REVIEW_GUIDE.md, and this plan is the right '
+             "medical plan for the company (not an FSA, dental-only or ended plan, not a sister company's plan, company not sold)."),
+}
+
+
+def family(t): return (t or '').split('_')[0]
+
+
+def keys_of(a):
+    return [e['key'] for e in a['events']] + ([a['plan_key']] if a.get('plan_key') else [])
+
+
+def _md(s):
+    """one line of untrusted text for the markdown packet"""
+    return re.sub(r'\s+', ' ', str('' if s is None else s)).strip().replace('`', "'")
+
+
+def plan_row(c, key):
+    """the plan facts behind a 'P:' key, straight from the graph DB"""
+    m = re.match(r'^P:(.+):(\d{4})$', key or '')
+    if not m: return None
+    r = c.execute('select key, ein, year, participants, active, plan_year_begin, fund, medical, stoploss from plan where key=?',
+                  (m.group(1),)).fetchone()
+    if not r: return None
+    return dict(zip(('key', 'ein', 'year', 'participants', 'active', 'plan_year_begin', 'fund', 'medical', 'stoploss'), r))
+
+
+def _event_lines(e):
+    fam = family(e['type'])
+    L = [f"- **{e['key']}**  {SIGNAL_TYPES.get(e['type'], e['type'])}",
+         f"  - Says: {_md(e['title'])}",
+         f"  - Date: {e['date'] or 'none'}" + (f"; effective {e['effective']}" if e.get('effective') else ''),
+         f"  - Source: {_md(e.get('source'))}: {e.get('url') or 'NO LINK (mark unsure and say so)'}",
+         f"  - Match confidence: {_md(e.get('confidence')) or 'none given'}"]
+    d = e.get('detail') or {}
+    if fam == 'warn' and d:
+        bits = [f"{k}: {_md(d[k])}" for k in ('filer', 'count', 'kind', 'address', 'city', 'county', 'state') if d.get(k) not in (None, '')]
+        if bits: L.append('  - WARN record: ' + '; '.join(bits))
+    L.append(f"  - {OK_MEANS.get(fam, OK_MEANS['news'])}")
+    return L
+
+
+def _plan_lines(a, p):
+    L = [f"- **{a['plan_key']}**  Form 5500 plan facts shown to the client"]
+    if p:
+        L += [f"  - Plan {p['key']} (EIN {p['ein']}), filing year {p['year']}",
+              f"  - Participants shown: {a['people'] if a['people'] is not None else 'none'} (plan row: {p['participants']}, active {p['active']})",
+              f"  - Plan year starts: {p['plan_year_begin'] or 'not on file'} (shown as '{a.get('plan_begins') or ''}')",
+              f"  - Funding label shown: {a.get('funding') or 'none'}",
+              f"  - Medical contracts on Schedule A: {', '.join(json.loads(p['medical'] or '[]')) or 'none'}",
+              f"  - Stop-loss on Schedule A (carrier, from, to, premium, persons covered, claims, also-health): {p['stoploss'] or 'none'}"]
+    else:
+        L.append('  - The plan row is no longer in the graph DB: mark unsure and say so.')
+    L += [f"  - Firms shown (firms only, never people): {'; '.join(a.get('firms') or []) or 'none'}",
+          f"  - Source: EFAST2 filing search https://www.efast.dol.gov/5500Search/ (search EIN {a['ein']}), or the DOL Form 5500 "
+          "datasets https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+          f"  - {OK_MEANS['plan']}"]
+    return L
+
+
+def packet(slug, all_items=False):
+    cfg = load_client(slug)
+    import client_run
+    run = client_run.build(slug, cfg=cfg)
+    need = cfg['require_reviews']
+    c = db()
+    rows, md = [], []
+    md += [f"# Review packet: {cfg['name']} ({slug}), {TODAY.isoformat()}", '',
+           'Internal. Blind review: this packet shows no earlier verdicts, and you must not open other reviewers\' notes or the ledger.',
+           f"Rule: an account reaches the client only when each item below has {max(need, 1)} or more 'ok' verdicts from different "
+           "reviewers and none says 'wrong'. How to check each kind of claim: verify/REVIEW_GUIDE.md.", '',
+           'Fill in verdicts_template.csv next to this file: verdict is ok, wrong or unsure; put the reason and the source you used in note '
+           '(required for wrong and unsure). Then: python3 review.py record <your file.csv> --reviewer <your name>.', '']
+    pend = run['pending']
+    if not pend:
+        md.append('Nothing is waiting for review: every account in this week\'s slate is cleared, or the client has require_reviews 0.')
+    for i, a in enumerate(pend, 1):
+        ks = keys_of(a) if all_items else list(dict.fromkeys(a['_open'] + ([a['plan_key']] if a['_blocked'] else [])))
+        if not ks: continue
+        where = ', '.join(x for x in (a.get('city'), a.get('state')) if x)
+        md += [f"## {i}. {_md(a['name'])} (EIN {a['ein']}){', ' + _md(where) if where else ''}", '',
+               f"Score {a['score']}. Shown to the client as: {_md(a['sentence'])}"]
+        if a.get('unmatched'): md.append('Unmatched WARN notice: no Form 5500 employer is linked. Check the filer is a real employer and the facts hold.')
+        if a.get('review'): md.append(f"Open reviewer label in the graph: {_md(a['review'])}")
+        md.append('')
+        evs = {e['key']: e for e in a['events']}
+        for k in ks:
+            if k in evs:
+                e = evs[k]
+                md += _event_lines(e)
+                item = f"{e['type']} {e['date']}: {_md(e['title'])[:120]}"
+            elif k == a.get('plan_key'):
+                md += _plan_lines(a, plan_row(c, k))
+                item = f"plan facts {k[2:]}"
+            else: continue
+            rows.append(dict(key=k, ein=a['ein'], company=a['name'], item=item, verdict='', note=''))
+        md.append('')
+    out = OUT / slug / 'review'; out.mkdir(parents=True, exist_ok=True)
+    pf, tf = out / f'packet_{TODAY.isoformat()}.md', out / 'verdicts_template.csv'
+    pf.write_text('\n'.join(md) + '\n', encoding='utf-8')
+    buf = io.StringIO(); w = csv.DictWriter(buf, TEMPLATE_COLUMNS); w.writeheader(); w.writerows(rows)
+    tf.write_text(buf.getvalue(), encoding='utf-8')
+    print(f'{slug}: {len(pend)} accounts in review, {len(rows)} items to check')
+    print(f'  wrote {pf}\n  wrote {tf}')
+    return pf, tf
+
+
+def record(path, reviewer, ledger=None):
+    """append one reviewer's verdicts to the ledger; the whole file is checked first and nothing is written on any error"""
+    ledger = Path(ledger) if ledger else LEDGER
+    reviewer = (reviewer or '').strip()
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}', reviewer):
+        sys.exit('--reviewer NAME is required: letters, digits, space, dot, - or _ (up to 40). Use the same name every time.')
+    with open(path, newline='', encoding='utf-8-sig') as f:
+        r = csv.DictReader(f)
+        miss = [k for k in ('key', 'verdict') if k not in (r.fieldnames or [])]
+        if miss: sys.exit(f'{path}: missing columns {miss}; use the verdicts_template.csv from review.py packet')
+        if 'reviewer' in (r.fieldnames or []): sys.exit(f'{path}: has a reviewer column; the reviewer comes only from --reviewer')
+        src = list(r)
+    errs, rows, seen = [], [], set()
+    at = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    for n, x in enumerate(src, 2):
+        k, v, note = (x.get('key') or '').strip(), (x.get('verdict') or '').strip().lower(), (x.get('note') or '').strip()
+        if not v: continue
+        if not KEY_RE.match(k): errs.append(f'line {n}: bad key {k!r}'); continue
+        if v not in VERDICTS: errs.append(f'line {n}: verdict {v!r} is not one of {", ".join(VERDICTS)}'); continue
+        if v in ('wrong', 'unsure') and not note: errs.append(f'line {n}: a {v} verdict needs a note (the reason and the source)')
+        if k in seen: errs.append(f'line {n}: key {k} appears twice'); continue
+        seen.add(k)
+        rows.append(dict(key=k, ein=(x.get('ein') or '').strip(), company=(x.get('company') or '').strip(), item=(x.get('item') or '').strip(),
+                         reviewer=reviewer, verdict=v, note=re.sub(r'\s+', ' ', note), at=at))
+    if errs: sys.exit(f'{path}: nothing recorded.\n  ' + '\n  '.join(errs))
+    if not rows: sys.exit(f'{path}: no verdicts filled in; nothing recorded')
+    read_ledger(ledger)                                   # an existing ledger with the wrong columns stops here
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    new = not ledger.exists() or ledger.stat().st_size == 0
+    if not new:
+        with open(ledger, 'rb') as f:
+            f.seek(-1, 2); needs_nl = f.read(1) not in (b'\n', b'\r')
+    with open(ledger, 'a', newline='', encoding='utf-8') as f:
+        if not new and needs_nl: f.write('\n')
+        w = csv.DictWriter(f, LEDGER_COLUMNS)
+        if new: w.writeheader()
+        w.writerows(rows)
+    k = {v: sum(1 for x in rows if x['verdict'] == v) for v in VERDICTS}
+    print(f"recorded {len(rows)} verdicts by {reviewer} in {ledger}: " + ', '.join(f'{v} {n}' for v, n in k.items()))
+    return len(rows)
+
+
+def status(slug):
+    cfg = load_client(slug)
+    import client_run
+    run = client_run.build(slug, cfg=cfg)
+    k = run['counts']
+    print(f"{slug} | {TODAY} | require_reviews {cfg['require_reviews']} | slate {len(run['slate'])} | cleared {len(run['delivered'])}"
+          f" | pending {k['pending_review']} | events removed as wrong {len(run['removed'])} | suppressed {k['suppressed']}")
+    for a in run['pending']:
+        print(f"  pending  {a['score']:>3}  {a['name'][:40]:<40}  {len(a['_open'])} of {len(keys_of(a))} items open  {a['review_note'] or ''}")
+    for a in run['delivered']:
+        print(f"  cleared  {a['score']:>3}  {a['name'][:40]}")
+    for e in run['removed']:
+        print(f"  removed as wrong: {e.ein} {e.type} {e.date} {e.title[:60]}")
+    return run
+
+
+def main(argv):
+    if len(argv) < 2 or argv[0] not in ('packet', 'record', 'status'): sys.exit(__doc__)
+    try:
+        if argv[0] == 'packet': packet(argv[1], all_items='--all' in argv[2:])
+        elif argv[0] == 'status': status(argv[1])
+        else:
+            if '--reviewer' not in argv or argv.index('--reviewer') + 1 >= len(argv): sys.exit('usage: review.py record <file.csv> --reviewer NAME')
+            record(argv[1], argv[argv.index('--reviewer') + 1])
+    except ConfigError as e:
+        sys.exit(f'config error: {e}')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

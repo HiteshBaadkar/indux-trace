@@ -3,7 +3,7 @@ Headlines are classified by keyword into event types and stored as 'headline, ve
 Run: python3 news_events.py <slug>   (reads out/<slug>/accounts.json, then re-run client_run.py)
 """
 import sys, json, time, re, urllib.request, urllib.parse
-from common import db, ROOT, UA, norm
+from common import db, ROOT, OUT, UA, norm
 
 TYPES = [  # (event type, strength, pattern)
     ('news_layoff', .7, r'\b(layoffs?|lay off|laying off|job cuts?|cuts? \d+ jobs|workforce reduction|eliminat\w+ \d+ (jobs|positions)|warn notice)\b'),
@@ -28,7 +28,7 @@ def query(name):
     print('  gdelt error', name, err); return []
 
 slug = sys.argv[1]
-acc = json.loads((ROOT / 'out' / slug / 'accounts.json').read_text())['accounts']
+acc = json.loads((OUT / slug / 'accounts.json').read_text())['accounts']
 c = db(); added = 0
 for a in acc:
     short = ' '.join(w for w in re.sub(r'[,.]', ' ', a['name']).split() if w.upper() not in {'INC', 'LLC', 'CORP', 'CORPORATION', 'CO', 'THE', 'COMPANY', 'LTD', 'LP', 'LLP', 'HOLDINGS'})

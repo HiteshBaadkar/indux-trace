@@ -1,0 +1,62 @@
+[
+ {
+  "state": "NY",
+  "company": "TL Cannon Management Corp. - Applebee's (Capital)",
+  "notice_date": "2026-01-12",
+  "effective_date": "2026-04-12",
+  "count": 15,
+  "kind": "Closure Permanent",
+  "address": "268 Saratoga Road Glenville, NY, 12302",
+  "city": "Glenville",
+  "county": "Schenectady",
+  "url": "https://dol.ny.gov/warn-dashboard"
+ },
+ {
+  "state": "NY",
+  "company": "SDH Education West, LLC d/b/a Sodexo - Binghamton University",
+  "notice_date": "2026-02-26",
+  "effective_date": "2026-05-31",
+  "count": 3,
+  "kind": "Closure Permanent",
+  "address": "40-48 Corliss Ave Johnson City, NY, 13790",
+  "city": "Johnson City",
+  "county": "Broome",
+  "url": "https://dol.ny.gov/warn-dashboard"
+ },
+ {
+  "state": "NY",
+  "company": "SDH Education West, LLC d/b/a Sodexo - Binghamton University",
+  "notice_date": "2026-02-26",
+  "effective_date": "2026-05-31",
+  "count": 144,
+  "kind": "Closure Permanent",
+  "address": "4400 Vestal Pkwy East UU116 Binghamton, NY, 13902",
+  "city": "Binghamton",
+  "county": "Broome",
+  "url": "https://dol.ny.gov/warn-dashboard"
+ },
+ {
+  "state": "NY",
+  "company": "SDH Education West, LLC d/b/a Sodexo - Binghamton University",
+  "notice_date": "2026-02-26",
+  "effective_date": "2026-05-31",
+  "count": 542,
+  "kind": "Closure Permanent",
+  "address": "6000 Vestal Pkwy East Binghamton, NY, 13901",
+  "city": "Binghamton",
+  "county": "Broome",
+  "url": "https://dol.ny.gov/warn-dashboard"
+ },
+ {
+  "state": "NY",
+  "company": "AVI Foodsystems, Inc.",
+  "notice_date": "2026-05-08",
+  "effective_date": "2026-05-31",
+  "count": 45,
+  "kind": "Closure Permanent",
+  "address": "1 Saxon Drive Alfred, NY, 14802",
+  "city": "Alfred",
+  "county": "Allegany",
+  "url": "https://dol.ny.gov/warn-dashboard"
+ }
+]

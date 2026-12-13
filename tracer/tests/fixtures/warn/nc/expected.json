@@ -1,0 +1,62 @@
+[
+ {
+  "state": "NC",
+  "company": "Avelo Airlines, Inc.",
+  "notice_date": "2026-01-07",
+  "effective_date": "2026-03-06",
+  "count": 82,
+  "kind": "Closure Permanent",
+  "address": "1740 Airport Blvd., Wilmington, NC",
+  "city": "Wilmington",
+  "county": "New Hanover County",
+  "url": "https://www.commerce.nc.gov/data-tools-reports/labor-market-data-tools/workforce-warn-reports/report-workforce-warn-summary-list-2026"
+ },
+ {
+  "state": "NC",
+  "company": "Avelo Airlines, Inc.",
+  "notice_date": "2026-01-07",
+  "effective_date": "2026-03-06",
+  "count": 78,
+  "kind": "Closure Permanent",
+  "address": "2400 John Brantley Boulevard, Morrisville, NC",
+  "city": "Morrisville",
+  "county": "Wake County",
+  "url": "https://www.commerce.nc.gov/data-tools-reports/labor-market-data-tools/workforce-warn-reports/report-workforce-warn-summary-list-2026"
+ },
+ {
+  "state": "NC",
+  "company": "Thermo Fisher Scientific",
+  "notice_date": "2026-01-08",
+  "effective_date": "2028-03-31",
+  "count": 423,
+  "kind": "Closure Permanent",
+  "address": "275 Aiken Road, Asheville, NC",
+  "city": "Asheville",
+  "county": "Buncombe County",
+  "url": "https://www.commerce.nc.gov/data-tools-reports/labor-market-data-tools/workforce-warn-reports/report-workforce-warn-summary-list-2026"
+ },
+ {
+  "state": "NC",
+  "company": "SMBC MANUBANK",
+  "notice_date": "2026-01-08",
+  "effective_date": "2026-10-09",
+  "count": 28,
+  "kind": "Layoff Permanent",
+  "address": "277 Park Avenue, New York NY",
+  "city": "New York NY",
+  "county": "",
+  "url": "https://www.commerce.nc.gov/data-tools-reports/labor-market-data-tools/workforce-warn-reports/report-workforce-warn-summary-list-2026"
+ },
+ {
+  "state": "NC",
+  "company": "Fortrex",
+  "notice_date": "2026-01-12",
+  "effective_date": "2026-02-06",
+  "count": 170,
+  "kind": "Layoff Permanent",
+  "address": "1101 East 3rd Street, Siler City, NC",
+  "city": "Siler City",
+  "county": "Chatham County",
+  "url": "https://www.commerce.nc.gov/data-tools-reports/labor-market-data-tools/workforce-warn-reports/report-workforce-warn-summary-list-2026"
+ }
+]

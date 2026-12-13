@@ -1,0 +1,62 @@
+[
+ {
+  "state": "IN",
+  "company": "Matthew Warren, LLC",
+  "notice_date": "2026-11-12",
+  "effective_date": "2027-01-15",
+  "count": 99,
+  "kind": "Closure",
+  "address": "",
+  "city": "Logansport",
+  "county": "",
+  "url": "https://www.in.gov/dwd/files/warnnotices/MW_Logansport-WARN_Notice_to_State_Rapid_Response_Coordinator.pdf?language_id=1"
+ },
+ {
+  "state": "IN",
+  "company": "Dexter Axle",
+  "notice_date": "2026-10-29",
+  "effective_date": "2026-12-31",
+  "count": 51,
+  "kind": "Closure",
+  "address": "",
+  "city": "Elkhart",
+  "county": "",
+  "url": "https://www.in.gov/dwd/files/warnnotices/P61_WARN_Notice_Indiana_DWD_Dexter_v2.pdf?language_id=1"
+ },
+ {
+  "state": "IN",
+  "company": "MPL Intermediate, LLC",
+  "notice_date": "2026-10-28",
+  "effective_date": "2026-12-28",
+  "count": 60,
+  "kind": "Layoff",
+  "address": "",
+  "city": "Fairland",
+  "county": "",
+  "url": "https://www.in.gov/dwd/files/warnnotices/Notice%20to%20Indiana%20Department%20of%20Workforce%20Development-%20MPL%20Intermediate,%20LLC.pdf?language_id=1"
+ },
+ {
+  "state": "IN",
+  "company": "American Woodmark Corporation",
+  "notice_date": "2026-10-05",
+  "effective_date": "2026-12-05",
+  "count": 207,
+  "kind": "Layoff",
+  "address": "",
+  "city": "Gas City",
+  "county": "",
+  "url": "https://www.in.gov/dwd/files/warnnotices/Masterbrand-American%20Woodmark%20Corporation%20WARN.pdf?language_id=1"
+ },
+ {
+  "state": "IN",
+  "company": "ZF Active Safety & Electronics US LLC",
+  "notice_date": "2026-09-30",
+  "effective_date": "2026-11-30",
+  "count": 133,
+  "kind": "Closure",
+  "address": "",
+  "city": "Lafayette",
+  "county": "",
+  "url": "https://www.in.gov/dwd/files/warnnotices/ZF%20Notice%20of%20Layoff.pdf?language_id=1"
+ }
+]

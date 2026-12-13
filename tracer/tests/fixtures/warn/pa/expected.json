@@ -1,0 +1,62 @@
+[
+ {
+  "state": "PA",
+  "company": "Mountain Laurel Recovery Center",
+  "notice_date": null,
+  "effective_date": "2026-12-31",
+  "count": 98,
+  "kind": "Closure",
+  "address": "355 Church Street, Westfield, PA  16950",
+  "city": "Westfield",
+  "county": "Tioga",
+  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html"
+ },
+ {
+  "state": "PA",
+  "company": "Expand Completions Services, LLC",
+  "notice_date": null,
+  "effective_date": "2026-12-01",
+  "count": 95,
+  "kind": "Closure",
+  "address": "43 Greaves Road, West Alexander, PA  15376",
+  "city": "West Alexander",
+  "county": "Washington",
+  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html"
+ },
+ {
+  "state": "PA",
+  "company": "ITG Cigars, Inc",
+  "notice_date": null,
+  "effective_date": "2027-02-01",
+  "count": 53,
+  "kind": "Closure",
+  "address": "1000 Tresckow Road, McAdoo, PA 18237",
+  "city": "McAdoo",
+  "county": "Schuylkill",
+  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html"
+ },
+ {
+  "state": "PA",
+  "company": "Almo Corporation",
+  "notice_date": null,
+  "effective_date": "2027-02-05",
+  "count": 73,
+  "kind": "Layoff",
+  "address": "2709 Commerce Way, Philadelphia, PA  19154",
+  "city": "Philadelphia",
+  "county": "Philadelphia",
+  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html"
+ },
+ {
+  "state": "PA",
+  "company": "J. L. Clark LLC",
+  "notice_date": null,
+  "effective_date": "2027-01-18",
+  "count": 34,
+  "kind": "Closure",
+  "address": "303 North Plum Street, Lancaster, PA  17602",
+  "city": "Lancaster",
+  "county": "Lancaster",
+  "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html"
+ }
+]
