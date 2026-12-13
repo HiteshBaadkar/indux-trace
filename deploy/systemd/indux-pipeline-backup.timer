@@ -1,0 +1,11 @@
+# Every day at 05:30 New York time, so the Monday backup is taken just before the weekly run.
+[Unit]
+Description=Indux Pipeline daily backup of tracer/private/, 05:30 America/New_York
+
+[Timer]
+OnCalendar=*-*-* 05:30:00 America/New_York
+Persistent=true
+Unit=indux-pipeline-backup.service
+
+[Install]
+WantedBy=timers.target

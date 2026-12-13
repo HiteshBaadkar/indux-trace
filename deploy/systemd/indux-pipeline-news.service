@@ -1,0 +1,30 @@
+# Indux Pipeline: the daily trade-press fetch (tracer/rss_events.py). Feeds keep only their newest items, so it runs
+# every day, not only in the weekly run (README.md, step 1).
+[Unit]
+Description=Indux Pipeline daily news fetch (rss_events.py)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pipeline
+Group=pipeline
+WorkingDirectory=/opt/indux-pipeline/tracer
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/flock -w 3600 /opt/indux-pipeline/tracer/cache/.engine.lock /usr/bin/python3 /opt/indux-pipeline/tracer/rss_events.py
+TimeoutStartSec=2h
+Nice=5
+UMask=0077
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/indux-pipeline/tracer
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK

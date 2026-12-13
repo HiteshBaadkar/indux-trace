@@ -1,0 +1,35 @@
+# Indux Pipeline: the weekly run (tracer/run_week.py): fetch, build the graph, rank each client, dashboards, review
+# packets, health report in tracer/out/health_<date>.md. Started by indux-pipeline-week.timer (Mondays 06:00 New York)
+# or by hand: sudo systemctl start indux-pipeline-week.service
+# Flags come from /etc/indux-pipeline/run.env (RUN_WEEK_FLAGS, --dry-run until a client really receives the digest).
+[Unit]
+Description=Indux Pipeline weekly run (run_week.py)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pipeline
+Group=pipeline
+WorkingDirectory=/opt/indux-pipeline/tracer
+EnvironmentFile=-/etc/indux-pipeline/run.env
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+# the lock keeps this and the daily news fetch from writing tracer.db at the same time (both wait up to an hour)
+ExecStart=/usr/bin/flock -w 3600 /opt/indux-pipeline/tracer/cache/.engine.lock /usr/bin/python3 /opt/indux-pipeline/tracer/run_week.py $RUN_WEEK_FLAGS
+# run_week.py stops any one step after three hours; this caps the whole run
+TimeoutStartSec=8h
+Nice=5
+UMask=0077
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/indux-pipeline
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK

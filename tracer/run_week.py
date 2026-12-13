@@ -8,9 +8,18 @@ Steps, each its own subprocess, so one failure doesn't stop the rest:
   3. clients: for each clients/*.json not starting with '_' (or --clients a,b):
                 client_run.py <slug> --deliver, dashboard.py <slug>, review.py packet <slug>
   4. health:  OUT/health_<date>.md and a printed summary. Per source: last successful run and newest record date (from the
-              source_run table, and the newest Form 5500 plan year from the graph DB), STALE when WARN or News is older than
-              10 days, SEC older than 7, Form 5500 older than 450 days; FAILED when its last run failed. Per client: delivered,
-              new, updated, in review and suppressed (out/<slug>/accounts.json and review_queue.json). Every failed step.
+              source_run table, and the newest Form 5500 plan year from the graph DB); FAILED when its last run failed.
+              STALE limits, per source (SOURCES and STALE_RULES below; the report shows each one's limit and basis):
+                News RSS                        newest record older than 10 days
+                SEC 8-K                         newest record older than 7 days
+                WARN IL, WARN NY                newest notice older than 45 days (both publish monthly)
+                WARN NJ, WARN PA                judged by fetch success, not the newest date (neither publishes a notice
+                                                date): the last fetch must have worked and the last good one be at most
+                                                10 days old
+                every other WARN state          newest notice older than 10 days
+                Form 5500                       newest plan year began more than 450 days ago
+              Per client: delivered, new, updated, in review and suppressed (out/<slug>/accounts.json and
+              review_queue.json). Every failed step.
 Flags: --no-fetch skips step 1. --dry-run runs client_run.py without --deliver (nothing is recorded as delivered).
 When build_graph.py fails, the clients still run on the last good graph but without --deliver: a failed week is never
 recorded as delivered. A client's outputs that are a team preview are flagged (previews belong in out/<slug>/preview/).
@@ -26,7 +35,20 @@ FETCH = ['rss_events.py', 'sec_events.py', 'warn_fetch.py']
 STEP_TIMEOUT = 3 * 3600          # a hung step is stopped after three hours and counted as failed
 # (label shown, source_run name or prefix, days before it counts as stale)
 SOURCES = [('News RSS', 'News RSS', 10), ('SEC 8-K', 'SEC 8-K', 7), ('WARN', 'WARN ', 10)]
+NEWEST, FETCH_OK = 'newest record', 'last good fetch'
+# per-source exceptions to SOURCES: source_run name -> (what is judged, days before it counts as stale)
+STALE_RULES = {
+    'WARN IL': (NEWEST, 45),     # Illinois DCEO posts one report a month: a 10-day limit flagged it every week
+    'WARN NY': (NEWEST, 45),     # the NY dashboard is refreshed about monthly too
+    'WARN NJ': (FETCH_OK, 10),   # NJ and PA publish only the month, no notice date: their rows are dated by the layoff day,
+    'WARN PA': (FETCH_OK, 10),   # so the newest date says nothing about freshness. The fetch working does.
+}
 FORM5500_STALE_DAYS = 450
+
+
+def stale_rule(source, default_days):
+    """(what is judged, days) for one source_run name: STALE_RULES, else the newest record against its SOURCES limit"""
+    return STALE_RULES.get(source, (NEWEST, default_days))
 
 
 class Log:
@@ -80,30 +102,38 @@ def age(d):
 
 
 def source_health():
-    """one row per source: last run, last successful run, newest record, age in days, problem (or '')"""
+    """one row per source: last run, last successful run, newest record, what it is judged by (basis), the age of that in
+    days, its stale limit, problem (or '')"""
     rows = []
     try:
         S = state()
         R = S.execute('SELECT source, ran, ok, rows, newest, note FROM source_run ORDER BY ran, id').fetchall()
         S.close()
     except sqlite3.Error as e:
-        R = []; rows.append(dict(source='client-state DB', last_run='', last_ok='', newest='', age=None, problem=f'cannot read: {e}'))
-    for label, name, stale in SOURCES:
+        R = []; rows.append(dict(source='client-state DB', last_run='', last_ok='', newest='', age=None, basis='', limit=None,
+                                 problem=f'cannot read: {e}'))
+    for label, name, default in SOURCES:
         names = sorted({r[0] for r in R if (r[0].startswith(name) if name.endswith(' ') else r[0] == name)})
         if not names:
-            rows.append(dict(source=label, last_run='', last_ok='', newest='', age=None, problem='never run (no source_run row)')); continue
+            rows.append(dict(source=label, last_run='', last_ok='', newest='', age=None, basis=NEWEST, limit=default,
+                             problem='never run (no source_run row)')); continue
         for n in names:   # WARN: one row per state
+            basis, stale = stale_rule(n, default)
             mine = [r for r in R if r[0] == n]
             last, oks = mine[-1], [r for r in mine if r[2]]
             newest = max((r[4] for r in oks if r[4]), default='')
-            a = age(newest)
+            last_ok = oks[-1][1] if oks else ''
+            a = age(last_ok if basis == FETCH_OK else newest)       # the age the limit applies to
             probs = []
             if not last[2]: probs.append('last run FAILED: ' + (last[5] or '')[:120])
             if not oks: probs.append('no successful run')
+            elif basis == FETCH_OK:
+                if a is not None and a > stale: probs.append(f'STALE: last good fetch {a} days ago (limit {stale})')
             elif a is None: probs.append('no record date yet')
             elif a > stale: probs.append(f'STALE: newest record {a} days old (limit {stale})')
             elif a < -1: probs.append(f'newest record is dated {-a} days in the future: check the parser')
-            rows.append(dict(source=n, last_run=last[1], last_ok=oks[-1][1] if oks else '', newest=newest, age=a, problem='; '.join(probs)))
+            rows.append(dict(source=n, last_run=last[1], last_ok=last_ok, newest=newest, age=a, basis=basis, limit=stale,
+                             problem='; '.join(probs)))
     try:
         c = sqlite3.connect(f'file:{DB}?mode=ro', uri=True)
         newest = c.execute('SELECT max(plan_year_begin) FROM plan WHERE plan_year_begin<=?', (TODAY.isoformat(),)).fetchone()[0] or ''
@@ -111,10 +141,11 @@ def source_health():
         c.close()
         a = age(newest)
         rows.append(dict(source=f'Form 5500 (graph, plan year {year})', last_run='', last_ok='', newest=newest[:10], age=a,
-                         problem='' if a is not None and a <= FORM5500_STALE_DAYS else
+                         basis='newest plan year start', limit=FORM5500_STALE_DAYS, problem='' if a is not None and a <= FORM5500_STALE_DAYS else
                          (f'STALE: newest plan year began {a} days ago (limit {FORM5500_STALE_DAYS})' if a is not None else 'no plans in the graph')))
     except sqlite3.Error as e:
-        rows.append(dict(source='Form 5500 (graph)', last_run='', last_ok='', newest='', age=None, problem=f'cannot read {DB}: {e}'))
+        rows.append(dict(source='Form 5500 (graph)', last_run='', last_ok='', newest='', age=None, basis='newest plan year start',
+                         limit=FORM5500_STALE_DAYS, problem=f'cannot read {DB}: {e}'))
     return rows
 
 
@@ -158,8 +189,12 @@ def report(results, srcs, cls, args):
          f"steps: {sum(r['status'] == 'ok' for r in results)} ok, {len(failed)} failed, {sum(r['status'] == 'skipped' for r in results)} skipped",
          '', '## Steps', '', '| Step | Result | Seconds | Last line |', '|---|---|---|---|']
     L += [f"| {r['step']} | {r['status']} | {r['secs']} | {r['tail'][:120].replace('|', '/')} |" for r in results]
-    L += ['', '## Sources', '', '| Source | Last run | Last good run | Newest record | Age (days) | Problem |', '|---|---|---|---|---|---|']
-    L += [f"| {s['source']} | {fmt(s['last_run'])} | {fmt(s['last_ok'])} | {fmt(s['newest'])} | {fmt(s['age'])} | {s['problem'].replace('|', '/') or 'ok'} |" for s in srcs]
+    L += ['', '## Sources', '', 'Age is the age of what the source is judged by: its newest record, or for NJ and PA (no notice dates) '
+          'its last good fetch.', '',
+          '| Source | Last run | Last good run | Newest record | Judged by | Age (days) | Limit (days) | Problem |',
+          '|---|---|---|---|---|---|---|---|']
+    L += [f"| {s['source']} | {fmt(s['last_run'])} | {fmt(s['last_ok'])} | {fmt(s['newest'])} | {fmt(s.get('basis'))} | {fmt(s['age'])}"
+          f" | {fmt(s.get('limit'))} | {s['problem'].replace('|', '/') or 'ok'} |" for s in srcs]
     L += ['', '## Clients', '', '| Client | Run date | Delivered | New | Updated | In review | Suppressed | Note |', '|---|---|---|---|---|---|---|---|']
     L += [f"| {c['client']} | {fmt(c['generated'])}{' (preview)' if c['preview'] else ''} | {fmt(c['delivered'])} | {fmt(c['new'])} | {fmt(c['updated'])}"
           f" | {fmt(c['pending_review'])} | {fmt(c['suppressed'])} | {c['problem'] or ''} |" for c in cls]
@@ -215,8 +250,11 @@ def main(argv):
     print(f'HEALTH {TODAY}  ({hp})')
     for s in srcs:
         flag = 'WARN ' if s['problem'] else 'ok   '
-        print(f"  {flag} {s['source'][:34]:34} newest {fmt(s['newest'])[:10]:10}  age {fmt(s['age']):>4}  last good {fmt(s['last_ok'])[:16]:16}"
+        print(f"  {flag} {s['source'][:34]:34} newest {fmt(s['newest'])[:10]:10}  age {fmt(s['age']):>4}"
+              f"{'*' if s.get('basis') == FETCH_OK else ' '} limit {fmt(s.get('limit')):>3}  last good {fmt(s['last_ok'])[:16]:16}"
               + (f"  {s['problem']}" if s['problem'] else ''))
+    if any(s.get('basis') == FETCH_OK for s in srcs):
+        print('        * age of the last good fetch, not of the newest record (the state publishes no notice dates)')
     for c in cls:
         print(f"  client {c['client']:12} delivered {fmt(c['delivered'])}  new {fmt(c['new'])}  updated {fmt(c['updated'])}"
               f"  in review {fmt(c['pending_review'])}  suppressed {fmt(c['suppressed'])}" + (f"  NOTE {c['problem']}" if c['problem'] else ''))

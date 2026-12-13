@@ -1,0 +1,35 @@
+# Indux Pipeline: the client dashboards (tracer/serve.py), on 127.0.0.1:8095 only. Caddy serves them over HTTPS.
+# Installed by deploy/setup.sh into /etc/systemd/system/. Client keys come from /etc/indux-pipeline/keys.env
+# (TRACER_KEYS, root only); deploy/keys.py changes them and restarts this service.
+[Unit]
+Description=Indux Pipeline client dashboards (serve.py on 127.0.0.1:8095)
+After=network.target
+
+[Service]
+Type=simple
+User=pipeline
+Group=pipeline
+WorkingDirectory=/opt/indux-pipeline/tracer
+EnvironmentFile=/etc/indux-pipeline/keys.env
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /opt/indux-pipeline/tracer/serve.py --host 127.0.0.1 --port 8095
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+# serve.py writes statuses to tracer/private/state.db and nothing else
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=-/opt/indux-pipeline/tracer/private -/opt/indux-pipeline/tracer/cache
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,61 @@
+# Indux Pipeline: HTTPS in front of serve.py (127.0.0.1:8095).
+# deploy/setup.sh writes this file to /etc/caddy/Caddyfile with the real name in place of pipeline.example.com, checks it
+# with `caddy validate` and reloads Caddy. Caddy gets and renews the certificate itself (Let's Encrypt), and sends plain
+# HTTP on to HTTPS.
+#
+# Keys: a client's key travels once in the link (?key=...). serve.py swaps it for a cookie and redirects to the clean
+# address, and its own log never shows a query. Caddy must not log it either, so both of Caddy's logs below drop every
+# query string (the part of the address after "?") and the Referer header. Cookies and Authorization are logged as
+# REDACTED by Caddy's default.
+#
+# Rate limiting: Caddy's standard build has none. The rate_limit directive is a third-party module that needs a custom
+# Caddy build, which this setup avoids. Keys are 32 random characters (deploy/keys.py), so guessing one is hopeless;
+# wrong keys get 401 from serve.py and show in the access log.
+#
+# Caddy passes the browser's Host header to serve.py unchanged and adds X-Forwarded-Proto: https, X-Forwarded-Host and
+# X-Forwarded-For. serve.py needs the first two: the cookie is marked Secure, and status updates from the dashboard pass
+# its same-site check.
+
+{
+	# Caddy's own log (startup, certificates, errors) goes to the journal: journalctl -u caddy
+	# An error entry (say serve.py is down) carries the request address, so the filter applies here too.
+	log default {
+		output stderr
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp [?].* ?removed
+				request>headers>Referer delete
+			}
+		}
+	}
+}
+
+pipeline.example.com {
+	encode zstd gzip
+
+	# serve.py accepts 4 KB at most; refuse anything far bigger before it reaches Python
+	request_body {
+		max_size 16KB
+	}
+
+	header Strict-Transport-Security "max-age=31536000"
+
+	reverse_proxy 127.0.0.1:8095
+
+	# access log: /var/log/caddy/pipeline-access.log, rolled at 10 MB, kept 30 days
+	log {
+		output file /var/log/caddy/pipeline-access.log {
+			roll_size 10MiB
+			roll_keep 10
+			roll_keep_for 720h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp [?].* ?removed
+				request>headers>Referer delete
+			}
+		}
+	}
+}

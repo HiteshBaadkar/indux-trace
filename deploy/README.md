@@ -1,0 +1,196 @@
+# Running Indux Pipeline on a US server
+
+Everything here sets up one small US Linux server that runs the weekly pipeline and serves each client's dashboard over HTTPS. The owner's part is to create the server account, point one DNS name at it and run one script. Nothing here creates accounts, buys anything, sends anything or makes a client key by itself.
+
+Written December 13, 2026. The engine itself is described in [../README.md](../README.md) and [../tracer/HANDOFF.md](../tracer/HANDOFF.md).
+
+## What runs on the server
+
+| Piece | What it does | When |
+|---|---|---|
+| Caddy | HTTPS for `https://<name>/`, certificate from Let's Encrypt, plain HTTP sent on to HTTPS. Forwards everything to serve.py | Always |
+| `indux-pipeline-serve` | `tracer/serve.py` on `127.0.0.1:8095` only, with the client keys from `/etc/indux-pipeline/keys.env` | Always |
+| `indux-pipeline-week.timer` | `tracer/run_week.py`: fetch, build the graph, rank each client, dashboards, review packets, health report | Mondays 06:00 New York time |
+| `indux-pipeline-news.timer` | `tracer/rss_events.py`: feeds keep only their newest items, so news is fetched daily | Daily 18:00 New York time |
+| `indux-pipeline-backup.timer` | `deploy/backup.sh`: `tracer/private/` to a dated tarball, kept 8 weeks | Daily 05:30 New York time |
+
+Everything runs as the user `pipeline` from `/opt/indux-pipeline` (a clone of the public repo). The weekly run and the news fetch share a lock, so they never write `tracer.db` at the same time. 06:00 in New York is 11:00 GMT in winter and 10:00 GMT in summer, inside Indiana's 00:00 to 12:00 GMT crawl hours.
+
+## 1. Pick a server
+
+Needs: Ubuntu 24.04, 2 GB of memory, about 40 GB of disk, a US region. Measured on the Mac on December 13: `build_graph.py` peaks at 415 MB of memory and takes 4 seconds. Disk use is small:
+
+| What | Size |
+|---|---|
+| Form 5500 zips and `data/hist` for the two years the graph uses (2024, 2025) | about 160 MB |
+| All 17 years (2009 to 2025), only if wanted (`--years`) | about 0.9 GB of zips plus 391 MB of `data/hist` |
+| `tracer.db`, `tracer/cache/`, `tracer/out/`, backups | under 100 MB |
+
+Three US options in the $5 to $12 range (prices read December 13, 2026; confirm at sign-up):
+
+| Provider | Plan | Price a month | CPU | Memory | Disk | Transfer | US regions (examples) |
+|---|---|---|---|---|---|---|---|
+| **DigitalOcean** | Basic Droplet, Regular, 2 GB | $12 | 1 vCPU | 2 GB | 50 GB SSD | 2 TB | New York, San Francisco, Atlanta |
+| Vultr | Cloud Compute, Regular Performance, 2 GB | $10 | 1 vCPU | 2 GB | 55 GB SSD | 2 TB | New Jersey, Chicago, Dallas, Los Angeles |
+| Amazon Lightsail | Linux, 2 GB, with public IPv4 | $12 | 2 vCPU | 2 GB | 60 GB SSD | 3 TB | Virginia, Ohio, Oregon |
+
+Sources: digitalocean.com/pricing/droplets and aws.amazon.com/lightsail/pricing (read directly); Vultr's own page refused automated reading, so its price is from independent listings dated 2026. Hetzner is out: its US 2 GB plan (CPX11) is reported at about $20 a month since its June 2026 price change, and new cloud servers there have had limited availability.
+
+**Recommended: DigitalOcean, Basic 2 GB, New York region, $12 a month.** The plainest console of the three for a first server, and its optional backups add a copy off the server's own disk. Vultr is the same size for $2 less if price matters more. 1 vCPU is enough: the first run's half hour is spent waiting on the SEC search, not computing.
+
+Note: a state's WARN site may still refuse traffic from a cloud server. The reader then stops (`Blocked`), the state is skipped, and the health report shows it. Never work around a block.
+
+## 2. Before the first setup (Hitesh's yes)
+
+1. **Commit and push** `deploy/` and the December 13 fixes in `tracer/run_week.py`, `tracer/client_run.py` and `tracer/tests/` to GitHub. The server clones the public repo, so it only gets what is pushed. Nothing in this folder holds a key or secret.
+2. **Pick the server's name.** Either a name under indux.studio (for example `pipeline.indux.studio`, which needs access to indux.studio's DNS), or a new domain (about $12 a year). This is Hitesh's call. Below, `pipeline.example.com` stands for the name chosen.
+
+## 3. The owner's steps
+
+**Step 1. Create the server.** In the provider's console: Ubuntu 24.04 LTS, the 2 GB plan above, a US region, your SSH key. Note its public IPv4 address.
+
+**Step 2. Point the name at it.** Where the domain's DNS is managed, add an A record: `pipeline.example.com` to the server's IPv4 address. Check from the Mac until it shows the address (a few minutes, sometimes an hour):
+
+```bash
+dig +short pipeline.example.com
+```
+
+**Step 3. Run the setup** (5 to 15 minutes, most of it the Form 5500 download and compaction):
+
+```bash
+ssh root@<server IPv4>
+git clone https://github.com/HiteshBaadkar/indux-trace.git /opt/indux-pipeline
+bash /opt/indux-pipeline/deploy/setup.sh pipeline.example.com
+```
+
+On Lightsail you log in as `ubuntu`: put `sudo` before the last two commands. The script is safe to run again; it prints each step and stops with a plain message if something is wrong. What it does, in order: python3 and Caddy (from Caddy's official apt repo), the `pipeline` user, the code, `/etc/indux-pipeline/` (keys.env with no keys, the server name, the weekly flags), a 1 GB swap file if there is none, the Form 5500 files, the offline test suite, the first `build_graph.py`, the systemd units and timers, and the Caddyfile (checked with `caddy validate` before Caddy reloads).
+
+If it warns about `/usr/share/dict/words`: `rss_events.py` uses that word list to reject one-word company names that are ordinary words. Ubuntu may not ship it, and without it news headlines match more loosely than on the Mac. To match the Mac: `sudo apt-get install -y wamerican` (Ubuntu's word list, no code), or rerun the setup with `--with-wordlist`. This is the one package beyond python3 and Caddy, so it is off unless asked for.
+
+**Step 4. Check HTTPS.** Open `https://pipeline.example.com/` in a browser. "Misdirected request" (no client key yet) or "Not found" means Caddy has its certificate and serve.py answers. If the browser can't connect, wait for DNS and watch Caddy with `journalctl -u caddy -f`.
+
+**Step 5. Bring the Mac's data over (once, before the first weekly run).** `tracer/private/` (client statuses, deliveries, source history, the review ledger) can't be rebuilt, and `tracer.db` holds stored news items and SEC events that can't all be fetched again. On the Mac, from the repo root:
+
+```bash
+PIPELINE_BACKUPS=~/Desktop bash deploy/backup.sh
+scp ~/Desktop/private-<date>.tar.gz tracer/tracer.db root@<server IPv4>:/root/
+```
+
+On the server:
+
+```bash
+sudo bash /opt/indux-pipeline/deploy/restore.sh /root/private-<date>.tar.gz
+sudo flock /opt/indux-pipeline/tracer/cache/.engine.lock install -o pipeline -g pipeline -m 600 /root/tracer.db /opt/indux-pipeline/tracer/tracer.db
+```
+
+From then on the server is the working copy. Run the weekly steps only there, or the two copies drift. Reviewers' verdict sheets are recorded on the server too (copy the CSV up with `scp`, then `review.py record`, below).
+
+**Step 6. First weekly run** (about 30 minutes the first time; later runs take minutes):
+
+```bash
+sudo systemctl start --no-block indux-pipeline-week.service
+journalctl -u indux-pipeline-week -f            # Ctrl-C stops watching, not the run
+cat /opt/indux-pipeline/tracer/out/health_$(date +%F).md
+```
+
+Check that Indiana and North Carolina answer now that the run is in the US.
+
+**Step 7. A client's key and link** (one line; it restarts serve.py and prints the link):
+
+```bash
+sudo python3 /opt/indux-pipeline/deploy/keys.py add when
+```
+
+`when` is the client's config name (`tracer/clients/when.json`). Other commands: `link when` prints the link again, `rotate when` makes a new key (the old link and its cookies stop working), `remove when` ends access, `list` shows which clients have a key (never the keys).
+
+## 4. Sending a client their link
+
+Only with Hitesh's yes, as for every client message, and only once the client's accounts have been cleared by two reviewers. serve.py never shows a team preview: a dashboard built from one answers "being updated" until the client run rebuilds it.
+
+- Send the link privately to the client's named contact. It works like a password: anyone holding it sees that client's dashboard.
+- One link per client company. Their team members each open the same link once per browser. It sets a cookie for 90 days and the address bar then shows the plain address, so the key is not left on screen.
+- Statuses the team sets (Contacted, Meeting, Won, Not a fit) are shared by everyone on that link and saved in `tracer/private/state.db`. The next weekly run learns from them.
+- If the link is forwarded outside the client, or someone leaves: `keys.py rotate <client>` and send the new link.
+- When the first client really receives the digest, turn deliveries on: edit `/etc/indux-pipeline/run.env` so the line reads `RUN_WEEK_FLAGS=` (empty). Until then the weekly run uses `--dry-run` and records nothing as delivered.
+
+A draft for Hitesh to approve or change: "Here is your Indux Pipeline dashboard: <link>. Please keep it inside your team, as anyone with the link can open it. Open it once in each browser you use and it will remember you for 90 days."
+
+## 5. Backups and restore
+
+`indux-pipeline-backup.timer` writes `/var/backups/indux-pipeline/private-<date>.tar.gz` every day at 05:30 New York time (so Monday's is taken just before the weekly run) and removes its own tarballs older than 8 weeks. The database is copied with SQLite's online backup and checked, so a status saved mid-backup can't leave a broken copy. Back up by hand any time:
+
+```bash
+sudo systemctl start indux-pipeline-backup.service && ls -l /var/backups/indux-pipeline/
+```
+
+The tarballs sit on the same disk as the data. Copy them off now and then, from the Mac (they are client-confidential: keep them out of shared folders):
+
+```bash
+mkdir -p ~/Indux-backups && scp 'root@<server IPv4>:/var/backups/indux-pipeline/private-*.tar.gz' ~/Indux-backups/
+```
+
+**Restore** (on the server, as root):
+
+```bash
+sudo bash /opt/indux-pipeline/deploy/restore.sh /var/backups/indux-pipeline/private-2026-12-14.tar.gz
+```
+
+It checks the tarball (only plain files directly under `private/`, a `state.db` that passes SQLite's integrity check), refuses while a weekly run, news fetch or backup is running, stops the dashboards and timers, moves the current `tracer/private/` aside to `/var/backups/indux-pipeline/replaced-<time>/private` (nothing is deleted), puts the backup in place with the right owner and modes, and starts everything again. On a new server: run the setup first, copy the tarball up with `scp`, then restore.
+
+Client keys are not in the backup (they live in `/etc/indux-pipeline/keys.env`, root only). If the server is lost, make new keys on the new one and send each client a new link.
+
+## 6. Day to day
+
+| Task | Command (on the server) |
+|---|---|
+| When do the jobs run next | `systemctl list-timers 'indux-pipeline-*'` |
+| Did the last weekly run work | `systemctl status indux-pipeline-week` and `journalctl -u indux-pipeline-week -n 100` |
+| This week's health report | `ls /opt/indux-pipeline/tracer/out/health_*.md` then `cat` the newest |
+| Dashboard log | `journalctl -u indux-pipeline-serve -n 50` (paths only, never a key) |
+| HTTPS log | `/var/log/caddy/pipeline-access.log` (query strings removed) and `journalctl -u caddy` |
+| Any engine command by hand | `cd /opt/indux-pipeline/tracer && sudo -u pipeline python3 client_run.py when --preview` |
+| Record a reviewer's sheet | `cd /opt/indux-pipeline/tracer && sudo -u pipeline python3 review.py record /tmp/verdicts_A.csv --reviewer A` (copy the CSV to `/tmp` first and make it readable) |
+| Update the code | push to GitHub, then `sudo bash /opt/indux-pipeline/deploy/setup.sh pipeline.example.com` (pulls, tests, reinstalls units; keys and run.env are kept) |
+| New Form 5500 year | `sudo bash /opt/indux-pipeline/deploy/setup.sh pipeline.example.com --years "2025 2026"` |
+| Refresh a year DOL has updated | move that year's zips out of `/opt/indux-pipeline/data/dol-raw/` and its `data/hist/<year>.json` aside, then rerun the setup with `--years` |
+
+## 7. Health report limits
+
+`run_week.py` marks a source STALE in `out/health_<date>.md` when it is older than its limit. The report shows each source's limit and what it is judged by.
+
+| Source | Judged by | STALE after |
+|---|---|---|
+| News RSS | newest item | 10 days |
+| SEC 8-K | newest filing | 7 days |
+| WARN IL, WARN NY | newest notice | 45 days (both publish monthly) |
+| WARN NJ, WARN PA | the fetch: the last run must have worked and the last good one be recent | 10 days since the last good fetch (neither publishes a notice date, so the newest date says nothing) |
+| Every other WARN state | newest notice | 10 days |
+| Form 5500 | newest plan year start | 450 days |
+
+Any source whose last run failed is flagged too. The rules live in `SOURCES` and `STALE_RULES` in `tracer/run_week.py`.
+
+## 8. Security notes
+
+- serve.py listens on `127.0.0.1` only. The public only reaches Caddy (ports 80 and 443) and SSH. If the provider offers a cloud firewall, allow 22, 80 and 443 and nothing else.
+- The key travels once in the link (`?key=`). serve.py swaps it for a cookie and redirects to the plain address, and its log shows paths only. Both of Caddy's logs drop every query string and the Referer header; Caddy logs cookies as REDACTED by default.
+- Behind Caddy the cookie is marked Secure (Caddy sends `X-Forwarded-Proto: https`), and the browser is told to use HTTPS for a year.
+- Rate limiting: Caddy's standard build has none (the `rate_limit` directive needs a third-party module and a custom build, which this setup avoids). Keys are 32 random characters, so guessing one is hopeless, and wrong keys get 401 and show in the access log.
+- With no key in `keys.env`, serve.py answers nothing that comes through Caddy (421).
+- `keys.env` is root only (600). Never put a key in the repo (it is public), a chat or a ticket.
+
+## Files in this folder
+
+| File | What it is |
+|---|---|
+| `setup.sh` | Sets up or updates the server (above) |
+| `Caddyfile` | HTTPS reverse proxy, query-free logs. `setup.sh` fills in the server name |
+| `systemd/` | The serve service, and the week, news and backup services with their timers |
+| `keys.env.template` | What `/etc/indux-pipeline/keys.env` starts as: instructions, no keys |
+| `keys.py` | Make, show, rotate or remove a client key and print the link |
+| `backup.sh`, `restore.sh` | The `tracer/private/` backup and its restore |
+
+## What was tested, and what wasn't
+
+Tested on the Mac on December 13, 2026: `bash -n` on every script; the unit files parse and use only known settings; `keys.py` add, link, list, rotate and remove on a scratch folder, then serve.py on 127.0.0.1 with the key it made: the documented link gives 303 with a Secure, HttpOnly cookie (with Caddy's `X-Forwarded-Proto` header), the dashboard and API answer 200 with the cookie, a wrong key 401, another client 404, a status update from the site's own address passes the same-site check and one from another site gets 403, the old key and cookie stop working after `rotate`, and with no keys left a request for the public name gets 421; serve.py's log held no key. `backup.sh` and `restore.sh` ran on a scratch copy (a path with a space, a same-day rerun, the 8-week cleanup leaving other files alone, and three hostile tarballs refused). The full test suite passed.
+
+Not tested here: there is no Linux, systemd or Caddy on the Mac. `setup.sh` covers that on the server itself: it runs `systemd-analyze verify` on the units, `caddy validate` on the Caddyfile before Caddy reloads, and the offline test suite under the server's Python 3.12 before anything starts.

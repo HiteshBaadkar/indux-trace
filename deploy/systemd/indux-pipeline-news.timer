@@ -1,0 +1,11 @@
+# Every day at 18:00 New York time, well clear of the Monday morning weekly run.
+[Unit]
+Description=Indux Pipeline daily news fetch, 18:00 America/New_York
+
+[Timer]
+OnCalendar=*-*-* 18:00:00 America/New_York
+Persistent=true
+Unit=indux-pipeline-news.service
+
+[Install]
+WantedBy=timers.target

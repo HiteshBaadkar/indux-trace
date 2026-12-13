@@ -299,8 +299,13 @@ def reopens(E, at, h):
     seen = set().union(*[k for run, k in (h or {}).get('runs', []) if run <= m.group(0)])
     return any((e.date or '')[:10] > m.group(0) and ev_key(e) not in seen for e in E)
 
+# a WARN event dated by its layoff day, not a notice date (NJ and PA publish none): detail.date_is 'effective'. CASE keeps
+# json_extract away from a detail that isn't JSON.
+DATED_BY_LAYOFF = "(CASE WHEN json_valid(detail) THEN json_extract(detail, '$.date_is') END) IS 'effective'"
+
 def data_as_of(c):
-    """newest record date per source family in the graph (never after TODAY)"""
+    """newest record date per source family in the graph (never after TODAY). 'WARN notices' is the newest notice date:
+    events dated by their layoff day (NJ and PA, detail.date_is 'effective') never count, past or future."""
     t = TODAY.isoformat()
     def q(sql):
         try: v = c.execute(sql, (t,)).fetchone()[0]
@@ -308,7 +313,7 @@ def data_as_of(c):
         return v[:10] if v else None
     news = [q("select max(date) from event where type like 'news%' and date<=?"), q('select max(date) from rss_item where date<=?')]
     return {'Form 5500 filings': q('select max(plan_year_begin) from plan where plan_year_begin<=?'),
-            'WARN notices': q("select max(date) from event where type like 'warn%' and date<=?"),
+            'WARN notices': q(f"select max(date) from event where type like 'warn%' and date<=? and not {DATED_BY_LAYOFF}"),
             'SEC 8-K filings': q("select max(date) from event where type like 'sec%' and date<=?"),
             'News': max((x for x in news if x), default=None)}
 

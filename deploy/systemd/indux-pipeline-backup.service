@@ -1,0 +1,26 @@
+# Indux Pipeline: back up tracer/private/ (state.db, ledger.csv) to /var/backups/indux-pipeline/private-<date>.tar.gz
+# and remove tarballs older than 8 weeks (deploy/backup.sh). Restore with deploy/restore.sh.
+[Unit]
+Description=Indux Pipeline backup of tracer/private/
+
+[Service]
+Type=oneshot
+User=pipeline
+Group=pipeline
+Environment=PIPELINE_APP=/opt/indux-pipeline PIPELINE_BACKUPS=/var/backups/indux-pipeline
+ExecStart=/bin/bash /opt/indux-pipeline/deploy/backup.sh
+TimeoutStartSec=30min
+UMask=0077
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/backups/indux-pipeline
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

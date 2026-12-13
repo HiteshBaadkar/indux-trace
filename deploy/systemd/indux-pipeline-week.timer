@@ -1,0 +1,12 @@
+# Every Monday at 06:00 New York time (11:00 GMT in winter, 10:00 GMT in summer: inside Indiana's 00:00 to 12:00 GMT
+# crawl hours). Persistent: a run missed while the server was off starts when it comes back.
+[Unit]
+Description=Indux Pipeline weekly run, Mondays 06:00 America/New_York
+
+[Timer]
+OnCalendar=Mon *-*-* 06:00:00 America/New_York
+Persistent=true
+Unit=indux-pipeline-week.service
+
+[Install]
+WantedBy=timers.target
