@@ -216,7 +216,7 @@ def do_import(slug, path, by, dry):
             for x in L[:30]: print('    ' + x)
             if len(L) > 30: print(f'    ... and {len(L) - 30} more')
         if problems['unmapped status']:
-            print(f"  statuses known: {', '.join(STATUSES)}, plus the CRM stages in feedback.STAGE_MAP. Fix the file or the map, then import again.")
+            print(f"  statuses known: {', '.join(STATUSES)}, plus the usual HubSpot, Salesforce and Pipedrive stage names. Fix those rows in the file, then import again.")
         if dry: print('dry run: nothing written')
         return 0
     finally: S.close()

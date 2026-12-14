@@ -2,6 +2,8 @@
 # Back up tracer/private/ (state.db: client statuses, deliveries, source runs; ledger.csv: reviewer verdicts; anything
 # else in there) to <backups>/private-<YYYY-MM-DD>.tar.gz, then remove tarballs older than 8 weeks. Neither file can be
 # rebuilt. The database is copied with SQLite's online backup, so a status saved mid-backup can't leave a torn copy.
+# The client configs (tracer/clients/*.json) go in too, under clients/: the console can make or change them on the server,
+# where git doesn't have them.
 #
 # On the server indux-pipeline-backup.timer runs it daily as the pipeline user. By hand:
 #   sudo -u pipeline bash /opt/indux-pipeline/deploy/backup.sh
@@ -36,6 +38,13 @@ for f in "$PRIVATE"/* "$PRIVATE"/.[!.]*; do
   cp -p "$f" "$work/private/"
 done
 
+# the client configs
+mkdir "$work/clients"
+for f in "$APP/tracer/clients"/*.json; do
+  [ -f "$f" ] || continue
+  cp -p "$f" "$work/clients/"
+done
+
 if [ -f "$PRIVATE/state.db" ]; then
   python3 - "$PRIVATE/state.db" "$work/private/state.db" <<'PY'
 import sqlite3, sys
@@ -55,7 +64,7 @@ else
   echo "backup: note: no state.db yet"
 fi
 
-tar -czf "$out.part" -C "$work" private
+tar -czf "$out.part" -C "$work" private clients
 mv -f "$out.part" "$out"
 echo "backup: wrote $out ($(tar -tzf "$out" | grep -c -v '/$') files)"
 

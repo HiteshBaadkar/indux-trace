@@ -1,10 +1,10 @@
 # Indux Pipeline handoff
 
-Last updated December 13, 2026. For Mayank and anyone else picking this up. Hitesh owns every decision on prices, messages and deploys.
+Last updated December 14, 2026. For Mayank and anyone else picking this up. Hitesh owns every decision on prices, messages and deploys. The one-page guide for running it week to week is [GETTING_STARTED.md](GETTING_STARTED.md).
 
 ## Name
 
-Clients and prospects see **Indux Pipeline**. It is a generic working name, chosen on December 11, 2026, and it lives in one place: `PRODUCT_NAME` in `tracer/common.py`. The dashboard, digest, CSV file names, pilot report, public page and team preview all read it. `python3 brand/make_logo.py` redraws the logo from it (wordmark PIPELINE, "BY INDUX STUDIO" under it).
+Clients and prospects see **Indux Pipeline**. It is a generic working name, chosen on December 11, 2026, and it lives in one place: `PRODUCT_NAME` in `tracer/common.py`. The dashboard, digest, CSV file names, pilot report, console, public page and team preview all read it. `python3 brand/make_logo.py` redraws the logo from it (wordmark PIPELINE, "BY INDUX STUDIO" under it).
 
 Everything internal keeps the code name **tracer**: the `tracer/` folder, `tracer.db`, the `TRACER_*` settings and the scripts. Don't rename them. The GitHub repo (`indux-trace`) and the live team preview (`indux-trace-preview.netlify.app`) still say "trace" until Hitesh approves a rename.
 
@@ -26,89 +26,97 @@ Don't quote any of those.
 
 | Piece | State |
 |---|---|
-| Company graph | Done. 58,255 employers from the 2024 and 2025 Form 5500 health plans (extracts rebuilt December 10). Strict funding labels (rules in `tracer/HANDOFF.md`) |
-| WARN layoffs | **Done for eight states:** CA, IL, NJ, NY, PA, TX, VA, WA. One reader per state in `tracer/warn_states/`, downloads by `warn_fetch.py`. December 13 build: 5,873 rows read, 1,849 in the date window, 809 matched to 322 employers, 1,036 kept as unmatched notices, 85 flagged. Only the California matches have been through a blind review |
+| Company graph | Done. December 14 build: 58,262 employers from the 2024 and 2025 Form 5500 health plans, each shown with its **current medical plan** (rules below). 555 of them file only side plans (a retiree trust, an FSA) and show no plan facts. Strict funding labels, now with "partly insured on the filing" (6,485 plans) |
+| WARN layoffs | **Done for eight states:** CA, IL, NJ, NY, PA, TX, VA, WA. One reader per state in `tracer/warn_states/`, downloads by `warn_fetch.py`. December 13 build: 5,873 rows read, 1,849 in the date window, 809 matched to 322 employers, 1,036 kept as unmatched notices, 85 flagged. NJ and PA notices show the month the state published, never a day |
 | WARN, more states | IN and NC readers exist and pass their fixtures, but both sites fail from the Dubai network. FL, GA, OH and MI have no reader: they block non-US traffic. All six need a US network |
 | SEC 8-K events | Done. 810 filings from June 1 to December 11, 2026. 186 of the filers are employers in the graph, linked exactly by EIN. Each run starts where the last good one ended |
 | News | Done. 11 trade-press RSS feeds, 245 items stored, 8 news events. All 11 feeds answered on December 13. GDELT was tried and dropped |
-| Scoring and fit | Done, formula unchanged. Fit stays neutral until a client sends reference customers. Accounts a client marks Meeting or Won now join the reference set (learning) |
-| Review gate | **Built, not used yet.** `review.py` makes blind packets and records verdicts in `tracer/private/ledger.csv`. When needs 2 reviewers. The ledger is empty, so all 25 When accounts are held back: 107 items to check. The December 8 reviews (`verify/review_A.md`, `review_B.md`) came before the ledger and are not in it |
-| Weekly client run | Done. `client_run.py`: delivery history (new, updated, repeat), statuses from the client state DB, hides Won and Not a fit, review gate, `--preview` for the team, CSV formula guards |
+| Scoring and fit | Done, formula unchanged. Fit stays neutral until a client sends reference customers. Accounts a client marks Meeting or Won join the reference set (learning) |
+| Review gate | **In use.** Two blind review rounds on When (December 13 and 14): 284 verdicts from two reviewers in `tracer/private/ledger.csv`. **21 of 25 accounts cleared** (below). Reviewers work in the console or on packet files (`verify/REVIEW_GUIDE.md`) |
+| Weekly client run | Done. `client_run.py`: delivery history (new, updated, repeat), statuses from the client state DB, hides Won and Not a fit, review gate, CSV formula guards. A WARN row whose date is far from the other rows of the same notice is marked "needs check". `--preview` writes the team view to `out/<slug>/preview/`, never over the client's files |
 | Monday digest | Done. One plain sentence per account ("One California site closing on January 20, 2027: 404 people leaving."), "8-K" never breaks across lines. Written as `digest.html`, `digest.txt` and a draft `digest.eml`. Nothing is sent |
-| Dashboard | Done, hardened (all feed text escaped, digest in a sandboxed frame, CSV guards). Opened as a file, statuses stay in that browser. Served by `serve.py`, the client's team shares them |
-| `serve.py` | Built. One key per client, HttpOnly cookie, statuses saved in the client state DB. Runs on this Mac only so far. Needs a US host with HTTPS before a client gets a link |
-| Weekly runner | Built: `run_week.py` (fetch, build, rank, dashboards, review packets, health report). Not scheduled yet: waiting on a host |
-| Feedback and pilot report | Built: `feedback.py` imports statuses from CRM exports, `pilot_report.py` writes the pilot results page. No client data yet |
+| Dashboard | Done, hardened (all feed text escaped, digest in a sandboxed frame, CSV guards). Opened as a file, statuses stay in that browser. Served by `serve.py`, the client's team shares them. A dashboard built from a team preview is never served to a client |
+| `serve.py` | Built. One key per client, HttpOnly cookie, statuses saved in the client state DB. Also serves the console. Runs on this Mac only so far. Needs a US host with HTTPS before a client gets a link |
+| Operator console | **Built, tested and pushed December 14.** `serve.py` at `/console/`: Overview, Review, Clients, Statuses, Runs. Proved in real Chrome on copies of the data; a QA pass fixed 11 problems. 257 tests pass. Works on the Mac today; on the server it turns on with `deploy/keys.py admin` (`deploy/README.md`, section 5) |
+| US server kit | Written and pushed December 13 (`deploy/`). Not used: there is no server yet |
+| Weekly runner | Built: `run_week.py` (fetch, build, rank, dashboards, review packets, health report), also from the console's Runs page. Each source has its own staleness limit. Not scheduled yet: waiting on a host |
+| Feedback and pilot report | Built: `feedback.py` imports statuses from CRM exports (also from the console, dry run first), `pilot_report.py` writes the pilot results page. No client data yet |
 | When sample v2 | Done. 10 accounts, checked by two blind reviewers (`verify/`). PDF in `Send now/` |
 | Green Imaging sample v4 | Done December 10. Nine accounts, each with stop-loss and employer funding on its latest filing. Two blind reviewers checked it twice (`verify/review_GI_A.md`, `review_GI_B.md`). Build with `engine/make_gi_sample_v4.py`; PDF in `Send now/` |
 | Logo | Done. `brand/make_logo.py` writes `logo.svg`, `logo-on-dark.svg` and `icon.svg` from `PRODUCT_NAME`. The old `tracer-*.svg` files stay |
 | Team preview | Live at https://indux-trace-preview.netlify.app (noindex). The live copy still says TRACE. The renamed build in `tracer-preview/dist` waits for Hitesh's deploy approval |
 | Public product page | Built by `tracer-site/build.py` into `tracer-site/dist`, named Indux Pipeline. **Not deployed.** Check every claim on it is still true before it goes live |
 
-Current When run (`client_run.py when --preview`, December 13). **All 25 accounts are in review, 0 cleared.** Top ten:
+### When after two review rounds (December 14)
 
-| Account | Score | Signal | Note |
+`client_run.py when`: **21 of 25 accounts cleared, 4 held.** No delivery is recorded: When is a prospect, and every run so far was a dry run. Two cleared accounts, FedEx and Servatron, show their events only: neither EIN has a current medical plan to show, so no plan facts appear.
+
+Held:
+
+| Account | Score | What holds it | Next step |
 |---|---|---|---|
-| Weil, Gotshal & Manges | 90 | Five CA and NY sites closing February 4, 2027: 995 leaving | The CA notices were checked on December 8; the NY ones are new |
-| Starbucks | 90 | WA and PA closures and layoffs, plus an 8-K | **Needs check:** the PA notice matched a one-word name |
-| Health Research, Inc | 89 | One NY site closing December 24: 760 leaving | |
-| FedEx | 88 | Nine CA sites closing from February 1, 2027: 693 leaving | **Needs check:** the medical plan is probably under another EIN |
-| Owens & Minor | 86 | One VA site closing January 29, 2027: 419 leaving | |
-| Ford | 86 | 8-K restructuring, December 1 | SEC only |
-| Dole | 85 | One CA site closing January 20, 2027: 404 leaving | In the When sample |
-| VS Service | 85 | 8-K restructuring, December 3 | SEC only |
-| Buitoni | 83 | One VA site closing December 28: 251 leaving | **Needs check:** one-word name matched outside Virginia |
-| Ecolab | 83 | 8-K restructuring, November 17 | SEC only |
+| Qualcomm | 78 | Date typo at the source. One of the ten California rows of the November 13 notice says January 12, 2026; the other nine say January 12, 2027. The engine shows 2027 and marks it "needs check". Both reviewers: unsure, because EDD doesn't publish the notice letter | Confirm the date from the notice itself (ask EDD or Qualcomm), or leave that site out |
+| Eclipse Advantage | 80 | Plan facts unsure (both reviewers). The label says "no insured medical contract on file", but Schedule A has four Reliance Standard contracts ticked health, at $281 to $1,488 a person a year (limited, MEC-type cover), plus Teladoc | Decide a label for plans whose only health contracts are limited cover (the reviewers suggest "only limited medical contracts on file"), rebuild, review again |
+| Our Home (Powered By FTGU) | 76 | Plan facts: one ok, one unsure. A first filing: 100 people at the start of the year (looks like a placeholder), 889 active at the end | Decide whether a first filing shows the year-end count, rebuild, review again |
+| Goodyear | 75 | New to the slate after Health Research dropped out. Two events and the plan facts, not reviewed yet | Both reviews |
 
-## Done since December 10
+Dropped: **Health Research, Inc** (89 on December 13). One reviewer marked the match wrong: its EIN holds only the retiree trust (no active participants), and the employer's own medical plan is filed under another EIN. The other found that the Buffalo notice moves the staff to Roswell Park under a state bill rather than ending their jobs. A `wrong` removes the event, so the account left the slate.
 
-- Monday digest wording: one plain sentence per account.
-- Shared dashboard statuses: `serve.py` and the client state DB.
-- Multi-state WARN: eight working states, a reader per state, unmatched notices kept.
-- Weekly runner: `run_week.py` with a health report.
-- Also: the review gate, delivery history, learning from statuses, `feedback.py`, `pilot_report.py`, the generic name and logo.
+### Plan facts rules (December 14, from the first review round)
+
+The full rules and their reasons are in `tracer/HANDOFF.md`. In short:
+- **One plan per employer: its current medical plan.** Only plans ticking welfare code 4A (health). Each plan is read from its newest plan year on file, so a late or amended return for an old year never wins. Then: current plans first, then plans with medical cover on file, then the largest.
+- **Never shown:** FSA or HRA only, employee assistance (EAP), retiree only, accident or injury plans, plans with no active participants, and plans that filed a final return. An employer with only those shows no plan facts, and its WARN matches read "needs check" until two reviewers pass them.
+- **Dental, vision and limited contracts are not medical.** Limited means a carrier that sells only telemedicine or EAP cover, or a contract for accident, critical illness, hospital indemnity, prepaid dental and the like that costs under $2,000 a person a year.
+- **"Partly insured on the filing"** when insured medical covers under 80% of active participants and benefits are also paid from general assets or a trust. The label gives both numbers and never says self-funded.
+- **NJ and PA show the published month** ("notice posted November 2026", "notice received October 2026"), never an invented day.
+
+## Done since December 13
+
+- Plan facts rules (above), fixed from the When reviews. Firms made of surnames ("Conner Strong & Buckelew") count as firms. Sentence counts are rebuilt after a wrong event is removed.
+- Two blind review rounds on When: 21 of 25 cleared.
+- The operator console (`tracer/console/`, `serve.py`), with a QA pass in Chrome.
+- Per-source staleness limits in the health report (IL and NY publish monthly). "Data as of" for WARN uses notice dates only.
+- The US server kit (`deploy/`).
 
 ## What to pick up next (in order)
 
-1. **Run the two blind reviews on the When queue.**
-   - `python3 review.py packet when` writes the packet and a verdicts sheet. Two people review separately and never see each other's sheet. How to check each claim: `verify/REVIEW_GUIDE.md`.
-   - Each reviewer records their sheet: `python3 review.py record <file.csv> --reviewer <name>`. Then `python3 review.py status when`.
-   - Focus on FedEx, the SEC-only accounts (Ford, VS Service, Ecolab, Kimberly-Clark), the "needs check" ones and every match outside California.
-   - Wrong matches also go into `LABELS` or `bad_filers` in `tracer/build_graph.py`, so the graph learns too.
-   - The ledger lives in `tracer/private/` (never committed, since the repo is public and the ledger lists each client's companies). Back it up with the state DB.
-2. **Pick a US host for `run_week.py` and `serve.py`, with HTTPS.**
-   - A small US server is enough: standard-library Python and two SQLite files.
-   - Put `serve.py` behind a reverse proxy that serves HTTPS and sets `X-Forwarded-Proto`, so the cookie is Secure. Set client keys in `TRACER_KEYS` or `tracer/private/keys.json`.
-   - Schedule `rss_events.py` daily and `run_week.py` weekly, inside 00:00 to 12:00 GMT for Indiana. Back up `tracer/private/` (it can't be rebuilt).
-3. **More WARN states from a US network.** Confirm the IN and NC readers live, then write FL, GA, OH and MI readers ("How to add a state reader" in `tracer/HANDOFF.md`). Before IN goes live, decide how its Transfer and Reduction in Hours notices count: today they become layoff events.
-4. **Contacts provider.** Clients bring their own contacts until Hitesh picks a licensed provider. Then add contacts per account, firms and roles only in anything we keep.
-5. **A first non-health client config:** construction or government contracting. It needs new event sources (building permits, or USAspending and SAM awards) and their event types in `common.SIGNAL_TYPES`. New sources follow `tracer/HANDOFF.md`.
-6. **Layoff Radar backtest:** can signals before a WARN filing predict it? Planned, not started.
+1. **Finish the When review.** The four held accounts above. The Eclipse and Our Home fixes are engine changes: build them, rebuild When, and have both reviewers check the changed items again. Wrong matches also go into `LABELS` or `bad_filers` in `tracer/build_graph.py`, so the graph learns too.
+2. **Use the console for the When review**: Review page, one reviewer at a time, then "Rebuild this client".
+3. **Pick a US host for `run_week.py` and `serve.py`, with HTTPS.**
+   - Steps, prices and the recommended plan: `deploy/README.md`. A small US server is enough: standard-library Python and two SQLite files.
+   - Back up `tracer/private/` (it can't be rebuilt). The kit does it daily.
+4. **Turn the console on on the server** with `sudo python3 /opt/indux-pipeline/deploy/keys.py admin` (`deploy/README.md`, section 5).
+5. **More WARN states from a US network.** Confirm the IN and NC readers live, then write FL, GA, OH and MI readers ("How to add a state reader" in `tracer/HANDOFF.md`). Before IN goes live, decide how its Transfer and Reduction in Hours notices count: today they become layoff events.
+6. **Contacts provider.** Clients bring their own contacts until Hitesh picks a licensed provider. Then add contacts per account, firms and roles only in anything we keep.
+7. **A first non-health client config:** construction or government contracting. It needs new event sources (building permits, or USAspending and SAM awards) and their event types in `common.SIGNAL_TYPES`. New sources follow `tracer/HANDOFF.md`.
+8. **Layoff Radar backtest:** can signals before a WARN filing predict it? Planned, not started.
 
 Later: a fit scoring demo (5 to 10 real customers of a client in `examples`, then check the fit reasons read well).
 
-## Known issues (December 13)
+## Known issues (December 14)
 
-Fixed on December 13: hard flags hidden behind a soft flag, NJ and PA layoffs still ahead being dropped, "Possible Closure" read as a closure, the stray space in names like "Owens & Minor, Inc", individual broker names reaching clients, previews overwriting client files. Review keys now fingerprint the facts shown (effective date; plan size, funding, insurers, firms), so a verdict stops counting when a fact changes.
+Fixed on December 13 and 14: hard flags hidden behind a soft flag, NJ and PA layoffs still ahead being dropped, "Possible Closure" read as a closure, the stray space in names like "Owens & Minor, Inc", individual broker names reaching clients, previews overwriting client files, monthly sources (IL, NY) flagged stale every week, "data as of" for WARN showing an NJ or PA layoff day, side plans shown as the medical plan. Review keys fingerprint the facts shown (effective date and, for NJ and PA, the published month; plan size, funding, insurers, firms), so a verdict stops counting when a fact changes.
 
 Still open:
-- **Three California Chick-fil-A notices are franchisees', not Chick-fil-A Inc's** (Worthy Integrated Holdings puts it in the When preview at 78). California matching is frozen to the reviewed December 10 rules; fix at the next California review (empty `FROZEN` in `build_graph.py`).
-- **Seven audit labels added December 13** (Compass, Everest, Air Company, Emerson, M&M Manufacturing, Jack in the Box WA, Chick-fil-A PA airport) are one auditor's judgment with a cited source. Put them through `review.py` with the When queue.
-- **The client key travels in the login link** (`?key=`), so a reverse proxy must not log query strings. No rate limit on wrong keys yet.
+- **Three California Chick-fil-A notices are franchisees', not Chick-fil-A Inc's** (Worthy Integrated Holdings). California matching is frozen to the reviewed December 10 rules; fix at the next California review (empty `FROZEN` in `build_graph.py`).
+- **Seven audit labels added December 13** (Compass, Everest, Air Company, Emerson, M&M Manufacturing, Jack in the Box WA, Chick-fil-A PA airport) are one auditor's judgment with a cited source. Put them through review.
+- **The client key travels in the login link** (`?key=`), so a reverse proxy must not log query strings (the kit's Caddy doesn't). No rate limit on wrong client keys. The console has a sign-in page instead, and waits half a second after a wrong admin key.
 - **Firm names made of a person's name plus LLC or Inc** ("Jason Perkins LLC") still show as firms. Needs a policy call.
-- **The weekly health report** flags monthly sources (IL, NY) as stale every week: per-state thresholds needed.
-- "Data as of" for WARN can show an NJ or PA layoff date rather than the newest notice date.
+- **The console on the server, two limits** (`deploy/README.md`, section 5): restarting serve.py (a key change does) stops a running console job; and a client config made or changed on the server exists only there (the daily backup keeps it) until it is copied to the repo and committed.
+- **All reviewers share one admin key.** The console can't tell people apart, so anyone can type another reviewer's name. Only a key per person would fix it. There is no sign-out button; a console session lasts 30 days, and `keys.py admin-rotate` ends them all.
 
 ## Rules (don't break)
 
 - **Accuracy first. A wrong fact in front of a client can end us.**
   - Every claim traces to a source file or URL.
-  - No account reaches a client until **two blind reviewers** have passed every item behind it (`require_reviews: 2` in its config).
+  - No account reaches a client until **two blind reviewers** have passed every item behind it (`require_reviews: 2` in its config; the console's Clients form always writes 2).
   - Unreviewed matches stay marked "needs check".
+  - Plan facts show only the employer's current medical plan, by the rules above. Never present a side plan as the medical plan.
 - **"Self-funded"** only when a stop-loss contract is on Schedule A **and** the plan is funded from general assets or a trust. A trust or general-asset tick on the Form 5500 is **not** proof: 49% of those plans also had an insured medical contract.
 - **Clients see firms, never individuals.** The dashboard and samples show broker firms only (`is_firm()` in `client_run.py`). WARN readers never keep people in what they return: Virginia's contact and union columns are dropped before the file is saved. Illinois's oldest monthly reports carry contact names in the raw files in `tracer/cache/` (never committed), and the reader never reads those columns.
 - **No scraping or reselling personal contact data** (LinkedIn, guessed email formats). US data-broker laws and LinkedIn's terms apply. Contacts will come from a licensed provider, which Hitesh hasn't chosen yet.
-- **Nothing is sent, deployed or published without Hitesh's yes.** That covers emails, digests, the public page, Netlify deploys and new prices.
+- **Nothing is sent, deployed or published without Hitesh's yes.** That covers emails, digests, client links, the public page, Netlify deploys, the server and new prices. "Run week (deliver)" in the console records a delivery; it sends nothing.
 - **Client-facing copy:**
   - no em or en dashes (`common.nodash()` cleans feed text, `load_client()` rejects them in configs);
   - say "Indux Studio" or "we", never a personal name;
@@ -122,11 +130,11 @@ Still open:
 
 | Decision | Options |
 |---|---|
-| Host for the weekly run and the dashboards | A US server with HTTPS. Needed for six WARN states, daily news and any client dashboard link |
+| Host for the weekly run and the dashboards | A US server with HTTPS. Needed for six WARN states, daily news and any client dashboard link. Recommended in `deploy/README.md`: DigitalOcean Basic 2 GB, New York, $12 a month |
 | Contacts provider | Apollo's terms likely bar resale; People Data Labs is built for embedding |
 | Postal address and email signature | Needed for CAN-SPAM |
 | SPF and DMARC records on indux.studio | Not set up yet (`Send now/Email DNS records.md`) |
-| Deploy approvals | The public page (`tracer-site/dist`), the renamed team preview (`tracer-preview/dist`), and its web address: a page on indux.studio (needs DNS access) or a new domain (about $12) |
+| Deploy approvals | The public page (`tracer-site/dist`), the renamed team preview (`tracer-preview/dist`), and its web address: a page on indux.studio (needs DNS access) or a new domain (about $12). Later, the console on the server |
 | Repo rename (optional) | `indux-trace` to `indux-pipeline` on GitHub. The team preview address could follow |
 | Final name | Indux Pipeline is a working name. No trademark search on it is on file. Have a lawyer clear the final name before money goes into the brand |
 | Proposed tiers | Not approved yet |

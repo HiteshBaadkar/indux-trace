@@ -5,9 +5,11 @@
     sudo python3 /opt/indux-pipeline/deploy/keys.py rotate <client>   a new key: the old link and its cookies stop working
     sudo python3 /opt/indux-pipeline/deploy/keys.py remove <client>   the client loses access
     sudo python3 /opt/indux-pipeline/deploy/keys.py list              clients with a key (the keys are never printed)
+    sudo python3 /opt/indux-pipeline/deploy/keys.py admin             the team console's key: made if there is none, else shown
+    sudo python3 /opt/indux-pipeline/deploy/keys.py admin-rotate      a new console key: every console sign-in ends
 
 <client> is the config name, as in tracer/clients/<client>.json. The keys live in /etc/indux-pipeline/keys.env as one
-line, TRACER_KEYS=<client>:<key>,... (owner root, mode 600). systemd hands it to serve.py (indux-pipeline-serve.service,
+line, TRACER_KEYS=<client>:<key>,... (owner root, mode 600), and the console's as TRACER_ADMIN_KEY=<key>. systemd hands it to serve.py (indux-pipeline-serve.service,
 EnvironmentFile), so after a change this restarts that service. The link is https://<name>/<client>/?key=<key>, with the
 name from PIPELINE_DOMAIN in /etc/indux-pipeline/site.env (setup.sh writes it) or --domain.
 
@@ -24,6 +26,8 @@ APP = Path(__file__).resolve().parent.parent          # the repo: /opt/indux-pip
 KEYS, SITE = ETC / 'keys.env', ETC / 'site.env'
 SERVICE = 'indux-pipeline-serve.service'
 LINE = 'TRACER_KEYS='
+ADMIN = 'TRACER_ADMIN_KEY='
+RESERVED = {'admin', 'console'}                         # serve.py keeps these names for the console
 
 
 def env_value(path, name):
@@ -67,6 +71,43 @@ def save(lines, keys):
         raise
 
 
+def save_admin(lines, key):
+    """keys.env with one TRACER_ADMIN_KEY line (the other lines kept), written like save()"""
+    body = [l for l in lines if not l.strip().startswith(ADMIN)]
+    while body and not body[-1].strip(): body.pop()
+    body += ['', ADMIN + key]
+    fd, tmp = tempfile.mkstemp(dir=ETC, prefix='.keys.env.')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as f: f.write('\n'.join(body) + '\n')
+        st = KEYS.stat()
+        if os.geteuid() == 0: os.chown(tmp, st.st_uid, st.st_gid)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, KEYS)
+    except BaseException:
+        if os.path.exists(tmp): os.unlink(tmp)
+        raise
+
+
+def admin(a, lines, keys):
+    """make, show or replace the console's key"""
+    cur = env_value(KEYS, 'TRACER_ADMIN_KEY') or keys.get('admin')
+    d = domain(a.domain)
+    if a.action == 'admin' and cur:
+        print(f'The console key (keep it to the team; never send it to a client):\n\n  {cur}\n\n'
+              f'Open https://{d}/console/ and paste it into the sign-in page. To replace it: keys.py admin-rotate')
+        return 0
+    new = secrets.token_urlsafe(24)
+    while new in keys.values(): new = secrets.token_urlsafe(24)
+    if 'admin' in keys:                                  # an old "admin:" entry in TRACER_KEYS would win over nothing: drop it
+        del keys['admin']; save(lines, keys); lines = KEYS.read_text(encoding='utf-8').splitlines()
+    save_admin(lines, new)
+    ok = restart(a.no_restart)
+    print(f'\n{"New console key" if cur else "Console key made"} (keep it to the team; never send it to a client):\n\n  {new}\n\n'
+          f'Open https://{d}/console/ and paste it into the sign-in page. The browser can save it like a password.')
+    if cur: print('The old key and every console sign-in made with it no longer work.')
+    return 0 if ok else 1
+
+
 def domain(arg):
     d = arg or env_value(SITE, 'PIPELINE_DOMAIN')
     if not d:
@@ -100,21 +141,26 @@ def checks(slug):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Make, show or remove client dashboard keys for serve.py.')
-    ap.add_argument('action', choices=['add', 'link', 'rotate', 'remove', 'list'])
+    ap.add_argument('action', choices=['add', 'link', 'rotate', 'remove', 'list', 'admin', 'admin-rotate'])
     ap.add_argument('client', nargs='?')
     ap.add_argument('--domain', help='the server name for the link (default: PIPELINE_DOMAIN in site.env)')
     ap.add_argument('--no-restart', action='store_true', help="don't restart indux-pipeline-serve")
     a = ap.parse_args(argv)
-    if a.action != 'list':
+    if a.action not in ('list', 'admin', 'admin-rotate'):
         if not a.client: ap.error(f'{a.action} needs a client name, for example: {a.action} when')
         if not SLUG.fullmatch(a.client):
             ap.error(f'bad client name {a.client!r}: lowercase letters, digits, - and _, as in tracer/clients/<client>.json')
+        if a.client in RESERVED: ap.error(f'{a.client!r} is kept for the team console: use  keys.py admin')
     lines, keys = load()
     bad = [s for s, k in keys.items() if not SLUG.fullmatch(s) or len(k) < 16]
+    if a.action in ('admin', 'admin-rotate'): return admin(a, lines, keys)
     if bad: print(f'warning: serve.py will refuse to start with these entries in {KEYS}: {", ".join(bad)}', file=sys.stderr)
 
     if a.action == 'list':
-        if not keys: print('no client keys yet: every request through Caddy gets 421'); return 0
+        has_admin = bool(env_value(KEYS, 'TRACER_ADMIN_KEY') or keys.get('admin'))
+        print(f'{"console":24} {"admin key set" if has_admin else "off (no admin key: keys.py admin)"}')
+        keys = {s: k for s, k in keys.items() if s not in RESERVED}
+        if not keys: print('no client keys yet'); return 0
         for s in sorted(keys):
             built = (APP / 'tracer' / 'out' / s / 'dashboard' / 'index.html').exists()
             print(f'{s:24} {"dashboard built" if built else "no dashboard yet"}')

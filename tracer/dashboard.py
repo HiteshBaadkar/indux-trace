@@ -184,7 +184,7 @@ function play(a){const e=a.events[a.events.length-1]||{};const ev=a.sentence?Str
  return String(C.play).split('{event}').join(ev).split('{company}').join(String(a.name||'')).split('{leaving}').join(a.leaving?num(a.leaving)+' people':'the people affected');}
 function plan(a){
  if(a.unmatched)return`<div class="kv"><div class="wide"><span>Health plan</span><b>No Form 5500 plan matched</b></div></div>`;
- return`<div class="kv"><div><span>Plan participants</span><b>${num(a.people||0)}${a.people_prev?' (was '+num(a.people_prev)+')':''}</b></div><div><span>Plan year starts</span><b>${esc(a.plan_begins||'n/a')}</b></div>
+ return`<div class="kv"><div><span>Plan participants</span><b>${a.people==null||(!a.people&&!a.plan_key)?'n/a':num(a.people)}${a.people_prev?' (was '+num(a.people_prev)+')':''}</b></div><div><span>Plan year starts</span><b>${esc(a.plan_begins||'n/a')}</b></div>
  <div><span>Funding (filing)</span><b>${esc(a.funding||'n/a')}</b></div><div><span>Firms paid on the plan</span><b>${esc(a.firms.join(', ')||'none filed')}</b></div></div>`}
 function det(a){const el=document.getElementById('det');if(!a){el.innerHTML='<p class="muted">No account selected.</p>';return}
  const s=ST[a.ein];
@@ -205,8 +205,9 @@ async function setStatus(a,s){if(!valid(s)||stOf(a)===s)return;const prev=ST[a.e
  ST[a.ein]={status:s,at:new Date().toISOString(),by:me||null};render();
  const undo=m=>{if(prev)ST[a.ein]=prev;else delete ST[a.ein];render();toast(m,true)};
  if(mode==='team'){try{const r=await fetch('api/status',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({ein:a.ein,name:String(a.name||'').slice(0,200),status:s,by:me||undefined})});
-   if(!r.ok)throw new Error(r.status);const j=await r.json();if(j&&j.at)ST[a.ein].at=j.at;toast('Saved for your team.')}
-  catch(e){undo('Not saved: the server did not accept the change, so it was undone. Check your connection and try again.')}}
+   if(!r.ok){undo(r.status===401||r.status===403?'Not saved: your sign-in has expired. Open your dashboard link again, then retry.':'Not saved: the server refused the change, so it was undone. Try again, or tell us if it keeps happening.');return}
+   const j=await r.json();if(j&&j.at)ST[a.ein].at=j.at;toast('Saved for your team.')}
+  catch(e){undo('Not saved: the change could not reach the server, so it was undone. Check your connection and try again.')}}
  else{if(writeLocal())toast('Saved in this browser.');else undo('Not saved: this browser is blocking storage, so the change was undone.')}}
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;flt=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 document.getElementById('q').oninput=render;document.getElementById('sort').onchange=render;

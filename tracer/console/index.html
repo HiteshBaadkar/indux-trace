@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
+<meta name="csrf-token" content="__CSRF__"><meta name="console-mode" content="__MODE__">
+<title>__PRODUCT_NAME__ · Console</title><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>__CSS__</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+ <div class="brand">__LOGO__<span class="tag">Console</span></div>
+ <div class="who"><span id="who-mode"></span><br><span id="who-day"></span></div>
+</header>
+<div class="body">
+<nav aria-label="Console">
+ <a href="#overview" data-v="overview">Overview</a>
+ <a href="#review" data-v="review">Review</a>
+ <a href="#clients" data-v="clients">Clients</a>
+ <a href="#statuses" data-v="statuses">Statuses</a>
+ <a href="#runs" data-v="runs">Runs <span class="live" id="nav-live" hidden>running</span></a>
+</nav>
+<main id="main" tabindex="-1">
+
+<section class="view" id="v-overview" aria-labelledby="h-overview">
+ <div class="head"><h1 id="h-overview" tabindex="-1">Overview</h1><button class="btn ghost" type="button" id="ov-reload">Reload</button></div>
+ <div id="ov-clients" class="grid" aria-busy="true"><p class="muted">Loading.</p></div>
+ <div class="cols stack">
+  <section class="card pad" aria-labelledby="h-fresh"><h2 id="h-fresh">Data freshness</h2>
+   <p class="muted small">By the weekly run's rules: green is fresh, amber needs a look, red is stale or never worked.</p>
+   <div class="scroll"><table class="t" id="ov-sources"><thead><tr><th scope="col">Source</th><th scope="col">State</th><th scope="col" class="n">Age (days)</th><th scope="col" class="n hide-xs">Limit</th><th scope="col" class="hide-s">Newest record</th><th scope="col" class="hide-s">Last good run</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="card pad" aria-labelledby="h-health"><h2 id="h-health">Latest health report</h2><div id="ov-health"><p class="muted">Loading.</p></div></section>
+ </div>
+</section>
+
+<section class="view" id="v-review" hidden aria-labelledby="h-review">
+ <div class="head"><h1 id="h-review" tabindex="-1">Review</h1></div>
+ <form class="card pad bar" id="rv-form" novalidate>
+  <label class="field">Client<select id="rv-client" required></select></label>
+  <label class="field">Your reviewer name<input id="rv-name" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Same name every week" required aria-describedby="rv-name-h"></label>
+  <button class="btn" type="submit">Load my queue</button>
+ </form>
+ <p class="muted small" id="rv-name-h">Blind review: you see only your own verdicts, and this tab forgets your name when it closes, so the next reviewer on this computer starts blank. Open every source yourself. How to check each kind of claim: verify/REVIEW_GUIDE.md.</p>
+ <div id="rv-progress" hidden></div>
+ <div class="card pad rebuild" id="rv-rebuild" hidden>
+  <p><b>Saved to the ledger.</b> Rebuild this client to see which accounts are now cleared for the client.</p>
+  <div class="row"><button class="btn" type="button" id="rv-rebuild-btn">Rebuild this client</button><span id="rv-rebuild-status" class="muted" role="status"></span></div>
+ </div>
+ <div id="rv-items"></div>
+</section>
+
+<section class="view" id="v-clients" hidden aria-labelledby="h-clients">
+ <div class="head"><h1 id="h-clients" tabindex="-1">Clients</h1><button class="btn" type="button" id="cl-new">New client</button></div>
+ <form class="card pad cform" id="cl-form" hidden novalidate aria-labelledby="cl-form-h">
+  <h2 id="cl-form-h">New client</h2>
+  <div id="cl-errors" role="alert" class="errors" hidden></div>
+  <div class="two">
+   <label class="field">Name<input id="cf-name" maxlength="120" autocomplete="off" required><span class="hint">As the client sees it: dashboard title, digest subject.</span></label>
+   <label class="field">Slug<input id="cf-slug" maxlength="64" autocomplete="off" spellcheck="false" required pattern="[a-z0-9][a-z0-9_\-]{0,63}"><span class="hint" id="cf-slug-hint">Lowercase letters, digits, - and _. Names the files. Can't change later.</span></label>
+  </div>
+  <label class="field">What they sell<input id="cf-product" maxlength="200" autocomplete="off"><span class="hint">Shown on the dashboard.</span></label>
+  <fieldset class="field" id="cf-money"><legend>Money at stake</legend>
+   <div class="seg"><label><input type="radio" name="cf-money" value="cobra"> COBRA cover value</label><label><input type="radio" name="cf-money" value="none" checked> No money figure</label></div>
+   <span class="hint">COBRA: three months of cover for each person leaving.</span>
+  </fieldset>
+  <fieldset class="field" id="cf-signals-set"><legend>Signals to watch</legend><div class="checks" id="cf-signals"></div></fieldset>
+  <div class="two">
+   <label class="field">Look back (days)<input id="cf-window" type="number" inputmode="numeric" min="1" max="3650" step="1" required><span class="hint">An event with a date still ahead always counts.</span></label>
+   <label class="field">Accounts a week, at most<input id="cf-max" type="number" inputmode="numeric" min="1" max="500" step="1" required><span class="hint">Accounts in review still take a slot.</span></label>
+  </div>
+  <label class="field">States<input id="cf-states" autocomplete="off" spellcheck="false" placeholder="CA, TX"><span class="hint">Two-letter codes, commas between. Empty: every state.</span></label>
+  <label class="field">Reference customers<textarea id="cf-examples" rows="3" spellcheck="false"></textarea><span class="hint">Company names or 9-digit EINs, one a line. Fit stays neutral with none.</span></label>
+  <label class="field">Play<textarea id="cf-play" rows="6"></textarea><span class="hint">The opening message. Placeholders: {event}, {leaving}, {company}. [first name] is left for the sender.</span></label>
+  <p class="field fixed"><b>Reviews</b><span>2 reviewers must pass every item before the client sees it. Fixed: the house rule for any real client.</span></p>
+  <div class="row"><button class="btn" type="submit" id="cf-save">Save client</button><button class="btn ghost" type="button" id="cf-cancel">Cancel</button></div>
+ </form>
+ <div id="cl-list" class="grid"><p class="muted">Loading.</p></div>
+</section>
+
+<section class="view" id="v-statuses" hidden aria-labelledby="h-statuses">
+ <div class="head"><h1 id="h-statuses" tabindex="-1">Statuses</h1></div>
+ <div class="card pad bar"><label class="field">Client<select id="st-client"></select></label></div>
+ <div id="st-counts" class="counts" aria-live="polite"></div>
+ <section class="card pad" aria-labelledby="h-import"><h2 id="h-import">Import from a CRM</h2>
+  <p class="muted small">A CSV from HubSpot, Salesforce, Pipedrive or the dashboard (up to 2 MB). Check it with a dry run first: nothing is written until you confirm.</p>
+  <form class="bar" id="im-form" novalidate>
+   <label class="field">CSV file<input id="im-file" type="file" accept=".csv,text/csv"></label>
+   <label class="field">Your name (optional)<input id="im-by" maxlength="40" autocomplete="off" aria-describedby="im-by-h"><span class="hint" id="im-by-h">Saved as who made the change. Empty: "client import".</span></label>
+   <button class="btn" type="submit" id="im-check">Check file (dry run)</button>
+  </form>
+  <div id="im-result" hidden>
+   <pre class="out" id="im-out" tabindex="0" aria-label="What the import would do"></pre>
+   <div class="row" id="im-confirm-row"><button class="btn" type="button" id="im-confirm">Import</button><button class="btn ghost" type="button" id="im-cancel">Cancel</button><span id="im-note" class="muted" role="status"></span></div>
+  </div>
+ </section>
+ <div class="card"><div class="scroll"><table class="t" id="st-table"><thead><tr><th scope="col">Company</th><th scope="col" class="hide-xs">EIN</th><th scope="col">Status</th><th scope="col" class="hide-s">Since</th><th scope="col" class="hide-s">By</th><th scope="col" class="hide-s">Source</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<section class="view" id="v-runs" hidden aria-labelledby="h-runs">
+ <div class="head"><h1 id="h-runs" tabindex="-1">Runs</h1></div>
+ <p class="muted small">One job at a time. Each runs the engine's own script, as the command line would.</p>
+ <div class="cols">
+  <section class="card pad" aria-labelledby="h-data"><h2 id="h-data">Data</h2>
+   <div class="row"><button class="btn" type="button" data-job="refresh">Refresh data</button><button class="btn" type="button" data-job="graph">Rebuild graph</button></div>
+   <p class="muted small">Refresh: news, SEC 8-K since the last good run, and every state's WARN files. Rebuild graph: no network.</p>
+  </section>
+  <section class="card pad" aria-labelledby="h-week"><h2 id="h-week">Weekly run</h2>
+   <label class="check"><input type="checkbox" id="rn-nofetch"> Skip the data refresh</label>
+   <div class="row"><button class="btn" type="button" data-job="week_dry">Run week (dry run)</button><button class="btn warn" type="button" id="rn-deliver">Run week (deliver)</button></div>
+   <p class="muted small">Dry run: every step, but no delivery is recorded. Use it until a client really receives the digest. Deliver: the same, and it records what each client was sent. Nothing is ever emailed.</p>
+   <div class="confirm" id="rn-confirm" hidden role="group" aria-labelledby="rn-confirm-h">
+    <p id="rn-confirm-h"><b>Record this week's delivery?</b> Every client's cleared accounts are recorded as delivered today. Nothing is sent: the digests stay drafts.</p>
+    <div class="row"><button class="btn warn" type="button" data-job="week_deliver">Yes, run and record</button><button class="btn ghost" type="button" id="rn-cancel">Cancel</button></div>
+   </div>
+  </section>
+ </div>
+ <section class="card pad" aria-labelledby="h-one"><h2 id="h-one">One client</h2>
+  <div class="row"><label class="field inline">Client<select id="rn-client"></select></label>
+   <button class="btn ghost" type="button" data-job="rebuild">Rebuild client</button><button class="btn ghost" type="button" data-job="preview">Team preview</button><button class="btn ghost" type="button" data-job="pilot">Pilot report</button></div>
+  <p class="muted small">Rebuild: the client's dashboard, digest and CSV from today's data and reviews. Team preview: also shows the accounts still in review, for the team only. Pilot report: weeks delivered, meetings and results so far.</p>
+ </section>
+ <section class="card pad" aria-labelledby="h-job" id="rn-job"><h2 id="h-job">Current job</h2>
+  <div id="rn-job-head" class="muted">No job running.</div>
+  <pre class="out log" id="rn-log" tabindex="0" aria-label="Job log" hidden></pre>
+  <div class="row"><button class="btn ghost" type="button" id="rn-stop" hidden>Stop</button></div>
+ </section>
+ <section class="card" aria-labelledby="h-recent"><h2 id="h-recent" class="pad-h">Last 10 runs</h2>
+  <div class="scroll"><table class="t" id="rn-recent"><thead><tr><th scope="col">Started</th><th scope="col">Job</th><th scope="col">Result</th><th scope="col" class="n hide-xs">Took</th><th scope="col"><span class="sr">Log</span></th></tr></thead><tbody></tbody></table></div>
+ </section>
+</section>
+
+</main></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>__JS__</script></body></html>

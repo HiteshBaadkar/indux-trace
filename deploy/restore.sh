@@ -4,10 +4,12 @@
 # Also how the Mac's data moves to a new server: copy the Mac's tarball up with scp, then run this on it.
 #
 # What it does:
-#   1. checks the tarball: only plain files directly under private/, and a state.db that passes SQLite's integrity check
+#   1. checks the tarball: only plain files directly under private/ (and client configs under clients/), and a state.db
+#      that passes SQLite's integrity check
 #   2. stops the dashboards and the timers (it refuses while a weekly run, news fetch or backup is running)
 #   3. moves the current tracer/private/ aside to <backups>/replaced-<UTC time>/private (nothing is deleted)
-#   4. puts the backup's files in place, owned by pipeline, folder mode 700, files 600
+#   4. puts the backup's files in place, owned by pipeline, folder mode 700, files 600; each client config in the backup
+#      that differs from tracer/clients/ replaces it (the current file is moved aside first; configs not in the backup stay)
 #   5. starts the dashboards and timers again (also when a step above fails after they were stopped)
 # Settings: PIPELINE_APP (default: the repo this script is in), PIPELINE_BACKUPS (default /var/backups/indux-pipeline).
 set -euo pipefail
@@ -29,9 +31,9 @@ if [ -n "$SYSTEMD" ] && [ "$(id -u)" != 0 ]; then die "run it as root: sudo bash
 
 # 1. check the tarball before touching anything
 names=$(tar -tzf "$TARBALL") || die "cannot read $TARBALL"
-bad=$(printf '%s\n' "$names" | grep -v -E '^private/?$|^private/[A-Za-z0-9._][A-Za-z0-9._-]*$' || true)
+bad=$(printf '%s\n' "$names" | grep -v -E '^private/?$|^private/[A-Za-z0-9._][A-Za-z0-9._-]*$|^clients/?$|^clients/[A-Za-z0-9_][A-Za-z0-9_-]*\.json$' || true)
 bad=$bad$(printf '%s\n' "$names" | grep -E '^private/\.\.?/?$' || true)
-[ -z "$bad" ] || die "unexpected entries in $TARBALL (only files directly under private/ are allowed): $bad"
+[ -z "$bad" ] || die "unexpected entries in $TARBALL (only files directly under private/, and clients/*.json, are allowed): $bad"
 kinds=$(tar -tvzf "$TARBALL" | cut -c1 | sort -u | tr -d '\n')
 case "$kinds" in *[!d-]*) die "$TARBALL holds links or special files: refusing it" ;; esac
 printf '%s\n' "$names" | grep -q -E '^private/state\.db$' || echo "restore: note: no state.db in this backup"
@@ -92,4 +94,24 @@ chmod 700 "$PRIVATE"
 find "$PRIVATE" -type f -exec chmod 600 {} +
 if id pipeline >/dev/null 2>&1 && [ "$(id -u)" = 0 ]; then chown -R pipeline:pipeline "$PRIVATE"; fi
 echo "restore: tracer/private/ now holds: $(cd "$PRIVATE" && ls -A | tr '\n' ' ')"
+
+# 4b. client configs (backups made before December 14 have none)
+CLIENTS=$APP/tracer/clients
+if [ -d "$work/clients" ]; then
+  mkdir -p "$CLIENTS"
+  for f in "$work/clients"/*.json; do
+    [ -f "$f" ] || continue
+    n=$(basename "$f")
+    if [ -f "$CLIENTS/$n" ] && cmp -s "$f" "$CLIENTS/$n"; then continue; fi
+    if [ -e "$CLIENTS/$n" ]; then
+      mkdir -p "$BACKUPS/replaced-$stamp/clients"
+      mv "$CLIENTS/$n" "$BACKUPS/replaced-$stamp/clients/$n"
+      echo "restore: the old tracer/clients/$n is now $BACKUPS/replaced-$stamp/clients/$n"
+    fi
+    cp "$f" "$CLIENTS/$n"
+    chmod 600 "$CLIENTS/$n"
+    if id pipeline >/dev/null 2>&1 && [ "$(id -u)" = 0 ]; then chown pipeline:pipeline "$CLIENTS/$n"; fi
+    echo "restore: client config $n put back"
+  done
+fi
 # 5. happens in finish(): the dashboards and timers start again

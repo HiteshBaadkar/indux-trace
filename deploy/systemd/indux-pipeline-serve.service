@@ -1,8 +1,9 @@
-# Indux Pipeline: the client dashboards (tracer/serve.py), on 127.0.0.1:8095 only. Caddy serves them over HTTPS.
-# Installed by deploy/setup.sh into /etc/systemd/system/. Client keys come from /etc/indux-pipeline/keys.env
-# (TRACER_KEYS, root only); deploy/keys.py changes them and restarts this service.
+# Indux Pipeline: the client dashboards and the team console (tracer/serve.py), on 127.0.0.1:8095 only. Caddy serves
+# them over HTTPS. Installed by deploy/setup.sh into /etc/systemd/system/. Keys come from /etc/indux-pipeline/keys.env
+# (TRACER_KEYS for clients, TRACER_ADMIN_KEY for the console; root only); deploy/keys.py changes them and restarts this
+# service. Restarting it stops a console job that is running (the job's log says so).
 [Unit]
-Description=Indux Pipeline client dashboards (serve.py on 127.0.0.1:8095)
+Description=Indux Pipeline dashboards and console (serve.py on 127.0.0.1:8095)
 After=network.target
 
 [Service]
@@ -15,15 +16,19 @@ Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 ExecStart=/usr/bin/python3 /opt/indux-pipeline/tracer/serve.py --host 127.0.0.1 --port 8095
 Restart=on-failure
 RestartSec=5
+# on stop, serve.py ends a running console job and records it first
+TimeoutStopSec=30
 UMask=0077
 
-# serve.py writes statuses to tracer/private/state.db and nothing else
+# serve.py writes statuses to tracer/private/state.db; with TRACER_ADMIN_KEY set, the console also records review
+# verdicts, writes client configs (tracer/clients/) and starts the same jobs as the weekly run (tracer.db, out/, cache/,
+# data/), so it needs the same write access as indux-pipeline-week.service. Without an admin key the console is off.
 NoNewPrivileges=yes
 PrivateTmp=yes
 PrivateDevices=yes
 ProtectSystem=strict
 ProtectHome=yes
-ReadWritePaths=-/opt/indux-pipeline/tracer/private -/opt/indux-pipeline/tracer/cache
+ReadWritePaths=/opt/indux-pipeline
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes

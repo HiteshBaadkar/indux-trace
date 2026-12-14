@@ -2,19 +2,19 @@
 
 Everything here sets up one small US Linux server that runs the weekly pipeline and serves each client's dashboard over HTTPS. The owner's part is to create the server account, point one DNS name at it and run one script. Nothing here creates accounts, buys anything, sends anything or makes a client key by itself.
 
-Written December 13, 2026. The engine itself is described in [../README.md](../README.md) and [../tracer/HANDOFF.md](../tracer/HANDOFF.md).
+Written December 13, 2026; updated December 14 for the operator console (section 5). The engine itself is described in [../README.md](../README.md) and [../tracer/HANDOFF.md](../tracer/HANDOFF.md), the weekly routine in [../GETTING_STARTED.md](../GETTING_STARTED.md).
 
 ## What runs on the server
 
 | Piece | What it does | When |
 |---|---|---|
 | Caddy | HTTPS for `https://<name>/`, certificate from Let's Encrypt, plain HTTP sent on to HTTPS. Forwards everything to serve.py | Always |
-| `indux-pipeline-serve` | `tracer/serve.py` on `127.0.0.1:8095` only, with the client keys from `/etc/indux-pipeline/keys.env` | Always |
+| `indux-pipeline-serve` | `tracer/serve.py` on `127.0.0.1:8095` only: the client dashboards, and the team console once it has an admin key. Keys from `/etc/indux-pipeline/keys.env` | Always |
 | `indux-pipeline-week.timer` | `tracer/run_week.py`: fetch, build the graph, rank each client, dashboards, review packets, health report | Mondays 06:00 New York time |
 | `indux-pipeline-news.timer` | `tracer/rss_events.py`: feeds keep only their newest items, so news is fetched daily | Daily 18:00 New York time |
-| `indux-pipeline-backup.timer` | `deploy/backup.sh`: `tracer/private/` to a dated tarball, kept 8 weeks | Daily 05:30 New York time |
+| `indux-pipeline-backup.timer` | `deploy/backup.sh`: `tracer/private/` and the client configs to a dated tarball, kept 8 weeks | Daily 05:30 New York time |
 
-Everything runs as the user `pipeline` from `/opt/indux-pipeline` (a clone of the public repo). The weekly run and the news fetch share a lock, so they never write `tracer.db` at the same time. 06:00 in New York is 11:00 GMT in winter and 10:00 GMT in summer, inside Indiana's 00:00 to 12:00 GMT crawl hours.
+Everything runs as the user `pipeline` from `/opt/indux-pipeline` (a clone of the public repo). The weekly run, the news fetch and console jobs share a lock, so they never write `tracer.db` at the same time. 06:00 in New York is 11:00 GMT in winter and 10:00 GMT in summer, inside Indiana's 00:00 to 12:00 GMT crawl hours.
 
 ## 1. Pick a server
 
@@ -42,7 +42,7 @@ Note: a state's WARN site may still refuse traffic from a cloud server. The read
 
 ## 2. Before the first setup (Hitesh's yes)
 
-1. **Commit and push** `deploy/` and the December 13 fixes in `tracer/run_week.py`, `tracer/client_run.py` and `tracer/tests/` to GitHub. The server clones the public repo, so it only gets what is pushed. Nothing in this folder holds a key or secret.
+1. **Everything is pushed** (the console and these docs included, December 14). The server clones the public repo, so it only gets what is pushed. Nothing in this folder holds a key or secret.
 2. **Pick the server's name.** Either a name under indux.studio (for example `pipeline.indux.studio`, which needs access to indux.studio's DNS), or a new domain (about $12 a year). This is Hitesh's call. Below, `pipeline.example.com` stands for the name chosen.
 
 ## 3. The owner's steps
@@ -115,7 +115,27 @@ Only with Hitesh's yes, as for every client message, and only once the client's 
 
 A draft for Hitesh to approve or change: "Here is your Indux Pipeline dashboard: <link>. Please keep it inside your team, as anyone with the link can open it. Open it once in each browser you use and it will remember you for 90 days."
 
-## 5. Backups and restore
+## 5. The console on the server
+
+The team console (`/console/`, [../tracer/HANDOFF.md](../tracer/HANDOFF.md)) is off until it has its own admin key. To turn it on, as root:
+
+```bash
+sudo python3 /opt/indux-pipeline/deploy/keys.py admin           # makes the key, restarts serve.py, prints the key once
+```
+
+Keep the key in a password manager. Open `https://pipeline.example.com/console/` and paste it into the sign-in page (the browser can save it). `keys.py admin` shows it again; `keys.py admin-rotate` replaces it and ends every console sign-in. Never use a client's key, and never send the admin key to a client. `keys.py list` shows whether the console is on.
+
+What the kit does for it:
+- the serve service may write the app folder, like the weekly run, because console jobs rebuild `tracer.db`, `out/` and the client configs. Without an admin key the console is off, so nothing writes there through it;
+- Caddy lets 3 MB through to `/console/` (CSV imports go up to 2 MB) and keeps 16 KB for everything else;
+- console jobs take the same lock as the Monday run and the news fetch (`tracer/cache/.engine.lock`): a job started while they run is refused with a plain message, and they wait for a console job to end;
+- the daily backup holds the client configs too, so a client made in the console on the server is not lost.
+
+Two things to know:
+- **Restarting serve.py stops a running console job** (keys.py does this when a key changes). The job's log and the run history say so; start it again from Runs.
+- **A client config made or changed on the server exists only there.** Copy it to the Mac repo (`scp`) and commit it, or the next code update (`setup.sh`, which pulls from GitHub) may stop on the changed file. New configs (a new client) never conflict; edits to a config that is also in the repo, like `when.json`, can.
+
+## 6. Backups and restore
 
 `indux-pipeline-backup.timer` writes `/var/backups/indux-pipeline/private-<date>.tar.gz` every day at 05:30 New York time (so Monday's is taken just before the weekly run) and removes its own tarballs older than 8 weeks. The database is copied with SQLite's online backup and checked, so a status saved mid-backup can't leave a broken copy. Back up by hand any time:
 
@@ -135,11 +155,11 @@ mkdir -p ~/Indux-backups && scp 'root@<server IPv4>:/var/backups/indux-pipeline/
 sudo bash /opt/indux-pipeline/deploy/restore.sh /var/backups/indux-pipeline/private-2026-12-14.tar.gz
 ```
 
-It checks the tarball (only plain files directly under `private/`, a `state.db` that passes SQLite's integrity check), refuses while a weekly run, news fetch or backup is running, stops the dashboards and timers, moves the current `tracer/private/` aside to `/var/backups/indux-pipeline/replaced-<time>/private` (nothing is deleted), puts the backup in place with the right owner and modes, and starts everything again. On a new server: run the setup first, copy the tarball up with `scp`, then restore.
+It checks the tarball (only plain files directly under `private/` and client configs under `clients/`, a `state.db` that passes SQLite's integrity check), refuses while a weekly run, news fetch or backup is running, stops the dashboards and timers, moves the current `tracer/private/` aside to `/var/backups/indux-pipeline/replaced-<time>/private` (nothing is deleted), puts the backup in place with the right owner and modes (a client config that differs is moved aside to `replaced-<time>/clients/` first; configs not in the backup stay), and starts everything again. On a new server: run the setup first, copy the tarball up with `scp`, then restore.
 
 Client keys are not in the backup (they live in `/etc/indux-pipeline/keys.env`, root only). If the server is lost, make new keys on the new one and send each client a new link.
 
-## 6. Day to day
+## 7. Day to day
 
 | Task | Command (on the server) |
 |---|---|
@@ -154,7 +174,7 @@ Client keys are not in the backup (they live in `/etc/indux-pipeline/keys.env`, 
 | New Form 5500 year | `sudo bash /opt/indux-pipeline/deploy/setup.sh pipeline.example.com --years "2025 2026"` |
 | Refresh a year DOL has updated | move that year's zips out of `/opt/indux-pipeline/data/dol-raw/` and its `data/hist/<year>.json` aside, then rerun the setup with `--years` |
 
-## 7. Health report limits
+## 8. Health report limits
 
 `run_week.py` marks a source STALE in `out/health_<date>.md` when it is older than its limit. The report shows each source's limit and what it is judged by.
 
@@ -169,13 +189,14 @@ Client keys are not in the backup (they live in `/etc/indux-pipeline/keys.env`, 
 
 Any source whose last run failed is flagged too. The rules live in `SOURCES` and `STALE_RULES` in `tracer/run_week.py`.
 
-## 8. Security notes
+## 9. Security notes
 
 - serve.py listens on `127.0.0.1` only. The public only reaches Caddy (ports 80 and 443) and SSH. If the provider offers a cloud firewall, allow 22, 80 and 443 and nothing else.
 - The key travels once in the link (`?key=`). serve.py swaps it for a cookie and redirects to the plain address, and its log shows paths only. Both of Caddy's logs drop every query string and the Referer header; Caddy logs cookies as REDACTED by default.
 - Behind Caddy the cookie is marked Secure (Caddy sends `X-Forwarded-Proto: https`), and the browser is told to use HTTPS for a year.
 - Rate limiting: Caddy's standard build has none (the `rate_limit` directive needs a third-party module and a custom build, which this setup avoids). Keys are 32 random characters, so guessing one is hopeless, and wrong keys get 401 and show in the access log.
-- With no key in `keys.env`, serve.py answers nothing that comes through Caddy (421).
+- With no key in `keys.env` (no client key and no admin key), serve.py answers nothing that comes through Caddy (421).
+- The console needs its own admin key (section 5). With client keys but no admin key it is off (403). It sets its own cookie for `/console/` (30 days) holding a signed session id, never the key, and waits half a second after a wrong key.
 - `keys.env` is root only (600). Never put a key in the repo (it is public), a chat or a ticket.
 
 ## Files in this folder
@@ -186,11 +207,13 @@ Any source whose last run failed is flagged too. The rules live in `SOURCES` and
 | `Caddyfile` | HTTPS reverse proxy, query-free logs. `setup.sh` fills in the server name |
 | `systemd/` | The serve service, and the week, news and backup services with their timers |
 | `keys.env.template` | What `/etc/indux-pipeline/keys.env` starts as: instructions, no keys |
-| `keys.py` | Make, show, rotate or remove a client key and print the link |
-| `backup.sh`, `restore.sh` | The `tracer/private/` backup and its restore |
+| `keys.py` | Make, show, rotate or remove a client key and print the link; `admin` and `admin-rotate` for the console's key |
+| `backup.sh`, `restore.sh` | The `tracer/private/` and client config backup, and its restore |
 
 ## What was tested, and what wasn't
 
 Tested on the Mac on December 13, 2026: `bash -n` on every script; the unit files parse and use only known settings; `keys.py` add, link, list, rotate and remove on a scratch folder, then serve.py on 127.0.0.1 with the key it made: the documented link gives 303 with a Secure, HttpOnly cookie (with Caddy's `X-Forwarded-Proto` header), the dashboard and API answer 200 with the cookie, a wrong key 401, another client 404, a status update from the site's own address passes the same-site check and one from another site gets 403, the old key and cookie stop working after `rotate`, and with no keys left a request for the public name gets 421; serve.py's log held no key. `backup.sh` and `restore.sh` ran on a scratch copy (a path with a space, a same-day rerun, the 8-week cleanup leaving other files alone, and three hostile tarballs refused). The full test suite passed.
+
+December 14, for the console: `keys.py admin`, `admin-rotate`, `list` and the refusal of `add admin` on a scratch folder; `backup.sh` and `restore.sh` with client configs on a scratch copy (a changed config moved aside and put back, an unchanged one left, a config not in the backup kept); a console job refused while `cache/.engine.lock` is held (the test suite). The Caddyfile's console matcher and the serve unit's wider write access could not be checked here (no Caddy or systemd on the Mac); `setup.sh` validates both on the server.
 
 Not tested here: there is no Linux, systemd or Caddy on the Mac. `setup.sh` covers that on the server itself: it runs `systemd-analyze verify` on the units, `caddy validate` on the Caddyfile before Caddy reloads, and the offline test suite under the server's Python 3.12 before anything starts.

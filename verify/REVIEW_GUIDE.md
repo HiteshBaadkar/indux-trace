@@ -2,7 +2,9 @@
 
 Internal, for the Indux team. Nothing reaches a client until two reviewers, working blind, have checked every claim behind an account. `tracer/review.py` and the ledger `tracer/private/ledger.csv` turn that rule into code: `client_run.py` delivers an account only when each of its items has the client's `require_reviews` (2 for any real client) `ok` verdicts from different reviewers and none says `wrong`.
 
-This guide draws on the first three blind reviews (`review_A.md`, `review_B.md`, `review_GI_A.md`) and the funding rules in `tracer/HANDOFF.md`. Every mistake listed under "Seen before" below was real and was caught by a reviewer.
+This guide draws on the first blind reviews of the samples (`review_A.md`, `review_B.md`, `review_GI_A.md`), the two review rounds on the When accounts in the ledger (December 13 and 14, 2026), and the rules in `tracer/HANDOFF.md`. Every example below was real and was caught by a reviewer.
+
+Two ways to review, same rules: in the browser, on the console's Review page (section 3), or on packet files, for example with two Claude sessions (section 4). Both write the same ledger through `review.record`.
 
 ## 1. What you review
 
@@ -10,8 +12,10 @@ Each account rests on items. Each item has a key:
 
 | Key | What it covers |
 |---|---|
-| `E:<12 hex>` | One event: the fact (a WARN notice, an 8-K, a headline) **and** its match to this company. `common.ekey(ein, type, date, title)` |
-| `P:<EIN-plan number>:<year>` | The Form 5500 plan facts the client sees: participants, plan year start, funding label, firms paid, and that this is the right plan for this company |
+| `E:<12 hex>` | One event: the fact (a WARN notice, an 8-K, a headline) **and** its match to this company. A hash of the EIN, type, date and title, with the effective date (and, for NJ and PA, the published month) folded in: `common.event_review_key` |
+| `P:<EIN-plan number>:<year>:<6 hex>` | The Form 5500 plan facts the client sees: participants, plan year start, funding label, insurers, firms paid, and that this is the right plan for this company. The last part fingerprints those facts |
+
+A verdict counts only for the facts it was given on. When a date, a count, a label or a firm changes, the key changes and the item comes back to the queue.
 
 Verdicts:
 
@@ -32,9 +36,13 @@ Open the state's WARN report at the link (California: the EDD WARN report, `warn
 - **Same employer.** The filer name and site must fit this company, not a namesake. Check the industry: Levy Restaurants at the Oakland Coliseum was once matched to The Levy Company, a highway contractor in Texas.
 - **Site suffixes.** Filers like "Qualcomm Incorporated (3165 Kifer Road)" or "Federal Express Corporation - Gardena" are the same company. Search by keyword too, because the same notice often lists more sites than the one in the item (Qualcomm's 13 Nov notice had nine more sites, 517 people, not 442).
 - **Dates.** Notice (filed) date and effective date both match the row. "Ahead" means the effective date is after the run date.
+  - **NJ and PA publish no notice day**, only the month a notice was posted (NJ) or received (PA). The item says "notice posted November 2026" or "notice received October 2026": check that month.
+  - **"Check the date"** on an item means the engine changed or doubts a date. Open the notice document itself, not only the state's table. Two kinds: a row whose effective date is far from the other rows of the same notice, and a notice giving fewer than 60 days between notice and effective date. Qualcomm, CA, November 13: nine sites say January 12, 2027, one says January 12, 2026; the engine shows 2027 as a likely typo. EDD doesn't publish the letter, so both reviewers marked it `unsure`, rightly. Haynes Furniture, VA: the table said 12/13/2026, the letter February 15 to 28, 2027.
 - **Headcount** matches the row for that site.
 - **Kind.** Closure or layoff, and **permanent**. Temporary layoffs and temporary closures are never a reason to call (Dreyer's, Fender and Neil Jones were temporary).
 - **Ownership.** If the company was bought, the buyer makes the decision (Crinetics had been owned by Vertex since 1 Sep 2026; the cut was Vertex's integration). Mark `wrong` with the note when the match itself no longer holds, `unsure` when you can't tell.
+- **Jobs really end.** A "closure" that moves the staff to another employer is not a reason to call. Health Research, NY: the Buffalo notice moves the division to Roswell Park under a state bill, with staff kept in their jobs.
+- **The EIN is the employer's.** Health Research's EIN holds only its retiree trust; the employer's own plan is filed under another EIN. The match was marked `wrong`.
 - **Press dates differ.** When news reports a different closure date from the WARN effective date (Dole: March 2027 in the press, January 20 on the notice), the item is still `ok` for what the notice says, but put the press date in the note.
 
 ### SEC 8-K (`sec_restructuring`, `sec_bankruptcy`, `sec_acquisition`)
@@ -59,9 +67,10 @@ Open the article at the link.
 
 Use the public Form 5500 filing: EFAST2 search (https://www.efast.dol.gov/5500Search/) by EIN, or the DOL Form 5500 datasets. `data/hist/<year>.json` is our extract; check it against the filing, not the other way round.
 
-- **Right plan.** It is the company's medical plan: not an FSA or HRA only, not dental or vision only, not a plan that filed a **final** return, not a sister company's plan. Example: the graph links FedEx to a 1,327-person plan under EIN 710427007, and an open label says its medical plan is probably under another EIN. If the filing confirms that, the plan item is `wrong`.
+- **Right plan.** Since December 14 the engine shows only the employer's **current medical plan**: a plan ticking welfare code 4A (health), read from its newest plan year on file, never an FSA or HRA only, an EAP, a retiree-only plan, an accident or injury plan, a plan with no active participants, or a plan that filed a **final** return (rules in `tracer/HANDOFF.md`). Check it anyway: not dental or vision only, not a sister company's plan, not a plan for one group of staff only. FedEx: the graph showed the pilots' health FSA, then plan 527, the Group Health Plan for Pilots only; FedEx Corporation's group health plan is under another EIN. Both were marked `wrong`.
+- **No plan facts.** When an EIN files only side plans, the account shows no plan facts and has no `P:` item. Its WARN items carry "no current medical plan to show under this EIN": check the match on those items with that in mind.
 - **Company status.** Check `LAST_RPT_SPONS_NAME`, the 401(k) plan under the same EIN, and news for a sale, merger or new name. Two of the first ten Green Imaging accounts had been bought.
-- **Participants.** "People on the plan" (`TOT_PARTCP_BOY_CNT`) counts everyone in any benefit, including life, disability and dental. When the plan shows a stand-alone stop-loss contract with a lower "persons covered", note that number (Apache: 4,012 participants, stop-loss covering 953).
+- **Participants.** "People on the plan" (`TOT_PARTCP_BOY_CNT`) counts everyone in any benefit, including life, disability and dental. When the plan shows a stand-alone stop-loss contract with a lower "persons covered", note that number (Apache: 4,012 participants, stop-loss covering 953). On a first filing the start-of-year count can be a placeholder: Our Home's first filing says 100 at the start and 889 active at the end. Say so in the note.
 - **Plan year start.** Must match the filing. A short plan year means the plan year changed; use the full-year filing (CEC's short 2025 year made "September 1" wrong).
 - **Firms paid.** Schedule C and Schedule A broker fees. Firms only, never a person's name. Check for firms that were bought (USI is part of Aon since November 16, 2026; HUB bought ANCO).
 - **Funding label (strict rule).** Check the label against Schedule A and the funding boxes (line 9a and 9b):
@@ -72,14 +81,28 @@ Use the public Form 5500 filing: EFAST2 search (https://www.efast.dol.gov/5500Se
 | `...; shares a contract with health cover` | As above, but stop-loss sits on one contract with health cover |
 | `stop-loss line on an insurance-only plan (likely insured)` | Stop-loss is ticked but the funding boxes say insurance only (Whirlwind Steel: a Blue Cross contract that paid $6.54M of $6.77M premium in claims) |
 | `no insured medical contract on file` | No insured medical contract on Schedule A. Probably self-funded with stop-loss held outside the plan, but we **don't say so** |
-| `insured contract on file` | Fully insured medical on Schedule A |
+| `partly insured on the filing: insured medical covers about N of M active participants; ...` | Insured medical contracts cover under 80% of the active participants, and the plan also pays benefits from general assets or a trust (no stop-loss filed). Check both numbers: persons covered on the insured medical contracts, and active participants at year end (Kimberly-Clark: 28 of 11,661) |
+| `insured contract on file` | Insured medical on Schedule A, covering 80% or more of active participants, or funded by insurance only |
+
+  - **What counts as an insured medical contract:** the health box ticked (or HMO or PPO with neither dental nor vision). Not dental or vision (dental HMOs ticked PPO, carriers named Dental or Vision), not empty (no one covered, no premium), and not limited cover: telemedicine (Teladoc), EAP (Kepro), accident, critical illness, hospital indemnity, prepaid dental, or a life and supplemental insurer's contract under $2,000 a person a year. If Schedule A shows contracts ticked health that the label ignores, say which and why in the note. Eclipse Advantage: four Reliance Standard contracts ticked health at $281 to $1,488 a person a year (limited, MEC-type cover) under "no insured medical contract on file". Both reviewers marked it `unsure`, and the label is being reconsidered.
 
   - A trust or general-asset tick alone is **not** proof of self-funding: 49% of those plans also had an insured medical contract, and FSAs alone set it.
   - Stop-loss premium is on line 9a or **10a**; most sit on 10a.
   - Blue Cross on a self-funded plan often reports the plan's whole claims as a contract: compare claims with premium.
   - Never write "first self-funded year". At most: "first stop-loss contract on its filing". Employers often hold stop-loss outside the plan, and Cigna level-funded plans file a "health" contract.
 
-## 3. Running two blind reviews with two Claude agents
+## 3. Reviewing in the browser (the console)
+
+For people. Open the console (`cd tracer && python3 serve.py`, then http://127.0.0.1:8095/console/; see `GETTING_STARTED.md`) and go to **Review**.
+
+1. Pick the client and type your reviewer name. Use the same name every week: names compare without case, and two names count as two reviewers.
+2. **Load my queue.** It lists every item still in review for that client, in the packet's words: the account, what the client reads, the facts, the source and what ok means. You see only your own verdicts, never another reviewer's names, notes or counts. "N of M done by you" tracks your progress.
+3. For each item: **Open source**, check every part of the claim (section 2), pick `ok`, `wrong` or `unsure`, write a note for `wrong` and `unsure`, and **Save verdict**. It goes straight into the ledger through `review.record`, with the same checks. You can change a verdict: the latest one counts.
+4. When both reviewers are done, press **Rebuild this client**. It runs the client run and the dashboard and says how many accounts are now cleared. Items that now have two `ok` verdicts leave the queue.
+
+Blind on a shared computer: the name lives in that browser tab only. Changing it hides the queue at once, and a new tab starts blank. Close the tab when you finish. Two reviewers should still use their own computers when they can.
+
+## 4. Running two blind reviews with two Claude agents
 
 The rule is two **independent** checks. With Claude agents, that means two separate sessions that never see each other's work.
 
@@ -112,6 +135,6 @@ The rule is two **independent** checks. With Claude agents, that means two separ
 
 6. **Settle disagreements.** If A says `ok` and B says `wrong`, the item is blocked. Read both notes, open the source, and fix the cause in the engine (wrong matches go into `LABELS` in `tracer/build_graph.py`, confirmed ones into its `verified` set). Re-run, make a new packet, and have the item checked again. Never overwrite a reviewer's verdict by recording it under their name.
 
-7. **Then run the week:** `python3 client_run.py when` writes only cleared accounts to the dashboard, digest and CSV; the rest are in `out/when/review_queue.json`. `--preview` shows pending accounts too, marked `cleared: false`, for the team only.
+7. **Then run the week:** `python3 client_run.py when` writes only cleared accounts to the dashboard, digest and CSV; the rest are in `out/when/review_queue.json`. `--preview` shows pending accounts too, marked `cleared: false`, for the team only, in `out/when/preview/`. The console's **Rebuild client** and **Team preview** do the same.
 
 Hitesh can be one of the two reviewers. A person who built or changed the matcher for an account should not review that account.

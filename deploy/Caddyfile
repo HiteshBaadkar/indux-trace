@@ -34,8 +34,14 @@
 pipeline.example.com {
 	encode zstd gzip
 
-	# serve.py accepts 4 KB at most; refuse anything far bigger before it reaches Python
-	request_body {
+	# refuse anything far bigger than serve.py accepts before it reaches Python: dashboards take 4 KB at most, the
+	# console 64 KB of JSON or a 2 MB CRM export (CSV)
+	@console path /console /console/*
+	@notconsole not path /console /console/*
+	request_body @console {
+		max_size 3MB
+	}
+	request_body @notconsole {
 		max_size 16KB
 	}
 
