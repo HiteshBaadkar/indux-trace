@@ -95,7 +95,7 @@ class Dashboard(unittest.TestCase):
         box.out('old').mkdir(parents=True)
         (box.out('old') / 'accounts.json').write_text(json.dumps({'client': 'Old Co', 'generated': '2026-12-08', 'accounts': [
             {'ein': '900000001', 'name': 'Alpha Widgets Inc', 'score': 80, 'events': [{'date': '2026-12-04', 'type': 'warn_closure',
-             'title': 'WARN: 400 closure', 'url': 'https://example.org/n', 'source': 'WARN'}], 'firms': ['Marsh & Mclennan Agency LLC']}]}),
+             'title': 'WARN: 400 closure', 'url': 'https://example.org/n', 'source': 'WARN'}], 'firms': ['Marsh & McLennan Agency LLC']}]}),
             encoding='utf-8')
         box.run('dashboard.py', 'old')
         page = (box.out('old') / 'dashboard' / 'index.html').read_text(encoding='utf-8')

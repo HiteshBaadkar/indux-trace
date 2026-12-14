@@ -117,6 +117,7 @@ CLIENT_DEFAULTS = {
     'product': '', 'money': None, 'weights': {}, 'window_days': 120, 'scale_top': 1000, 'unknown_share': 0.03, 'states': [],
     'examples': [], 'max_accounts': 25, 'play': 'Hi [first name],\n\nWe noticed: {event}.\n\nWorth 15 minutes this week?',
     'suppress': ['Won', 'Not a fit'], 'require_reviews': 0, 'include_unmatched': False, 'funding': [],
+    'min_participants': 0, 'industries': [], 'targets': [],
 }
 # the 'funding' filter: each choice keeps accounts whose plan funding label (build_graph.py) starts with one of these
 FUNDING = {
@@ -199,6 +200,17 @@ def load_client(slug):
         bad('funding', f'must be a list of: {", ".join(FUNDING)}')
     elif [x for x in cfg['funding'] if x not in FUNDING]:
         errs.append(f"'funding' has unknown choices {[x for x in cfg['funding'] if x not in FUNDING]} (known: {', '.join(FUNDING)})")
+    if not _int(cfg['min_participants']) or cfg['min_participants'] < 0:
+        bad('min_participants', 'must be a whole number, 0 or more (plan participants on the latest Form 5500)')
+    if not isinstance(cfg['industries'], list) or not all(isinstance(x, str) and re.fullmatch(r'\d{2,6}', x.strip()) for x in cfg['industries']):
+        bad('industries', 'must be a list of NAICS code prefixes, 2 to 6 digits each, as strings (for example "31", "32", "33" for manufacturing)')
+    else: cfg['industries'] = [x.strip() for x in cfg['industries']]
+    if (not isinstance(cfg['targets'], list) or len(cfg['targets']) > 8
+            or not all(isinstance(x, str) and 0 < len(x.strip()) <= 80 for x in cfg['targets'])):
+        bad('targets', 'must be a list of up to 8 job titles (roles, never people), each up to 80 characters')
+    else:
+        cfg['targets'] = [x.strip() for x in cfg['targets']]
+        if any(ch in x for x in cfg['targets'] for ch in DASHES): errs.append("'targets' has an em or en dash")
     if not isinstance(cfg['examples'], list) or not all(isinstance(x, str) and x.strip() for x in cfg['examples']):
         bad('examples', 'must be a list of company names or 9-digit EINs, each written as a string')
     if not _int(cfg['max_accounts']) or not 1 <= cfg['max_accounts'] <= 500: bad('max_accounts', 'must be a whole number, 1 to 500')

@@ -21,5 +21,11 @@
  ],
  "max_accounts": 25,
  "play": "Hi [first name],\n\nWe noticed: {event}.\n\nA self-funded plan pays for every scan itself. Green Imaging offers MRI and CT at one published cash price, often well below hospital prices, so the plan saves on each scan it moves.\n\nWorth 15 minutes this week?",
- "require_reviews": 2
+ "require_reviews": 2,
+ "targets": [
+  "Benefits Director",
+  "VP of Total Rewards",
+  "HR Director",
+  "CFO"
+ ]
 }

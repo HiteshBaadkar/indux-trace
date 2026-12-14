@@ -1,0 +1,31 @@
+{
+ "name": "Avante",
+ "product": "AI platform for benefits teams",
+ "money": null,
+ "signals": [
+  "plan_growth",
+  "sec_acquisition",
+  "news_acquisition",
+  "news_leadership",
+  "sec_restructuring"
+ ],
+ "weights": {
+  "sec_restructuring": 0.6,
+  "sec_acquisition": 0.8
+ },
+ "window_days": 730,
+ "scale_top": 5000,
+ "funding": [
+  "self-funded"
+ ],
+ "min_participants": 1000,
+ "max_accounts": 25,
+ "targets": [
+  "Head of Benefits",
+  "VP of Total Rewards",
+  "Benefits Director",
+  "CHRO"
+ ],
+ "play": "Hi [first name],\n\nWe noticed: {event}.\n\nWhen a plan grows or a merger lands, the benefits questions and the admin grow faster than the team. Avante gives benefits teams one AI platform to run their plans, so the team keeps up without adding headcount.\n\nWorth 15 minutes this week?",
+ "require_reviews": 2
+}

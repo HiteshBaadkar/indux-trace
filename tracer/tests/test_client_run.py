@@ -60,7 +60,7 @@ class Ranking(unittest.TestCase):
 
     def test_firms_only_and_deduplicated(self):
         """individual brokers never reach a client; one firm per family ('Lockton Compnaies' is Lockton); at most three"""
-        self.assertEqual(self.A[ALPHA]['firms'], ['Marsh & Mclennan Agency LLC', 'Lockton Companies', 'USI Insurance Services LLC'])
+        self.assertEqual(self.A[ALPHA]['firms'], ['Marsh & McLennan Agency LLC', 'Lockton Companies', 'USI Insurance Services LLC'])
         for f in os.listdir(self.box.out()):
             with self.subTest(file=f):
                 text = (self.box.out() / f).read_bytes().decode('utf-8', 'replace').upper()

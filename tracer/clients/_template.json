@@ -46,6 +46,15 @@
  "_funding": "Optional filter on the plan's funding, from its Form 5500 filing: any of 'self-funded' (stop-loss on file), 'partly insured', 'no insured contract', 'insured'. An account is kept when its funding matches one. Default [] (all fundings).",
  "funding": [],
 
+ "_min_participants": "Optional: leave out accounts whose latest Form 5500 health plan has fewer participants than this (0 keeps all; an account with no plan is left out when this is set). Default 0.",
+ "min_participants": 0,
+
+ "_industries": "Optional: NAICS code prefixes as strings, 2 to 6 digits (for example \"31\", \"32\", \"33\" for manufacturing). An account is kept when its industry code starts with one. Default [] (all industries).",
+ "industries": [],
+
+ "_targets": "The job titles the client's sellers usually reach (roles, never people; up to 8). Shown on each account under Who to reach, next to the firms paid on its plan, and in the CSV exports. Default [].",
+ "targets": [],
+
  "_include_unmatched": "true also builds accounts from WARN notices no Form 5500 employer matched (no plan facts, marked unmatched). They always need two reviewers, whatever require_reviews says. Default false.",
  "include_unmatched": false
 }

@@ -21,5 +21,11 @@
  "scale_top": 1000,
  "max_accounts": 25,
  "play": "Hi [first name],\n\nWe noticed: {event}.\n\nWith {leaving} leaving, how the exit is handled shows up in morale, reviews and rehiring. Careerminds gives each person one-to-one career coaching and job search support, with outcome reporting for HR.\n\nWorth 15 minutes this week?",
- "require_reviews": 2
+ "require_reviews": 2,
+ "targets": [
+  "CHRO",
+  "VP of HR",
+  "Head of Talent",
+  "HR Director"
+ ]
 }

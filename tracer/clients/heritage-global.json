@@ -1,0 +1,33 @@
+{
+ "name": "Heritage Global Partners",
+ "product": "Industrial auctions and asset sales for closing plants",
+ "money": null,
+ "signals": [
+  "warn_closure",
+  "warn_layoff",
+  "sec_bankruptcy",
+  "sec_restructuring",
+  "news_closure",
+  "news_bankruptcy"
+ ],
+ "weights": {
+  "warn_layoff": 0.5,
+  "sec_restructuring": 0.6
+ },
+ "window_days": 120,
+ "scale_top": 500,
+ "industries": [
+  "31",
+  "32",
+  "33"
+ ],
+ "max_accounts": 25,
+ "targets": [
+  "CFO",
+  "VP of Operations",
+  "Plant Manager",
+  "Head of Asset Management"
+ ],
+ "play": "Hi [first name],\n\nWe noticed: {event}.\n\nA closing site leaves machinery, inventory and the building to clear, usually on a deadline. Heritage Global Partners runs auctions and private sales for whole plants, so the assets turn into cash before the doors close.\n\nWorth 15 minutes this week?",
+ "require_reviews": 2
+}

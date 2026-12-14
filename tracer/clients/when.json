@@ -23,5 +23,11 @@
  "examples": [],
  "max_accounts": 25,
  "play": "Hi [first name],\n\nWe noticed: {event}.\n\nThat puts {leaving} in front of a coverage decision. When gives each person a fixed amount toward individual cover instead of open-ended COBRA, so the cost is known before the package is final.\n\nWorth 15 minutes this week?",
- "require_reviews": 2
+ "require_reviews": 2,
+ "targets": [
+  "VP of HR",
+  "Head of Total Rewards",
+  "Benefits Director",
+  "CHRO"
+ ]
 }

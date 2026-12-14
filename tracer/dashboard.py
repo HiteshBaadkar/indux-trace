@@ -265,6 +265,7 @@ input::placeholder{color:var(--ink-3)}
 .nc{display:inline-flex;align-items:center;gap:5px;color:var(--warn);font-weight:600}.nc::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .r3{margin:7px 0 0;font-size:14px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r4{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.r4:empty{display:none}
+.reach .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.reach-l{margin:0 0 8px;font-size:13.5px;color:var(--ink-2)}.reach-n{margin:0;font-size:12.5px;color:var(--ink-3)}
 .tag{font-size:12px;line-height:22px;padding:0 8px;border-radius:6px;background:var(--sunk);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
 .st{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;font-weight:600;line-height:22px;padding:0 9px 0 8px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2);white-space:nowrap}
 .st::before,.seg button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,var(--line-2));flex:none}
@@ -577,6 +578,9 @@ function facts(a){const F=[];
   F.push(['Funding (filing)',esc(a.funding||'n/a'),'w']);F.push(['Firms paid on the plan',esc(a.firms.join(', ')||'none filed'),'w'])}
  const narrow=F.filter(f=>f[2]!=='w');if(narrow.length%2)narrow[narrow.length-1][2]+=' w';
  return`<dl class="facts">${F.map(([k,v,c])=>`<div class="${c}"><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`}
+/* who to reach: the client's target roles (from its config; roles, never people) and the firms paid on the plan */
+function whoTo(a){const T=C.targets||[],f=a.firms||[];if(!T.length)return'';
+ return`<section class="dsec reach"><h3>Who to reach</h3><p class="reach-l">Roles that usually decide</p><div class="tags">${T.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>${f.length?`<p class="reach-l">Or work through ${f.length>1?'the firms':'the firm'} paid on its plan: ${esc(f.join(', '))}.</p>`:''}<p class="reach-n">Find the people in your own contacts tool or CRM. The CSV export carries these roles.</p></section>`}
 function stNote(a){const s=ST[a.ein];return(s&&s.at?'Status set '+fd(s.at)+(s.by?' by '+esc(s.by):''):'Not worked yet')}
 function det(a){const el=$('det');
  if(!a){el.innerHTML=A.length?'<div class="placeholder">Pick an account to see its sources, plan facts and play.</div>':'';return}
@@ -591,6 +595,7 @@ function det(a){const el=$('det');
  ${a.cleared===false&&a.review_note?`<p class="quiet">${esc(a.review_note)}</p>`:''}
  ${a.review?`<div class="alert">${IC.alert}<span>Needs check: ${esc(a.review)}</span></div>`:''}
  ${facts(a)}
+ ${whoTo(a)}
  <section class="dsec"><h3>Timeline</h3><ol class="tl">${a.events.map(e=>`<li><div class="d">${noticeOf(e)}${e.effective?' · effective '+fd(e.effective):''}${listed(e)}</div><div class="t">${link(e.url,e.title)}${okUrl(e.url)?IC.ext:''}</div><div class="s">${esc(e.source)}${e.confidence?' · '+esc(e.confidence):''}</div></li>`).join('')}</ol></section>
  ${a.fit_reasons.length?`<section class="dsec"><h3>Why it fits you</h3><ul class="fit">${a.fit_reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></section>`:''}
  <section class="dsec play"><div class="play-h"><h3>Play</h3><button type="button" class="btn quiet" id="cp">${IC.copy}Copy play</button></div><p class="play-b">${esc(play(a))}</p></section>
@@ -654,7 +659,7 @@ document.addEventListener('keydown',e=>{
   I[(k+(e.key==='ArrowDown'?1:-1)+I.length)%I.length].focus()}});
 const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r\n\uff1d\uff0b\uff0d\uff20]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
 $('csv').onclick=()=>{
- const rows=[['EIN','Company name','City','State/Region','Score','Fit','Status','New this week','Why now','Signals','Latest date','People leaving','Plan participants','Firms paid on plan','Sources','Needs check']].concat(list().map(a=>[a.ein,a.name,a.city,a.state,a.score,a.fit??'',stOf(a),a.delivery==='new'?'Yes':a.delivery==='updated'?'New signal':a.delivery?'No':'',a.sentence||'',a.types.map(lbl).join('; '),a.latest,a.leaving||'',a.unmatched?'':a.people??'',a.firms.join('; '),[...new Set(a.events.map(e=>okUrl(e.url)).filter(Boolean))].join(' | '),needs(a)?'Yes':'']));
+ const rows=[['EIN','Company name','City','State/Region','Score','Fit','Status','New this week','Why now','Signals','Latest date','People leaving','Plan participants','Firms paid on plan','Sources','Needs check','Target roles']].concat(list().map(a=>[a.ein,a.name,a.city,a.state,a.score,a.fit??'',stOf(a),a.delivery==='new'?'Yes':a.delivery==='updated'?'New signal':a.delivery?'No':'',a.sentence||'',a.types.map(lbl).join('; '),a.latest,a.leaving||'',a.unmatched?'':a.people??'',a.firms.join('; '),[...new Set(a.events.map(e=>okUrl(e.url)).filter(Boolean))].join(' | '),needs(a)?'Yes':'',(C.targets||[]).join('; ')]));
  const name=String(C.client||D.client).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'client';
  const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download=`${name}-accounts-${/^\d{4}-\d{2}-\d{2}$/.test(D.generated||'')?D.generated:'export'}.csv`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
@@ -768,7 +773,7 @@ def build(slug, preview=False):
     suppress = (f'{" and ".join(sup)} take the account off your list until a newer signal brings it back.' if sup else
                 'Every account stays on your list whatever its status.')
     conf = dict(product_name=PRODUCT_NAME, client=cfg['name'], slug=slug, statuses=STATUSES, play=cfg['play'], signal_labels=SIGNAL_TYPES,
-                warn=any(t.startswith('warn') for t in cfg['signals']),
+                warn=any(t.startswith('warn') for t in cfg['signals']), targets=cfg['targets'],
                 digest=digest_model(digest))
     subs = {
         '__CONF__': safe_json(conf), '__DATA__': safe_json(data), '__LOGO__': logo_svg(),

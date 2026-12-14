@@ -49,7 +49,9 @@ def tidy(s):
         core = w.strip(',.()&')
         if core.upper() in KEEP: return w.upper()
         return '-'.join(cap(x) for x in w.split('-')) if w.isupper() else w
-    return ' '.join(word(w) for w in s.split()).replace(' Inc.', ' Inc').replace('Llc', 'LLC').replace(' And ', ' and ').replace(' Of ', ' of ')
+    s = re.sub(r'(?<=\w) % (?=\w)', ' & ', s)                                     # 'MARSH % MCLENNAN' (a filing's typo for &)
+    out = ' '.join(word(w) for w in s.split()).replace(' Inc.', ' Inc').replace('Llc', 'LLC').replace(' And ', ' and ').replace(' Of ', ' of ')
+    return re.sub(r'\bMc([a-z])(?=[a-z]{2})', lambda m: 'Mc' + m.group(1).upper(), out)   # 'Mclennan' -> 'McLennan'
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 # firm words, with the cut-off spellings Schedule C names come in ('COTTINGHAM AND BUTLER INSURANC', 'ASSURANCE, MARSH & MCLENNAN
 # AGCY', 'MARSHALL & STERLING EMPLOYEE BENEFI'). BENEFIELD and BENEFIEL are surnames, so the BENEFIT cut-offs are listed one by one
@@ -608,6 +610,8 @@ def build(slug, preview=False, cfg=None):
         if cfg['states'] and st not in cfg['states'] and not any(site_state(e) in cfg['states'] for e in E if e.type.startswith('warn')):
             continue                                                     # neither headquarters nor a WARN site in the client's states
         if not funding_ok(cfg, p[4] if p else ''): continue      # the client's funding filter (an unmatched notice has no plan)
+        if cfg['min_participants'] and (people or 0) < cfg['min_participants']: continue          # too small for this client
+        if cfg['industries'] and not any(str(naics or '').startswith(x) for x in cfg['industries']): continue   # outside its industries
         ahead = [e for e in E if e.effective and e.effective >= today]
         leaving = tally([e for e in ahead if e.type.startswith('warn')])[1]       # each site and each layoff once
         # score = signal (strength x timing, client weights) + scale (people affected) + fit, each 0..1
@@ -696,11 +700,11 @@ def top_level(run, accounts):
     cfg = run['cfg']
     return dict(client=cfg['name'], product=cfg['product'], generated=TODAY.isoformat(), per_person=PER,
                 reference_customers=run['reference_customers'], product_name=PRODUCT_NAME, slug=run['slug'], preview=run['preview'],
-                learned_customers=run['learned_customers'], require_reviews=cfg['require_reviews'], data_as_of=run['data_as_of'],
+                learned_customers=run['learned_customers'], require_reviews=cfg['require_reviews'], data_as_of=run['data_as_of'], targets=cfg['targets'],
                 counts=run['counts'], files=file_names(run), accounts=accounts)
 
 CSV_COLS = ['EIN', 'Company name', 'City', 'State/Region', 'Industry code', 'Score', 'Fit score', 'Status', 'New this week', 'Why now',
-            'Key date', 'People leaving', 'Plan participants', 'Firms paid on plan', 'Sources', 'Needs check']
+            'Key date', 'People leaving', 'Plan participants', 'Firms paid on plan', 'Sources', 'Needs check', 'Target roles']
 NEWNESS = {'new': 'Yes', 'updated': 'New signal', 'repeat': 'No'}
 def web_url(u):
     """an http(s) link, or None: a feed item's 'javascript:' or 'data:' link never reaches a client file"""
@@ -717,7 +721,7 @@ def crm_csv(run):
         rows.append([a['ein'], a['name'], a['city'], a['state'], a['naics'], a['score'], a['fit'] if a['fit'] is not None else '', a['status'],
                      NEWNESS[a['delivery']], a['sentence'].replace('‑', '-'), e['effective'] or e.get('notice') or e['date'], a['leaving'] or '', a['people'],
                      '; '.join(a['firms']), ' | '.join(sorted({x['url'] for x in a['events'] if web_url(x['url'])})),
-                     'Yes' if a.get('needs_check') else ''])
+                     'Yes' if a.get('needs_check') else '', '; '.join(run['cfg']['targets'])])
     import io
     buf = io.StringIO(); w = csv.writer(buf)
     for r in rows: w.writerow([cell('' if v is None else v) for v in r])

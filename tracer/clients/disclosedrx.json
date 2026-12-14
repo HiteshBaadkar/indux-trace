@@ -1,0 +1,29 @@
+{
+ "name": "DisclosedRx",
+ "product": "Pass-through pharmacy benefits (PBM) for self-funded employers",
+ "money": null,
+ "signals": [
+  "plan_growth",
+  "sec_acquisition",
+  "news_acquisition",
+  "news_leadership"
+ ],
+ "weights": {
+  "sec_acquisition": 0.8
+ },
+ "window_days": 730,
+ "scale_top": 5000,
+ "funding": [
+  "self-funded"
+ ],
+ "min_participants": 500,
+ "max_accounts": 25,
+ "targets": [
+  "Benefits Director",
+  "VP of Total Rewards",
+  "CFO",
+  "HR Director"
+ ],
+ "play": "Hi [first name],\n\nWe noticed: {event}.\n\nA self-funded plan pays its pharmacy claims itself, and spread pricing can hide part of that bill. DisclosedRx is a pass-through PBM: the plan pays what the pharmacy is paid, with the fees out in the open.\n\nWorth 15 minutes this week?",
+ "require_reviews": 2
+}

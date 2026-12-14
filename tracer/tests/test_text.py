@@ -70,7 +70,7 @@ class Firms(unittest.TestCase):
 class Tidy(unittest.TestCase):
     def test_upper_case_names(self):
         cases = {
-            'MARSH & MCLENNAN AGENCY LLC': 'Marsh & Mclennan Agency LLC',
+            'MARSH & MCLENNAN AGENCY LLC': 'Marsh & McLennan Agency LLC',
             'USI INSURANCE SERVICES LLC': 'USI Insurance Services LLC',
             'THE TJX COMPANIES, INC.': 'The TJX Companies, Inc',
             'BANK OF AMERICA': 'Bank of America',
