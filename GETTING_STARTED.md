@@ -10,17 +10,16 @@ Two reviewers check every fact before a client sees it. The software never sends
 
 ## Open the console
 
-The console is the control panel. Run it on your Mac.
+The console is the control panel. Since December 14 everything is hosted on your Mac: it runs in the background and restarts by itself, and a Cloudflare tunnel gives it a public HTTPS address.
 
-1. Open Terminal and type:
+1. Get the address. In Terminal, from the `Indux Pipeline` folder:
    ```
-   cd ~/Desktop/"INDUX STUDIO"/Pitches/"Indux Pipeline"/tracer
-   python3 serve.py
+   python3 deploy/mac/setup.py status
    ```
-2. Open **http://127.0.0.1:8095/console/** in Chrome.
-3. Keep the Terminal window open while you work. Ctrl+C stops it.
+   It prints the public address, for example `https://<words>.trycloudflare.com`. On this Mac you can also use **http://127.0.0.1:8095/console/**.
+2. Open `<address>/console/` and paste the console key. It is in `tracer/private/sign-ins.txt` (private, never committed). The browser remembers you for 30 days.
 
-On your Mac no key is needed. It only answers this Mac. If an admin key is set, the page asks for it once, and the browser remembers you for 30 days.
+**It is online only while the Mac is open, awake and on the internet.** Closing the lid takes it offline; it comes back when you open it. Keep it plugged in while you host. The public address changes when the tunnel restarts (after a reboot, for example): run the status command again and send the new address. Stop hosting: `python3 deploy/mac/setup.py stop`. Start again: `python3 deploy/mac/setup.py install`.
 
 It has five pages: Overview, Review, Clients, Statuses and Runs.
 
@@ -103,7 +102,7 @@ They only ever see their own company's dashboard. On a phone, an account opens f
 
 | What | Why |
 |---|---|
-| US server | Chosen December 14: Google Cloud, project `indux-pipeline` on xperience@indux.studio, made with `deploy/gcp.sh`. It needs a billing account linked first. A proper name later (`pipeline.indux.studio` needs DNS access); until then a temporary `.sslip.io` name. Steps: [deploy/README.md](deploy/README.md) |
+| A permanent address | Hosting is on your Mac (December 14) with a temporary `trycloudflare.com` address that changes when the tunnel restarts. A fixed one (for example `pipeline.indux.studio`) needs a free Cloudflare account and the domain's DNS. Six WARN states also need a US network, which the Mac in Dubai isn't |
 | Contacts provider | Until you pick one, clients bring their own contacts. Apollo's terms likely bar resale. People Data Labs is built for this |
 | Postal address | Every cold email needs one by US law (CAN-SPAM) |
 | SPF and DMARC on indux.studio | So our emails don't land in spam. The records: `Send now/Email DNS records.md` |

@@ -1,0 +1,135 @@
+"""Host Indux Pipeline on this Mac: serve.py, a public HTTPS address through a Cloudflare quick tunnel, and the timers the
+server kit has (the Monday run, the daily news fetch, the daily backup), as launchd agents for this user.
+
+    python3 deploy/mac/setup.py install     write and start the agents (safe to run again; restarts them)
+    python3 deploy/mac/setup.py status      what is running, and the public address
+    python3 deploy/mac/setup.py stop        stop them all; their files go to the Trash (nothing is deleted)
+
+Agents (in ~/Library/LaunchAgents, logs in ~/Library/Logs/indux-pipeline/):
+    studio.indux.pipeline.serve     tracer/serve.py on 127.0.0.1:8095, restarted if it stops
+    studio.indux.pipeline.tunnel    cloudflared quick tunnel to it: https://<random>.trycloudflare.com (no account needed;
+                                    the address changes when the tunnel restarts: bash deploy/mac/address.sh)
+    studio.indux.pipeline.awake     caffeinate -i: the Mac does not doze while it serves (lid closed still sleeps it)
+    studio.indux.pipeline.week      run_week.py --dry-run, Mondays 15:00 Dubai (06:00 New York in winter); a missed time
+                                    runs when the Mac wakes. --dry-run records no delivery until a client really gets one
+    studio.indux.pipeline.news      rss_events.py daily 09:00 (feeds keep only their newest items)
+    studio.indux.pipeline.backup    deploy/backup.sh daily 08:30, to ~/Indux-backups (kept 8 weeks)
+The engine jobs hold tracer/cache/.engine.lock (deploy/mac/locked.py), the lock console jobs take too.
+Before the tunnel goes up, sign-in must be on: tracer/private/users.json (client logins) and an admin key for the console
+("admin" in tracer/private/keys.json, or TRACER_ADMIN_KEY). install refuses otherwise.
+"""
+import json, os, plistlib, re, shutil, subprocess, sys, time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent.parent
+TRACER = REPO / 'tracer'
+AGENTS = Path.home() / 'Library' / 'LaunchAgents'
+LOGS = Path.home() / 'Library' / 'Logs' / 'indux-pipeline'
+BACKUPS = Path.home() / 'Indux-backups'
+PY = shutil.which('python3') or sys.executable
+CLOUDFLARED = shutil.which('cloudflared') or '/opt/homebrew/bin/cloudflared'
+UID = os.getuid()
+P = 'studio.indux.pipeline.'
+ENV = {'PATH': '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin', 'PYTHONUNBUFFERED': '1',
+       'PYTHONDONTWRITEBYTECODE': '1', 'LANG': 'en_US.UTF-8'}
+
+
+def agents():
+    locked = [PY, str(REPO / 'deploy' / 'mac' / 'locked.py')]
+    return {
+        'serve': dict(args=[PY, 'serve.py', '--host', '127.0.0.1', '--port', '8095'], keep=True),
+        'tunnel': dict(args=[CLOUDFLARED, 'tunnel', '--no-autoupdate', '--url', 'http://127.0.0.1:8095'], keep=True),
+        'awake': dict(args=['/usr/bin/caffeinate', '-i'], keep=True),
+        'week': dict(args=[*locked, 'run_week.py', '--dry-run'], when=[{'Weekday': 1, 'Hour': 15, 'Minute': 0}]),
+        'news': dict(args=[*locked, 'rss_events.py'], when=[{'Hour': 9, 'Minute': 0}]),
+        'backup': dict(args=['/bin/bash', str(REPO / 'deploy' / 'backup.sh')], when=[{'Hour': 8, 'Minute': 30}],
+                       env={'PIPELINE_BACKUPS': str(BACKUPS)}),
+    }
+
+
+def plist(name, a):
+    d = {'Label': P + name, 'ProgramArguments': a['args'], 'WorkingDirectory': str(TRACER),
+         'EnvironmentVariables': {**ENV, **a.get('env', {})},
+         'StandardOutPath': str(LOGS / f'{name}.log'), 'StandardErrorPath': str(LOGS / f'{name}.log'),
+         'ProcessType': 'Background' if not a.get('keep') else 'Standard'}
+    if a.get('keep'): d.update(RunAtLoad=True, KeepAlive=True, ThrottleInterval=10)
+    else: d['StartCalendarInterval'] = a['when']
+    return d
+
+
+def launchctl(*args):
+    return subprocess.run(['launchctl', *args], capture_output=True, text=True)
+
+
+def loaded(name): return launchctl('print', f'gui/{UID}/{P}{name}').returncode == 0
+
+
+def sign_in_is_on():
+    problems = []
+    if not (TRACER / 'private' / 'users.json').exists(): problems.append('no client logins yet (python3 tracer/users.py add ...)')
+    try: admin = json.loads((TRACER / 'private' / 'keys.json').read_text()).get('admin')
+    except (OSError, ValueError): admin = None
+    if not (os.environ.get('TRACER_ADMIN_KEY') or admin): problems.append('no console key ("admin" in tracer/private/keys.json)')
+    return problems
+
+
+def address():
+    try: text = (LOGS / 'tunnel.log').read_text(errors='replace')
+    except OSError: return None
+    found = re.findall(r'https://[a-z0-9-]+\.trycloudflare\.com', text)
+    return found[-1] if found else None
+
+
+def install():
+    problems = sign_in_is_on()
+    if problems: sys.exit('setup: not putting the dashboards online: ' + '; '.join(problems))
+    if not Path(CLOUDFLARED).exists(): sys.exit('setup: cloudflared is missing: brew install cloudflared')
+    AGENTS.mkdir(parents=True, exist_ok=True); LOGS.mkdir(parents=True, exist_ok=True); BACKUPS.mkdir(exist_ok=True)
+    os.chmod(BACKUPS, 0o700)
+    busy = subprocess.run(['lsof', '-nP', '-t', '-iTCP:8095', '-sTCP:LISTEN'], capture_output=True, text=True).stdout.split()
+    if busy and not loaded('serve'):
+        print(f'setup: stopping the serve.py already on port 8095 (pid {" ".join(busy)}) so the agent can take over')
+        for pid in busy: subprocess.run(['kill', pid])
+        time.sleep(1)
+    for name, a in agents().items():
+        path = AGENTS / f'{P}{name}.plist'
+        if loaded(name): launchctl('bootout', f'gui/{UID}/{P}{name}')
+        with open(path, 'wb') as f: plistlib.dump(plist(name, a), f)
+        r = launchctl('bootstrap', f'gui/{UID}', str(path))
+        print(f'  {P}{name}: {"started" if r.returncode == 0 else "FAILED " + r.stderr.strip()}')
+    for _ in range(30):
+        if address(): break
+        time.sleep(1)
+    status()
+
+
+def status():
+    for name in agents():
+        r = launchctl('print', f'gui/{UID}/{P}{name}')
+        if r.returncode: print(f'  {name:7} not installed'); continue
+        state = re.search(r'\bstate = ([^\n]+)', r.stdout); pid = re.search(r'\bpid = (\d+)', r.stdout)
+        last = re.search(r'last exit code = (\d+)', r.stdout)
+        kind = 'always on' if agents()[name].get('keep') else 'on a timer'
+        print(f'  {name:7} {kind:10} {state.group(1).strip() if state else "?"}' + (f', pid {pid.group(1)}' if pid else '')
+              + (f', last exit {last.group(1)}' if last else ', not run yet' if not agents()[name].get('keep') else ''))
+    url = address()
+    print(f'\nPublic address: {url}\n  Client sign-in: {url}/login\n  Team console:   {url}/console/' if url
+          else '\nNo public address yet (tunnel starting, or no network). Check again: bash deploy/mac/address.sh')
+    print(f'Logs: {LOGS}')
+
+
+def stop():
+    trash = Path.home() / '.Trash'
+    for name in agents():
+        if loaded(name): launchctl('bootout', f'gui/{UID}/{P}{name}')
+        path = AGENTS / f'{P}{name}.plist'
+        if path.exists():
+            dest = trash / f'{path.name}.{time.strftime("%Y%m%d-%H%M%S")}'
+            shutil.move(str(path), dest)
+        print(f'  {P}{name}: stopped')
+    print('The dashboards are offline. Start again: python3 deploy/mac/setup.py install')
+
+
+if __name__ == '__main__':
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ''
+    {'install': install, 'status': status, 'stop': stop}.get(cmd, lambda: sys.exit(__doc__))()

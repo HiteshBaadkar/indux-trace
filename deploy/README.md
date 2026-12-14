@@ -38,7 +38,7 @@ Sources: digitalocean.com/pricing/droplets and aws.amazon.com/lightsail/pricing 
 
 **Recommended: DigitalOcean, Basic 2 GB, New York region, $12 a month.** The plainest console of the three for a first server, and its optional backups add a copy off the server's own disk. Vultr is the same size for $2 less if price matters more. 1 vCPU is enough: the first run's half hour is spent waiting on the SEC search, not computing.
 
-**Chosen December 14: Google Cloud**, on the xperience@indux.studio account, project `indux-pipeline` (Hitesh: "host this on the Indux server on google"). `deploy/gcp.sh` makes the server and runs the setup from the Mac:
+**December 14: hosting is on the Mac for now** (Hitesh: "host on my mac"): see "Hosting on the Mac" below. The Google Cloud option was prepared first and stays ready: the xperience@indux.studio account, project `indux-pipeline` (made, empty, no billing). `deploy/gcp.sh` makes the server and runs the setup from the Mac:
 
 ```bash
 gcloud auth login                       # as xperience@indux.studio; the project needs a billing account linked
@@ -51,6 +51,20 @@ bash deploy/gcp.sh name                 # the address and the temporary name
 About $18 a month at Google's list prices (the VM, the disk and the fixed IPv4), before any free credit. Until a real name points at the server, it is reached at `<address with dashes>.sslip.io` (a public service that answers any such name with that address), so HTTPS works without a DNS change. Once `pipeline.indux.studio` (or another name) has an A record to the address: `bash deploy/gcp.sh setup pipeline.indux.studio`.
 
 Note: a state's WARN site may still refuse traffic from a cloud server. The reader then stops (`Blocked`), the state is skipped, and the health report shows it. Never work around a block.
+
+### Hosting on the Mac
+
+```bash
+python3 deploy/mac/setup.py install     # starts everything below; refuses unless client logins and a console key exist
+python3 deploy/mac/setup.py status      # what runs, and the public address
+python3 deploy/mac/setup.py stop        # stops it all; the agent files go to the Trash
+bash deploy/mac/address.sh              # the public address only
+```
+
+- launchd agents for this user (`~/Library/LaunchAgents/studio.indux.pipeline.*`, logs in `~/Library/Logs/indux-pipeline/`): serve.py on 127.0.0.1:8095 (restarted if it stops), `cloudflared tunnel --url` (a Cloudflare quick tunnel: public HTTPS at a random `trycloudflare.com` name, no account), `caffeinate -i` so the Mac doesn't doze, and timers: `run_week.py --dry-run` Mondays 15:00 Dubai (06:00 New York in winter), `rss_events.py` daily 09:00, `backup.sh` daily 08:30 to `~/Indux-backups`. A timer missed while the Mac slept runs when it wakes.
+- Engine jobs hold `tracer/cache/.engine.lock` through `deploy/mac/locked.py`, the lock console jobs take, so they never overlap.
+- cloudflared sends `X-Forwarded-Proto: https`, so cookies are Secure; requests reach serve.py from 127.0.0.1 with the public name as Host, so serve.py's no-key local mode never applies to them, and sign-in is required for everything (checked December 14: every page and data file answers 401 or redirects to `/login` without a session).
+- Limits: online only while the MacBook is open, awake and online; the quick tunnel's address changes whenever cloudflared restarts; Cloudflare gives quick tunnels no uptime promise. A fixed address needs a named tunnel (free Cloudflare account plus the domain's DNS on Cloudflare). From Dubai, six WARN states stay blocked.
 
 ## 2. Before the first setup (Hitesh's yes)
 
@@ -241,6 +255,7 @@ Any source whose last run failed is flagged too. The rules live in `SOURCES` and
 |---|---|
 | `setup.sh` | Sets up or updates the server (above) |
 | `gcp.sh` | Google Cloud: makes the VM, fixed address and firewall rule, then runs `setup.sh` on it over `gcloud compute ssh` |
+| `mac/` | Hosting on the Mac: `setup.py` (launchd agents and the Cloudflare tunnel), `locked.py` (the engine lock), `address.sh` |
 | `Caddyfile` | HTTPS reverse proxy, query-free logs. `setup.sh` fills in the server name |
 | `systemd/` | The serve service, and the week, news and backup services with their timers |
 | `keys.env.template` | What `/etc/indux-pipeline/keys.env` starts as: instructions, no keys |

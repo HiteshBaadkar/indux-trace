@@ -88,7 +88,7 @@ The full rules and their reasons are in `tracer/HANDOFF.md`. In short:
 
 1. **Finish the When review.** The four held accounts above. The Eclipse and Our Home fixes are engine changes: build them, rebuild When, and have both reviewers check the changed items again. Wrong matches also go into `LABELS` or `bad_filers` in `tracer/build_graph.py`, so the graph learns too.
 2. **Use the console for the When review**: Review page, one reviewer at a time, then "Rebuild this client".
-3. **Bring up the Google Cloud server** (`deploy/gcp.sh`, `deploy/README.md` section 1) once billing is linked, with HTTPS.
+3. **Hosting is on the Mac** (`deploy/mac/setup.py`). For a fixed address, a named Cloudflare tunnel (free account plus the domain's DNS); for the six US-only WARN states and uptime, a US server later (`deploy/gcp.sh` or the Ubuntu kit).
    - Steps, prices and the recommended plan: `deploy/README.md`. A small US server is enough: standard-library Python and two SQLite files.
    - Back up `tracer/private/` (it can't be rebuilt). The kit does it daily.
 4. **Turn the console on on the server** with `sudo python3 /opt/indux-pipeline/deploy/keys.py admin` (`deploy/README.md`, section 5).
@@ -142,7 +142,7 @@ Still open:
 
 | Decision | Options |
 |---|---|
-| Host for the weekly run and the dashboards | Chosen December 14: Google Cloud, project `indux-pipeline` (xperience@indux.studio), e2-small in Virginia, about $18 a month. Waiting on a billing account linked to the project; then `deploy/gcp.sh create` and `setup` |
+| Host for the weekly run and the dashboards | **Hitesh, December 14: host on the Mac.** `deploy/mac/setup.py install` runs serve.py, a Cloudflare quick tunnel (public HTTPS, address changes on restart), and launchd timers for the Monday run (dry run), daily news and daily backup (`~/Indux-backups`). Online only while the MacBook is open and awake. The Google Cloud project `indux-pipeline` (xperience@indux.studio) was created and left empty: no billing, no server, no cost. `deploy/gcp.sh` and the Ubuntu kit stay for a later move to a server |
 | Contacts provider | Apollo's terms likely bar resale; People Data Labs is built for embedding |
 | Postal address and email signature | Needed for CAN-SPAM |
 | SPF and DMARC records on indux.studio | Not set up yet (`Send now/Email DNS records.md`) |
