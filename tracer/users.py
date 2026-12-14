@@ -1,6 +1,7 @@
 """Client logins for the dashboards that serve.py serves (December 14, 2026). Standard library only.
 
     python3 users.py add <client> <email> [--name "Jane Doe"]   a login for one person at a client; prints its password once
+    python3 users.py add console <email> [--name "..."]          an Indux team login: it signs in to the console, not a dashboard
     python3 users.py reset <email>                               a new password, printed once; that person's sign-ins end
     python3 users.py disable <email>                             turn a login off (its sign-ins end); enable <email> turns it on
     python3 users.py remove <email>                              moves the login to the "removed" list (never deleted)
@@ -48,6 +49,7 @@ NAME_MAX = 60
 EMAIL = re.compile(r"[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+")
 SLUG = re.compile(r'[a-z0-9][a-z0-9_-]{0,63}')
 RESERVED = {'console', 'admin', 'login', 'logout'}   # serve.py's own paths: never client slugs
+TEAM = 'console'                                     # the "client" of an Indux team login: it opens /console/, no dashboard
 SID = re.compile(r'[A-Za-z0-9_-]{43}')               # secrets.token_urlsafe(32)
 ALPHABET = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'   # no 0, O, o, 1, l or I: easy to read out
 CONTROL = re.compile(r'[\x00-\x1f\x7f]')
@@ -225,6 +227,7 @@ def _email(email):
 
 
 def _client(client):
+    if client == TEAM: return TEAM
     if not isinstance(client, str) or not SLUG.fullmatch(client) or client in RESERVED:
         raise UserError(f'"{str(client)[:64]}" is not a client name: use the config name, as in tracer/clients/<client>.json.')
     if not (common.CLIENTS / f'{client}.json').is_file():
@@ -330,6 +333,12 @@ def authenticate(email, password, p=None):
     stored = u.get('hash') if u else None
     ok = check_password(password, stored if isinstance(stored, str) else dummy_hash())
     return public(u) if ok and u and not u.get('disabled') else None
+
+
+def team_exists(p=None):
+    """True when at least one Indux team login (client 'console') is on"""
+    data = snapshot(p)
+    return bool(data) and any(u.get('client') == TEAM and not u.get('disabled') for u in data.get('users', []))
 
 
 def active(email, p=None):
@@ -438,6 +447,7 @@ def signin_url(domain=None):
 
 
 def _client_name(slug):
+    if slug == TEAM: return 'the Indux team console'
     try: return common.load_client(slug)['name']
     except common.ConfigError: return slug
 

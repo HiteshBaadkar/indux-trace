@@ -142,7 +142,7 @@ Still open:
 
 | Decision | Options |
 |---|---|
-| Host for the weekly run and the dashboards | **Hitesh, December 14: host on the Mac.** `deploy/mac/setup.py install` runs serve.py, a Cloudflare quick tunnel (public HTTPS, address changes on restart), and launchd timers for the Monday run (dry run), daily news and daily backup (`~/Indux-backups`). Online only while the MacBook is open and awake. The Google Cloud project `indux-pipeline` (xperience@indux.studio) was created and left empty: no billing, no server, no cost. `deploy/gcp.sh` and the Ubuntu kit stay for a later move to a server |
+| Host for the weekly run and the dashboards | **Hitesh, December 14: host on the Mac.** `deploy/mac/setup.py install` runs serve.py, a Cloudflare quick tunnel (public HTTPS, address changes on restart), and launchd timers for the Monday run (dry run), daily news and daily backup (`~/Indux-backups`). Online only while the MacBook is open and awake. Fixed address: **https://indux-pipeline.netlify.app** (a Netlify site on the 002 account that forwards to the tunnel with a proxy secret; `deploy/mac/frontdoor.py check` and `relink` after a tunnel restart). Admin signs in there with email and password (a team login, `users.py add console <email>`). The Google Cloud project `indux-pipeline` (xperience@indux.studio) was created and left empty: no billing, no server, no cost. `deploy/gcp.sh` and the Ubuntu kit stay for a later move to a server |
 | Contacts provider | Apollo's terms likely bar resale; People Data Labs is built for embedding |
 | Postal address and email signature | Needed for CAN-SPAM |
 | SPF and DMARC records on indux.studio | Not set up yet (`Send now/Email DNS records.md`) |

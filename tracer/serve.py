@@ -128,6 +128,20 @@ def _raw_keys():
     return keys
 
 
+def load_public():
+    """tracer/private/public.json (next to users.json), optional: {"hosts": [names a front door (a proxy such as the Netlify site) serves this
+    under], "proxy_secret": "<the value that front door sends in X-Indux-Proxy>"}. The hosts count as this site in the
+    same-site checks; a request carrying the secret is trusted for the visitor's address (the sign-in lockout)."""
+    p = common.USERS.parent / 'public.json'            # next to users.json: tracer/private/ (a sandbox's, in the tests)
+    if not p.exists(): return set(), None
+    try: d = json.loads(p.read_text())
+    except ValueError: sys.exit(f'{p}: not valid JSON')
+    hosts = {str(h).strip().lower() for h in (d.get('hosts') or []) if str(h).strip()}
+    sec = d.get('proxy_secret') or None
+    if sec is not None and (not isinstance(sec, str) or len(sec) < 24): sys.exit(f'{p}: proxy_secret must be 24 characters or more')
+    return hosts, sec
+
+
 def load_keys():
     """{slug: key} for the clients, from TRACER_KEYS, else tracer/private/keys.json; empty when neither is set.
     'admin' is the console's key, not a client (load_admin_key)."""
@@ -816,8 +830,8 @@ button{margin-top:14px;width:100%;min-height:44px;border:0;border-radius:8px;bac
 .err{background:var(--badbg);color:var(--bad);border-radius:8px;padding:10px 12px}.small{font-size:13px;margin:14px 0 0}
 </style></head><body><main>
 __LOGO__
-<h1>Console sign in</h1>
-<p>For the Indux team. Paste the admin key: the TRACER_ADMIN_KEY setting of the server that runs serve.py.</p>
+<h1>Sign in with the admin key</h1>
+<p>For the Indux team. Usually you sign in with your email: <a href="/login?next=%2Fconsole%2F">use the sign-in page</a>. This page takes the admin key instead.</p>
 __ERROR__
 <form method="post" action="/console/login">
 <label for="key">Admin key</label>
@@ -943,6 +957,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     timeout = 20                 # a slow or stalled client can't hold a thread for long
     keys = {}
     admin = None                 # the console's key
+    public_hosts = set()         # names a front door serves this under (load_public)
+    proxy_secret = None          # what that front door sends in X-Indux-Proxy
     secret = secrets.token_bytes(32)   # signs console sessions when there are no keys at all (this machine only)
     dry_runs = {}                # (session, client, file sha256) -> time of its dry run: an import is confirmed only after one
     dry_lock = threading.Lock()
@@ -991,7 +1007,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def forwarded_hosts(self):
         """Host, plus X-Forwarded-Host when keys or logins are set (behind the HTTPS proxy)"""
         fwd = self.headers.get('X-Forwarded-Host')
-        return {self.headers.get('Host', ''), *([fwd.split(',')[0].strip()] if (self.admin or self.auth_on()) and fwd else [])}
+        on = self.admin or self.auth_on()
+        return {self.headers.get('Host', ''), *([fwd.split(',')[0].strip()] if on and fwd else []), *(self.public_hosts if on else ())}
 
     # ---- who is asking ----
     def auth_on(self):
@@ -1005,8 +1022,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def client_ip(self):
         """the visitor's address: the last X-Forwarded-For entry when the connection is from this machine (Caddy sets
         it), else the connection's own address. Used for the sign-in lockout only."""
-        fwd = (self.headers.get('X-Forwarded-For') or '').split(',')[-1].strip()
-        return fwd[:64] if fwd and self.local_peer() else str((self.client_address or ('',))[0])
+        chain = [x.strip() for x in (self.headers.get('X-Forwarded-For') or '').split(',') if x.strip()]
+        if self.local_peer() and self.from_front_door():
+            # front door (Netlify) -> Cloudflare -> here: Netlify names the visitor; Cloudflare appended Netlify's own address
+            nf = (self.headers.get('X-Nf-Client-Connection-Ip') or '').strip()
+            if nf: return nf[:64]
+            if len(chain) >= 2: return chain[-2][:64]
+        return chain[-1][:64] if chain and self.local_peer() else str((self.client_address or ('',))[0])
+
+    def from_front_door(self):
+        """the request came through the configured front door (it carries the proxy secret)"""
+        got = self.headers.get('X-Indux-Proxy') or ''
+        return bool(self.proxy_secret) and bool(got) and hmac.compare_digest(got.encode(), self.proxy_secret.encode())
 
     def secure(self):
         return '; Secure' if self.headers.get('X-Forwarded-Proto', '').lower() == 'https' else ''
@@ -1343,10 +1370,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.text(500, 'Could not sign you out. Please try again.')
         if email: self.log_message('signed out')
         clear = f'{SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax{self.secure()}'
+        clear_console = f'{CONSOLE_COOKIE}=; Path=/console/; Max-Age=0; HttpOnly; SameSite=Strict{self.secure()}'
         if 'application/json' in (self.headers.get('Accept') or ''):
             return self.reply(200, json.dumps({'ok': True, 'next': '/login?out=1'}), 'application/json',
-                              extra=(('Cache-Control', 'no-store'), ('Set-Cookie', clear)))
-        return self.text(303, 'See other', extra=(('Set-Cookie', clear), ('Location', '/login?out=1')))
+                              extra=(('Cache-Control', 'no-store'), ('Set-Cookie', clear), ('Set-Cookie', clear_console)))
+        return self.text(303, 'See other', extra=(('Set-Cookie', clear), ('Set-Cookie', clear_console), ('Location', '/login?out=1')))
 
     def do_PUT(self): self.text(405, 'Method not allowed')
     do_DELETE = do_PATCH = do_OPTIONS = do_PUT
@@ -1397,13 +1425,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.admin and rest == 'login':
             if self.command == 'POST': return self.console_login(secret)
             if self.command in ('GET', 'HEAD'): return self.text(303, 'See other', extra=(('Location', '/console/'),))
+        if self.admin and rest == 'key' and self.command in ('GET', 'HEAD'): return self.signin_page(code=200)
         sid, new_cookie = self.console_sid(secret), None
+        if sid is None and self.admin:
+            tsid, tu = self.session()                                 # an Indux team login (users.py add console <email>)
+            if tu and tu.get('client') == users.TEAM:
+                sid = hashlib.sha256(f'console-team:{tsid}'.encode()).hexdigest()[:32]
         if sid is None:
             if not self.admin and self.command in ('GET', 'HEAD') and rest == '':
                 sid, new_cookie = self.new_session(secret)          # this machine, no keys: a session for this browser
             elif rest.startswith('api/') or DASH_STATUS.fullmatch(rest):
                 return self.api(401, {'error': 'Signed out: sign in to the console again.' if self.admin else 'Signed out: reload the console.'})
             elif self.admin and self.command in ('GET', 'HEAD'):
+                if users.team_exists() and rest == '':
+                    return self.text(303, 'See other', extra=(('Location', '/login?next=%2Fconsole%2F'),))
                 return self.signin_page()
             else:
                 return self.text(401, 'Sign in to the console first.' if self.admin else 'Open /console/ first.')
@@ -1653,6 +1688,7 @@ def main(argv=None):
         sys.exit(f'refusing to serve on {a.host} without client keys or client logins: set TRACER_KEYS or tracer/private/keys.json, '
                  f'add a login with users.py, or use --host 127.0.0.1')
     Handler.keys, Handler.admin = keys, admin
+    Handler.public_hosts, Handler.proxy_secret = load_public()
     srv = http.server.ThreadingHTTPServer((a.host, a.port), Handler)
     srv.daemon_threads = True
     auth = bool(keys) or common.USERS.exists()

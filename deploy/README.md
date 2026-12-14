@@ -64,6 +64,8 @@ bash deploy/mac/address.sh              # the public address only
 - launchd agents for this user (`~/Library/LaunchAgents/studio.indux.pipeline.*`, logs in `~/Library/Logs/indux-pipeline/`): serve.py on 127.0.0.1:8095 (restarted if it stops), `cloudflared tunnel --url` (a Cloudflare quick tunnel: public HTTPS at a random `trycloudflare.com` name, no account), `caffeinate -i` so the Mac doesn't doze, and timers: `run_week.py --dry-run` Mondays 15:00 Dubai (06:00 New York in winter), `rss_events.py` daily 09:00, `backup.sh` daily 08:30 to `~/Indux-backups`. A timer missed while the Mac slept runs when it wakes.
 - Engine jobs hold `tracer/cache/.engine.lock` through `deploy/mac/locked.py`, the lock console jobs take, so they never overlap.
 - cloudflared sends `X-Forwarded-Proto: https`, so cookies are Secure; requests reach serve.py from 127.0.0.1 with the public name as Host, so serve.py's no-key local mode never applies to them, and sign-in is required for everything (checked December 14: every page and data file answers 401 or redirects to `/login` without a session).
+- **Fixed address:** `https://indux-pipeline.netlify.app`, a Netlify site (002 account) whose only content is a forced proxy rule to the tunnel, adding `X-Indux-Proxy: <secret>`. serve.py reads `tracer/private/public.json` (`hosts`: names that count as this site in the same-site checks; `proxy_secret`: a request carrying it is trusted for the visitor's address, taken from Netlify's `X-Nf-Client-Connection-Ip`, so the sign-in lockout counts each visitor, not Netlify). Checked December 14: sign-in, statuses, the console and sign-out work through it; the lockout recorded the visitor's own address; `/netlify.toml` is not served. After a tunnel restart: `python3 deploy/mac/frontdoor.py check`, then `relink` (a Netlify deploy: ask Hitesh first). Its files are private: `tracer/private/netlify/`.
+- **Team logins:** `python3 tracer/users.py add console <email>` makes an Indux team login. It signs in on `/login` and lands in the console; `/console/` without a session sends people to `/login`; the admin key form moved to `/console/key`. Sign out (top right of the console) also ends a key session.
 - Limits: online only while the MacBook is open, awake and online; the quick tunnel's address changes whenever cloudflared restarts; Cloudflare gives quick tunnels no uptime promise. A fixed address needs a named tunnel (free Cloudflare account plus the domain's DNS on Cloudflare). From Dubai, six WARN states stay blocked.
 
 ## 2. Before the first setup (Hitesh's yes)
@@ -255,7 +257,7 @@ Any source whose last run failed is flagged too. The rules live in `SOURCES` and
 |---|---|
 | `setup.sh` | Sets up or updates the server (above) |
 | `gcp.sh` | Google Cloud: makes the VM, fixed address and firewall rule, then runs `setup.sh` on it over `gcloud compute ssh` |
-| `mac/` | Hosting on the Mac: `setup.py` (launchd agents and the Cloudflare tunnel), `locked.py` (the engine lock), `address.sh` |
+| `mac/` | Hosting on the Mac: `setup.py` (launchd agents and the Cloudflare tunnel), `frontdoor.py` (the Netlify fixed address), `locked.py` (the engine lock), `address.sh` |
 | `Caddyfile` | HTTPS reverse proxy, query-free logs. `setup.sh` fills in the server name |
 | `systemd/` | The serve service, and the week, news and backup services with their timers |
 | `keys.env.template` | What `/etc/indux-pipeline/keys.env` starts as: instructions, no keys |

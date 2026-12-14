@@ -115,6 +115,10 @@ def status():
     url = address()
     print(f'\nPublic address: {url}\n  Client sign-in: {url}/login\n  Team console:   {url}/console/' if url
           else '\nNo public address yet (tunnel starting, or no network). Check again: bash deploy/mac/address.sh')
+    fd = TRACER / 'private' / 'netlify' / 'site.json'
+    if fd.exists():
+        print(flush=True)
+        subprocess.run([PY, str(REPO / 'deploy' / 'mac' / 'frontdoor.py'), 'check'])
     print(f'Logs: {LOGS}')
 
 

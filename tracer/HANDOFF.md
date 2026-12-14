@@ -351,6 +351,8 @@ All client-facing text goes through `common.nodash()`, which replaces em and en 
 
 ## `serve.py`: sign-in, dashboards with shared statuses, and the console
 
+**Team logins and the front door (December 14, later).** `users.py add console <email>` makes an Indux team login (client `console`, `users.TEAM`): it signs in on `/login` like a client and lands in `/console/`; the console accepts its session (looked up on every request, so sign-out or `disable` ends access at once; the console CSRF token is keyed to it). A team login never opens a client dashboard, a client login never opens the console. `/console/` without a session redirects to `/login?next=/console/` once a team login exists; the admin key form is at `/console/key`. `/logout` also clears a console key cookie. `tracer/private/public.json` (next to `users.json`): `hosts` count as this site in the same-site checks; a request whose `X-Indux-Proxy` matches `proxy_secret` is trusted for the visitor's address (`X-Nf-Client-Connection-Ip`, else the second-last `X-Forwarded-For` entry), so the lockout counts visitors behind the Netlify front door, not Netlify. Tests: `tests/test_team.py`.
+
 `python3 serve.py [--port 8095] [--host 127.0.0.1]` (from `tracer/`). It prints where the dashboards, the sign-in page and the console are, how many logins there are, and whether key links work.
 
 | Route | What it does |

@@ -102,7 +102,9 @@ python3 serve.py                            # then open http://127.0.0.1:8095/co
 
 Since December 14, 2026, each person at a client gets their own login: their email and a password. This is the main way in. The older key links still work, but new clients get logins.
 
-**How a client signs in.** They open the sign-in address (`https://<server name>/login`), type their email and password, and land on their own dashboard. The browser keeps them signed in for 30 days, or until they sign out. A forgotten password is reset by us: the page says "Ask your Indux Pipeline contact to reset it."
+**The Indux team signs in on the same page.** A team login (`python3 tracer/users.py add console <email>`) lands in the console, never on a client dashboard, and a client login never opens the console. The admin key still works at `/console/key`.
+
+**How a client signs in.** They open the sign-in address (today `https://indux-pipeline.netlify.app/login`; on a server `https://<server name>/login`), type their email and password, and land on their own dashboard. The browser keeps them signed in for 30 days, or until they sign out. A forgotten password is reset by us: the page says "Ask your Indux Pipeline contact to reset it."
 
 **Add, reset or turn off a login.** Two ways, and they do the same thing:
 - **The console:** Clients, then the client's card, then **Team logins**. **Add login** takes an email and an optional name. **Reset password** needs two presses. **Disable** and **Enable** turn a login off and on. A new password shows once, with copy buttons. A reload never shows it again.

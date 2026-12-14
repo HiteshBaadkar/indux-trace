@@ -519,7 +519,18 @@ $('#rn-stop').addEventListener('click', async () => {
 });
 
 /* ---- start ---- */
-$('#who-mode').textContent = MODE === 'key' ? 'Admin key' : 'This machine only';
+$('#who-mode').textContent = MODE === 'key' ? 'Indux team' : 'This machine only';
+if (MODE === 'key') {
+  const so = $('#signout'); so.hidden = false;
+  so.addEventListener('click', async () => {
+    so.disabled = true;
+    try {
+      const r = await fetch('/logout', {method: 'POST', credentials: 'same-origin', headers: {Accept: 'application/json'}});
+      const j = r.ok ? await r.json() : null;
+      location.assign((j && j.next) || '/login?out=1');
+    } catch (e) { so.disabled = false; toast('Could not sign out. Check your connection and try again.', true) }
+  });
+}
 $('#who-day').textContent = 'Today ' + new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
 go();
 api('jobs').then(d => { if (d.running) watch(d.running, true) }).catch(() => {});

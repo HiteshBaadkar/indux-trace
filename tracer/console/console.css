@@ -10,6 +10,7 @@ a{color:inherit}h1{font-size:22px;line-height:1.25;margin:0;letter-spacing:-.01e
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:var(--panel);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}.logo{width:150px;height:auto;flex:none}
 .tag{font:600 11px/1 ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--sel);border:1px solid var(--gold);border-radius:6px;padding:6px 8px}
+.top-end{display:flex;align-items:center;gap:12px;min-width:0}.signout{min-height:44px;white-space:nowrap}.btn[hidden]{display:none}
 .who{font:500 12px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);text-align:right;min-width:0;overflow-wrap:anywhere}
 .body{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:calc(100vh - 62px)}
 nav{border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;background:var(--panel)}

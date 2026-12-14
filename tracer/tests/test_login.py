@@ -174,7 +174,7 @@ class Store(unittest.TestCase):
         self.assertTrue(users.authenticate('ana@acme.example', pw))
         with self.assertRaisesRegex(users.UserError, 'already has a login'): users.add('acme', 'ana@acme.example')
         with self.assertRaisesRegex(users.UserError, 'There is no client "nope"'): users.add('nope', 'x@acme.example')
-        for slug in ('login', 'console', '../acme', 'Acme'):
+        for slug in ('login', 'admin', '../acme', 'Acme'):
             with self.subTest(slug=slug), self.assertRaisesRegex(users.UserError, 'not a client name'): users.add(slug, 'x@acme.example')
         with self.assertRaisesRegex(users.UserError, 'not an email address'): users.add('acme', 'not-an-email')
         sid = users.start_session('ana@acme.example')

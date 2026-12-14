@@ -10,16 +10,17 @@ Two reviewers check every fact before a client sees it. The software never sends
 
 ## Open the console
 
-The console is the control panel. Since December 14 everything is hosted on your Mac: it runs in the background and restarts by itself, and a Cloudflare tunnel gives it a public HTTPS address.
+The console is the control panel. Everything is hosted on your Mac (since December 14): it runs in the background and restarts by itself.
 
-1. Get the address. In Terminal, from the `Indux Pipeline` folder:
-   ```
-   python3 deploy/mac/setup.py status
-   ```
-   It prints the public address, for example `https://<words>.trycloudflare.com`. On this Mac you can also use **http://127.0.0.1:8095/console/**.
-2. Open `<address>/console/` and paste the console key. It is in `tracer/private/sign-ins.txt` (private, never committed). The browser remembers you for 30 days.
+1. Open **https://indux-pipeline.netlify.app/login**. Clients use the same page.
+2. Sign in with your admin email and password. They are in `tracer/private/sign-ins.txt` (private, never committed). You land in the console, and the browser keeps you signed in for 30 days. **Sign out** is at the top right.
+3. On this Mac you can also use **http://127.0.0.1:8095/login**.
 
-**It is online only while the Mac is open, awake and on the internet.** Closing the lid takes it offline; it comes back when you open it. Keep it plugged in while you host. The public address changes when the tunnel restarts (after a reboot, for example): run the status command again and send the new address. Stop hosting: `python3 deploy/mac/setup.py stop`. Start again: `python3 deploy/mac/setup.py install`.
+**It is online only while the Mac is open, awake and on the internet.** Closing the lid takes it offline; it comes back when you open it. Keep it plugged in while you host.
+
+If the link stops working after a restart, check it: `python3 deploy/mac/frontdoor.py check`. The Mac's tunnel gets a new address when it restarts, and the Netlify link then needs one redeploy (`python3 deploy/mac/frontdoor.py relink`, a deploy, so it gets your yes first). Stop hosting: `python3 deploy/mac/setup.py stop`. Start again: `python3 deploy/mac/setup.py install`.
+
+Another person on the Indux team gets their own admin login: `python3 tracer/users.py add console <their email> --name "<name>"` (it prints their password once). The admin key still works, at `/console/key`, as a fallback.
 
 It has five pages: Overview, Review, Clients, Statuses and Runs.
 
