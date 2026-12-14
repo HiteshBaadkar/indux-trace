@@ -1,6 +1,6 @@
 # Getting started
 
-One page, in plain words, for running Indux Pipeline week to week. The details are in [README.md](README.md), [HANDOFF.md](HANDOFF.md) and [verify/REVIEW_GUIDE.md](verify/REVIEW_GUIDE.md).
+A short guide, in plain words, for running Indux Pipeline week to week. The details are in [README.md](README.md), [HANDOFF.md](HANDOFF.md) and [verify/REVIEW_GUIDE.md](verify/REVIEW_GUIDE.md).
 
 ## What it does
 
@@ -29,7 +29,7 @@ It has five pages: Overview, Review, Clients, Statuses and Runs.
 1. **Runs:** press **Run week (dry run)**. The first run takes about half an hour. Later runs take a few minutes.
 2. **Overview:** look at data freshness. Green is fine. Amber needs a look. Red is stale or failed. Indiana and North Carolina fail from Dubai: that is expected until the US server.
 3. **Review:** both reviewers work through the queue (below).
-4. **Runs:** pick the client and press **Rebuild client**. Then open **Client dashboard** on the Overview and read it as the client would.
+4. **Runs:** pick the client and press **Rebuild client**. Then open **Client dashboard** on the Overview and read it as the client would. This link works even when the client's own address asks for a sign-in.
 5. Only when a client really gets this week's list: **Run week (deliver)**, then confirm. Tick **Skip the data refresh** if you ran the week earlier today. It records what each client got. It still sends nothing.
 
 News feeds forget old items after a few days. Until the server does it daily, fetch the news on most days. In Terminal, in the `tracer` folder:
@@ -47,6 +47,8 @@ python3 rss_events.py
 
 Two reviews are always required. The form doesn't let anyone change that.
 
+Logins for the client's team come later, once their accounts are cleared (below).
+
 ## Review
 
 Two people check every fact. They never see each other's answers.
@@ -60,29 +62,52 @@ Two people check every fact. They never see each other's answers.
 
 Close the tab when you finish, so the next person on this computer starts blank. Never mark ok on something you did not open. If a site asks for a login or shows a bot check, mark unsure. How to check each kind of claim: [verify/REVIEW_GUIDE.md](verify/REVIEW_GUIDE.md).
 
-## Send a client their dashboard
+## Give a client's team their logins
 
-This needs the US server. Until it exists, no client gets a link.
+Each person at the client gets their own login: their email and a password. This needs the US server. Until it exists, no client gets access.
 
 1. Two reviewers have cleared the client's accounts.
-2. You say yes to the message and the link.
-3. On the server, one line makes the key and prints the link:
-   ```
-   sudo python3 /opt/indux-pipeline/deploy/keys.py add <client>
-   ```
-4. Send the link privately to the client's named contact. It works like a password.
-5. If it leaks, or someone leaves: `keys.py rotate <client>`, then send the new link.
+2. You say yes to the people, the message and the sign-in address.
+3. **Clients:** find the client's card and its **Team logins**. Type the person's email and, if you like, their name. Press **Add login**.
+4. The password shows once, with **Copy password** and **Copy sign-in details**. Copy it now. Nobody can see it again, not even you. Press **Done**.
+5. Send the sign-in address and their email in one message, and the password in a separate one. Send them privately, to that person only.
 
-A draft message is in [deploy/README.md](deploy/README.md), section 4.
+On the server the same works in Terminal. The console's Team logins work there once the console is on ([deploy/README.md](deploy/README.md), section 5).
+```
+sudo -u pipeline python3 /opt/indux-pipeline/tracer/users.py add <client> <email> --name "<their name>"
+```
+
+**Forgot their password:** press **Reset password** twice (or `users.py reset <email>`), then send the new one. A reset signs them out everywhere and lifts any pause on their email.
+
+**Someone leaves:** press **Disable** (or `users.py disable <email>`). They are signed out at once. **Enable** brings the login back.
+
+**Locked out:** five wrong passwords pause sign-in for that email for 15 minutes. They can wait, or you can reset their password.
+
+**Older key links** (one link per client company) still work, but logins are the way in now. Each person has their own password, the team sees who set each status, and you can turn one person off alone. A draft message for the client is in [deploy/README.md](deploy/README.md), section 4.
+
+Never put a password anywhere else: not in a doc, a shared chat or the repo.
+
+## What the client sees
+
+1. **Sign in:** the Indux Pipeline logo, Email, Password and **Sign in**. A wrong password says "That email and password don't match." If they forget it, the page tells them to ask us.
+2. **Their dashboard**, with their company's name and their own name at the top. They stay signed in on that browser for 30 days, or until they sign out.
+3. Three tabs:
+   - **Accounts:** this week's numbers, a search box, a Signals filter, New this week, sort and Export CSV. Click an account to see why now, the people and money at stake, the firms on the plan, the play (with **Copy play**) and the sources. They set a status: Contacted, Meeting, Won or Not a fit. Their team sees it with their name.
+   - **Monday digest:** the same sentences as the Monday email.
+   - **Settings:** their name and email, **Change password** (12 characters or more, not their email), **Sign out**, what we watch for them, their reference customers, how the score works and their team's statuses.
+4. **Sign out** (in the menu under their name, or in Settings) ends the session. The page then says "You are signed out." Pressing Back does not show the accounts again.
+
+They only ever see their own company's dashboard. On a phone, an account opens full screen, with a Back button.
 
 ## Waiting on you
 
 | What | Why |
 |---|---|
-| US server account | Six WARN states, the daily news, the Monday run and every client link need it. Suggested: DigitalOcean, Basic 2 GB, New York, $12 a month. It also needs a name: one under indux.studio (needs DNS access) or a new domain (about $12 a year). Setup steps: [deploy/README.md](deploy/README.md) |
+| US server | Chosen December 14: Google Cloud, project `indux-pipeline` on xperience@indux.studio, made with `deploy/gcp.sh`. It needs a billing account linked first. A proper name later (`pipeline.indux.studio` needs DNS access); until then a temporary `.sslip.io` name. Steps: [deploy/README.md](deploy/README.md) |
 | Contacts provider | Until you pick one, clients bring their own contacts. Apollo's terms likely bar resale. People Data Labs is built for this |
 | Postal address | Every cold email needs one by US law (CAN-SPAM) |
 | SPF and DMARC on indux.studio | So our emails don't land in spam. The records: `Send now/Email DNS records.md` |
 | Deploy approvals | The public page (`tracer-site/dist`), the renamed team preview (`tracer-preview/dist`) and its address, and the server itself |
+| Client logins | Who at each client gets one, and the message that goes with it (draft in [deploy/README.md](deploy/README.md), section 4) |
 
 Nothing is sent, deployed or published without your yes.

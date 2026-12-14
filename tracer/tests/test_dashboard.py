@@ -1,5 +1,6 @@
 """dashboard.py on the fixture run: the inlined data can't close its <script>, only http(s) URLs become links, the digest
-sits in a sandboxed iframe, no dashes, no people. The page's own JavaScript filters are run with Node when it is installed."""
+is drawn in the page from its own sentences (no frame), no dashes, no people. The page's own JavaScript filters are run with
+Node when it is installed. The redesign's own checks (December 14, 2026) are in test_ui.py."""
 import html, json, os, re, shutil, subprocess, sys, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -59,16 +60,21 @@ class Dashboard(unittest.TestCase):
         self.assertNotIn('javascript:', outside.lower())
         self.assertIn('const link=(u,t)=>{const h=okUrl(u);', self.page)
 
-    def test_digest_in_a_sandboxed_iframe(self):
-        m = re.search(r'<iframe ([^>]*)></iframe>', self.page)
-        self.assertIsNotNone(m)
-        attrs = m.group(1)
-        self.assertIn('sandbox=""', attrs, 'no allow-scripts, no allow-same-origin')
-        src = re.search(r'srcdoc="([^"]*)"', attrs).group(1)
-        self.assertNotIn('<', src)
-        digest = (self.box.out() / 'digest.html').read_text(encoding='utf-8')
-        self.assertEqual(html.unescape(src), dashboard.digest_body(digest))
-        self.assertNotIn('<script', html.unescape(src).lower())
+    def test_digest_drawn_in_the_page(self):
+        """no frame: the page carries the digest's sections and sentences as data (read from digest.html's markers) and
+        draws them through esc(); every line is the digest's own line for that account"""
+        self.assertNotIn('<iframe', self.page.lower())
+        dg = self.C['digest']
+        self.assertEqual([s['key'] for s in dg['sections']], ['new'])
+        items = dg['sections'][0]['items']
+        self.assertEqual([i['ein'] for i in items], [a['ein'] for a in self.accounts['accounts']])
+        txt = (self.box.out() / 'digest.txt').read_text(encoding='utf-8').splitlines()
+        for i in items:
+            with self.subTest(ein=i['ein']):
+                self.assertIn(i['line'], txt, 'the line the email says')
+        g = next(i for i in items if i['ein'] == GAMMA)
+        self.assertIn('</script><script>alert(', g['line'], 'kept as text, drawn through esc()')
+        self.assertIn('${nb(esc(it.line))}', self.page)
 
     def test_client_text(self):
         self.assertEqual(support.dashes_in(self.page), [])
@@ -94,7 +100,9 @@ class Dashboard(unittest.TestCase):
         box.run('dashboard.py', 'old')
         page = (box.out('old') / 'dashboard' / 'index.html').read_text(encoding='utf-8')
         self.assertIn('No digest for this run.', page)
-        self.assertEqual(inline_data(page)[1]['client'], 'Old Co')
+        C, D, _ = inline_data(page)
+        self.assertIsNone(C['digest'], 'no digest.html: the Monday digest view says there is none')
+        self.assertEqual(D['client'], 'Old Co')
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js not installed: the page JavaScript checks need it')
     def test_page_javascript_filters(self):

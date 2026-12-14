@@ -20,7 +20,10 @@ RestartSec=5
 TimeoutStopSec=30
 UMask=0077
 
-# serve.py writes statuses to tracer/private/state.db; with TRACER_ADMIN_KEY set, the console also records review
+# serve.py writes statuses, sign-in sessions and failed sign-ins to tracer/private/state.db, and tracer/private/users.json
+# (last sign-in, a person's own new password; the console's Team logins). Logins are made as this user:
+#   sudo -u pipeline python3 /opt/indux-pipeline/tracer/users.py add <client> <email>
+# UMask=0077 keeps both files 600. With TRACER_ADMIN_KEY set, the console also records review
 # verdicts, writes client configs (tracer/clients/) and starts the same jobs as the weekly run (tracer.db, out/, cache/,
 # data/), so it needs the same write access as indux-pipeline-week.service. Without an admin key the console is off.
 NoNewPrivileges=yes

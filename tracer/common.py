@@ -47,6 +47,8 @@ def db():
 # ---- client state: statuses, deliveries, source runs. Kept apart from the graph so tracer.db can always be rebuilt.
 # Client-confidential: lives in tracer/private/ (never committed; the repo is public). Back it up.
 STATE_DB = _env_path('TRACER_STATE_DB', ROOT / 'private' / 'state.db')
+# client logins for the dashboards (users.py): never committed, mode 600 (TRACER_USERS: another file, for tests)
+USERS = _env_path('TRACER_USERS', ROOT / 'private' / 'users.json')
 STATE_SCHEMA = '''
 CREATE TABLE IF NOT EXISTS status(id INTEGER PRIMARY KEY AUTOINCREMENT, client TEXT, ein TEXT, name TEXT, status TEXT,
   by TEXT, at TEXT, note TEXT, source TEXT);
@@ -55,7 +57,13 @@ CREATE TABLE IF NOT EXISTS delivery(client TEXT, run TEXT, ein TEXT, name TEXT, 
   PRIMARY KEY(client, run, ein));
 CREATE TABLE IF NOT EXISTS source_run(id INTEGER PRIMARY KEY AUTOINCREMENT, source TEXT, ran TEXT, ok INTEGER, rows INTEGER,
   newest TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS session(id TEXT PRIMARY KEY, email TEXT, created TEXT, expires TEXT, last_seen TEXT);
+CREATE INDEX IF NOT EXISTS session_email ON session(email);
+CREATE TABLE IF NOT EXISTS login_fail(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, ip TEXT, at REAL);
+CREATE INDEX IF NOT EXISTS login_fail_at ON login_fail(at);
 '''
+# session: client sign-ins (users.py, serve.py). id is the SHA-256 of the cookie's session id, never the id itself.
+# login_fail: failed sign-ins for the lockout (users.locked), kept a day.
 STATUSES = ['New', 'Contacted', 'Meeting', 'Won', 'Not a fit']
 
 def state():

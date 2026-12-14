@@ -7,7 +7,7 @@ Python 3.12 or newer, standard library only. Each script owns one step and can b
 - `private/state.db`: client statuses, delivery history and source runs. **It can't be rebuilt.** Back it up.
 - `private/ledger.csv`: every reviewer verdict. Append-only.
 
-`private/keys.json` holds dashboard and console keys when they aren't set in the environment. The operator console (`console/`, served by `serve.py`) is the team's way to run all of this from a browser.
+`private/keys.json` holds dashboard and console keys when they aren't set in the environment. `private/users.json` holds the client logins (`users.py`, December 14): password hashes only, never a password. Back it up with the rest of `private/`. The operator console (`console/`, served by `serve.py`) is the team's way to run all of this from a browser.
 
 Updated December 14, 2026, from the code. The overview and the to-do list are in `../HANDOFF.md`; the plain-words guide is `../GETTING_STARTED.md`.
 
@@ -76,6 +76,8 @@ Kept apart from the graph so `tracer.db` can always be rebuilt. Client-confident
 | `delivery` | client, run (the day), ein, name, score, rank, kind (`new`, `updated`, `repeat`), events (JSON list of event keys). PK (client, run, ein) | `client_run.py --deliver` |
 | `source_run` | id, source (`News RSS`, `SEC 8-K`, `WARN <ST>`), ran (UTC), ok, rows, newest record date, note | `common.log_source()` from `rss_events.py`, `sec_events.py`, `warn_fetch.py` |
 | `status_import` | client, sha256, file, at, by, rows, imported. PK (client, sha256) | `feedback.py`, so the same file is never imported twice |
+| `session` | id (SHA-256 of the cookie's session id, never the id), email, created, expires (30 days), last_seen | `serve.py` sign-in; `users.py` ends them (reset, disable, remove, a password change) |
+| `login_fail` | id, email, ip, at (epoch seconds). Kept a day | `serve.py`: failed sign-ins and wrong current passwords, for the lockout |
 
 Statuses are `common.STATUSES`: New, Contacted, Meeting, Won, Not a fit.
 
@@ -326,7 +328,7 @@ How to check each kind of claim: `verify/REVIEW_GUIDE.md`.
 
 - Statuses come from the `status` table, latest per account. Statuses dated more than a day after today are ignored, so a replay sees only what was known then.
 - They come from these places:
-  - the dashboard served by `serve.py` (source `dashboard`);
+  - the dashboard served by `serve.py` (source `dashboard`), with the signed-in person's name (else their email) as `by`, or on a key-link dashboard the name or initials typed in Settings, if any;
   - a client dashboard or team preview opened from the console (source `console`), with the same checks;
   - `feedback.py` imports from a CRM or dashboard CSV (source `csv`), on the command line or from the console's Statuses page (dry run first). It maps HubSpot, Salesforce and Pipedrive stages, never imports "New", and never imports the same file twice;
   - a dashboard opened as a file keeps statuses in that browser only (localStorage). They never reach the engine.
@@ -339,41 +341,72 @@ How to check each kind of claim: `verify/REVIEW_GUIDE.md`.
 | `accounts.json` | Dashboard data. Top level: client, product, product_name, slug, generated, preview, per_person, reference_customers, learned_customers, require_reviews, data_as_of (newest record per source), counts, files, accounts. Per account: ein, name, city, state, naics, ticker, people, people_prev, plan_year, plan_begins, funding, medical, firms, leaving, cover, review, score, fit, fit_reasons, sentence, status, status_at, delivery, first_seen, cleared, review_note, unmatched, plan_key, events. Per event: date, effective, type, title, source, url, confidence, key, detail (WARN only) |
 | `review_queue.json` | Same shape, accounts still in review, plus open_keys and blocked |
 | `indux-pipeline-<slug>-<date>.csv` | CRM import (`-preview` added for a preview). Text that a spreadsheet could run as a formula gets a leading apostrophe |
-| `digest.html`, `digest.txt`, `digest.eml` | The Monday digest. One plain sentence per account. `.eml` is a draft (From xperience@indux.studio, To `TO_BE_CONFIRMED`, `X-Unsent: 1`). **Nothing is sent** |
-| `dashboard/index.html` | From `dashboard.py`. One self-contained file. All feed text is escaped, the digest sits in a sandboxed frame |
+| `digest.html`, `digest.txt`, `digest.eml` | The Monday digest. One plain sentence per account. A 600 px email of tables and inline styles, no scripts or images, with dark-mode and phone styles where mail apps support them. An "Open your dashboard" button links to `<address>/<slug>/` (never a key) when the run knows the address: `TRACER_DASHBOARD_URL`, else the address of `TRACER_SIGNIN_URL`, else `https://<PIPELINE_DOMAIN>` (`dashboard_url()`); with none of them there is no button. `.eml` is a draft (From xperience@indux.studio, To `TO_BE_CONFIRMED`, `X-Unsent: 1`). **Nothing is sent** |
+| `dashboard/index.html` | From `dashboard.py`. One self-contained file: system fonts, nothing from the network. All feed text is escaped; the Monday digest tab is drawn from the markers in `digest.html` as plain text (no frame) |
 | `review/` | From `review.py packet` |
 | `preview/` | From `--preview`: the same files for the team, with accounts still in review. Never served to a client |
 | `pilot_report.html`, `.md` | From `pilot_report.py`: weeks, accounts delivered, the funnel, results by signal type, days to first status |
 
 All client-facing text goes through `common.nodash()`, which replaces em and en dashes. "8-K" uses a non-breaking hyphen so it never breaks across lines.
 
-## `serve.py`: dashboards with shared statuses, and the console
+## `serve.py`: sign-in, dashboards with shared statuses, and the console
 
-`python3 serve.py [--port 8095] [--host 127.0.0.1]` (from `tracer/`). It prints where the dashboards and the console are, and whether keys are needed.
+`python3 serve.py [--port 8095] [--host 127.0.0.1]` (from `tracer/`). It prints where the dashboards, the sign-in page and the console are, how many logins there are, and whether key links work.
 
 | Route | What it does |
 |---|---|
 | `GET /<slug>/` | The dashboard from `out/<slug>/dashboard/` |
+| `/login`, `/logout`, `GET /<slug>/api/me`, `POST /<slug>/api/password`, `GET /` | The client sign-in (see Client logins below) |
 | `GET /<slug>/api/status` | `{ein: {status, by, at}}`: the latest status per account |
 | `POST /<slug>/api/status` | JSON `{ein, name, status, by?}`. Saves one status row (source `dashboard`, at = UTC now). Returns `{ok, ein, status, by, at}` |
 | `/console/` | The operator console (below) |
 
-Access:
-- One key per client, from `TRACER_KEYS='when:KEY,gi:KEY'` or `private/keys.json` (`{"when": "KEY"}`). Keys must be 16 characters or more. `console` and `admin` are never client slugs.
-- Opening `/<slug>/?key=KEY` sets an HttpOnly, SameSite=Strict cookie for `/<slug>/` (90 days) and redirects to the clean address. The cookie holds a value derived from the key (HMAC), never the key itself. Every page and the API need it.
-- Only clients with a key are served. With no keys at all, every built dashboard is served without a key, only on 127.0.0.1, and only to requests addressed to this machine (Host 127.0.0.1, localhost or [::1]), so a web page can't reach them through DNS rebinding.
+Access. Who gets into `/<slug>/`:
+- **A signed-in login** for that client (Client logins, below). This is the main way in since December 14.
+- **A key cookie from an older key link.** One key per client, from `TRACER_KEYS='when:KEY,gi:KEY'` or `private/keys.json` (`{"when": "KEY"}`). Keys must be 16 characters or more. Opening `/<slug>/?key=KEY` sets an HttpOnly, SameSite=Strict cookie for `/<slug>/` (90 days) and redirects to the clean address. The cookie holds a value derived from the key (HMAC), never the key itself. A wrong key waits half a second. The page then shows no account menu; instead Settings has an optional "Your name or initials" field, saved with each status set in that browser.
+- **Nobody else, once sign-in is on:** that is, once `private/users.json` exists (even empty) or any client key is set. A visitor with neither is sent to `/login`.
+- **No logins and no keys at all** (a fresh Mac): every built dashboard is served without either, only on 127.0.0.1, and only to requests addressed to this machine (Host 127.0.0.1, localhost or [::1]) that also come from it, so a web page can't reach them through DNS rebinding.
+- `console`, `admin`, `login` and `logout` are never client slugs.
 - A dashboard built from a team preview is never served: 503 "being updated" until `client_run.py` and `dashboard.py` rebuild it for the client.
 
 Checks on a POST:
-- a request from another site is refused (403);
+- a request from another site is refused (403): an Origin of another host, or a `Sec-Fetch-Site` other than same-origin (api/status, api/password, /login and /logout alike);
 - `Content-Type: application/json` (415);
 - a body of 4 KB at most (413);
 - a known status (422);
 - an account that is in the client's `accounts.json` or already has a status (422 otherwise).
 
-Every response sends noindex, `X-Frame-Options: DENY`, no referrer and a strict Content-Security-Policy that allows only the page's own inline scripts, by hash. Keys never appear in the log: it shows paths only.
+Every response sends noindex, `X-Frame-Options: DENY`, no referrer and a strict Content-Security-Policy that allows only the page's own inline scripts, by hash, and nothing from another site (no web fonts: the dashboard, the sign-in page and the console use system fonts). The dashboard page is sent with `Cache-Control: no-store`, so Back after signing out can't show it again. Keys never appear in the log: it shows paths only.
 
-**Before a client gets a link:** run it behind a reverse proxy that serves HTTPS and sets `X-Forwarded-Proto: https`. The cookie is then marked Secure. `deploy/` does this with Caddy.
+**Before a client gets a login or a link:** run it behind a reverse proxy that serves HTTPS and sets `X-Forwarded-Proto: https`. The cookies are then marked Secure. `deploy/` does this with Caddy.
+
+### Client logins (December 14, 2026)
+
+The main way in; key links keep working alongside. One login per person, made with `users.py` (or the console's Clients page, Team logins):
+
+```
+python3 users.py add <client> <email> [--name "Jane Doe"]   # prints the password once, with the sign-in address
+python3 users.py reset <email> | disable <email> | enable <email> | remove <email> | list [<client>]
+```
+
+On the server, run `users.py` as the service's user (`sudo -u pipeline python3 /opt/indux-pipeline/tracer/users.py ...`), so serve.py can still read the file. Run as root, it hands the file to its folder's owner. No restart is needed. `add` and `reset` print the sign-in address, the email and the password once: the address is `https://<domain>/login` from `--domain`, else `TRACER_SIGNIN_URL`, else `PIPELINE_DOMAIN` in `/etc/indux-pipeline/site.env` (`PIPELINE_ETC` moves it), else `http://127.0.0.1:8095/login`.
+
+- **Passwords:** a new or reset password is four groups of five letters and digits joined by hyphens, with no look-alikes (no 0, O, o, 1, l or I), about 115 random bits. A person's own new password: 12 to 200 characters, no space at the start or end, no tabs or line breaks, not their email, not their current one. The 422 error is a plain sentence the page shows as it is.
+- **Reset** gives a new password, ends every session of that person and lifts any pause on their email (not on an address). **Disable** ends their sessions; **enable** turns the login back on. **Remove** moves the login to `removed` and ends its sessions. One email is one login at one client: a second `add` is refused.
+- **Store:** `private/users.json` (`TRACER_USERS`), mode 600, written atomically under a lock file. Each login: email (lowercased), name, client, hash (`pbkdf2_sha256$600000$<salt>$<hash>`, 16-byte salt), created, last_login, disabled. `remove` moves a login to `removed` in the same file. An unknown client slug is refused. Once the file exists (even empty), every dashboard needs a sign-in or a key cookie.
+- **Routes:** `GET /login` (the page), `POST /login` (email, password, next, csrf), `POST /logout` (303 to `/login?out=1`, or 200 JSON with `Accept: application/json`), `GET /<slug>/api/me` (200 `{email, name, client_name, slug}` or 401), `POST /<slug>/api/password` (`{current, new}`: 200, 422 with a plain sentence, 401), `GET /` (your dashboard, else `/login`).
+- **Sessions:** a new random id on every sign-in (`pp_session`, HttpOnly, SameSite=Lax, Path=/, 30 days, Secure behind HTTPS); the `session` table keeps its SHA-256. A session ends 30 days after sign-in; use doesn't extend it. Signing out deletes it on the server. Reset, disable and remove end all of that person's sessions; a password change ends their other sessions and keeps the current one.
+- **Isolation:** a login opens only its own client: any other slug answers 404 (pages and API). Without a session, `/<slug>/` redirects to `/login?next=/<slug>/` (API and other files 401) whether or not the slug exists. After sign-in, `next` is followed only when it is a plain path inside the person's own dashboard.
+- **Brute force:** every failure waits half a second; 5 failures for one email or 20 from one address in 15 minutes pause sign-in for 15 minutes (`users.locked`). The address is the last `X-Forwarded-For` entry when the connection comes from this machine (Caddy). The page never says whether an email has a login; a disabled login reads like a wrong password.
+- **CSRF:** the form carries an HMAC token tied to a pre-login cookie (`pp_login`, Path=/login, SameSite=Strict); every POST passes the same-site checks. The page sends `Referrer-Policy: same-origin` so Chrome posts the form with a real Origin.
+- **Statuses:** set while signed in, `by` is the person's name (else email); the body's `by` is ignored.
+- **Signed out while the page is open** (another tab, a reset, 30 days): the next save answers 401 and the page takes the person to `/login?next=` and back. An old key link opened while signed in to that same dashboard goes straight in.
+- **Logs:** paths only, never a password, a session id or an email (`sign-in ok (client when)`, `sign-in refused ... (from <address>)`).
+- **Console, Team logins** (Clients page, one block per client card): the logins of that client with their last sign-in, **Add login** (email, optional name), **Reset password** (two presses within four seconds), **Disable** and **Enable**. A new or reset password is shown once, with the sign-in address and copy buttons; the server keeps only its hash, so a reload never shows it again. There is no Remove in the console: use `users.py remove`. Through `GET` and `POST /console/api/users`, with the console's CSRF token.
+
+**What the person sees.** The sign-in page: the logo, Email, Password, Show password, Sign in, and "Forgot your password? Ask your Indux Pipeline contact to reset it." A wrong password, a wrong email and a disabled login all read "That email and password don't match." Then their dashboard: a top bar with the logo, their company's name, "Updated" and an account menu (their name and email, Settings, Sign out), and three tabs: Accounts, Monday digest, Settings. Settings starts with Account (name, email, Change password, Sign out), shown only when `api/me` answers 200. After signing out the page says "You are signed out." A key-link dashboard, a dashboard opened as a file and the console's team view show no account menu and no Account section.
+
+Tests: `tests/test_login.py`; where the sign-in meets the dashboard and the console (the QA pass of December 14): `tests/test_integration.py`; the redesigned dashboard and digest email: `tests/test_ui.py`; the guides (no dashes or secrets, `users.py` commands and sign-in numbers that match the code): `tests/test_docs.py`.
 
 ## The operator console (`/console/`, December 14, 2026)
 
@@ -390,7 +423,7 @@ The team's control panel in the browser, instead of the command line. Internal o
 |---|---|
 | Overview | Per client: cleared for the client, new to them, in review, hidden (Won or Not a fit), the status funnel, last run and last recorded delivery. Links to the client dashboard, team preview, digest and pilot report when built. Data freshness per source in green, amber or red by `run_week.py`'s rules (amber from 75% of a limit), with a plain reason for each failure. The newest health report and its warnings |
 | Review | The blind queue (see the review gate). Pick a client, type a reviewer name, load the queue. Each card shows the claim, what the client reads, the source link and what ok means. Shows "N of M done by you". The name lives in that browser tab only, and changing it hides the queue at once. "Rebuild this client" runs `client_run.py` and `dashboard.py` and reports how many accounts are now cleared |
-| Clients | Each config in plain words, New and Edit (see Client config) |
+| Clients | Each config in plain words, New and Edit (see Client config), and each client's Team logins (see Client logins) |
 | Statuses | The latest status per account, and CRM import through `feedback.py`. A dry run is required: the server accepts a confirm only for the same file (by SHA-256), from the same session, within an hour |
 | Runs | Refresh data (the three fetches), Rebuild graph, Run week (dry run) and Run week (deliver, after a confirm step), the last two with "Skip the data refresh" (`--no-fetch`). Per client: Rebuild client, Team preview, Pilot report. One job at a time, with a live log, its exit status and the last 10 runs |
 
@@ -398,9 +431,9 @@ The team's control panel in the browser, instead of the command line. Internal o
 
 **Security.** Every POST must come from this site (Origin and Sec-Fetch-Site) and carry the session's CSRF token (`X-CSRF-Token`, from a meta tag in the page). JSON bodies up to 64 KB, CSV uploads up to 2 MB. Data requests from another page (another port of the same machine counts as the same site) get 403. Slugs are checked and only listed files under `out/<slug>/` can be opened (`OUT_FILES`), so no path traversal. Every value from the server is escaped before it reaches the page, and only http(s) links become links.
 
-**API** (JSON, under `/console/`): GET `api/overview`, `api/review?client=&reviewer=`, `api/clients`, `api/statuses?client=`, `api/jobs`, `api/jobs/<id>?since=<byte offset>`; POST `api/review`, `api/clients`, `api/jobs`, `api/jobs/stop`, and `api/statuses/import?client=&name=&by=&dry=1|0&sha=` with the CSV as a `text/csv` body. Files: `/console/out/<slug>/` `dashboard/`, `preview/dashboard/`, `digest.html`, `preview/digest.html`, `pilot_report.html`, and `/console/health` (the newest health report). A client dashboard opened from the console reads and sets statuses through its own `api/status` there, with the client dashboard's checks, saved as source `console`.
+**API** (JSON, under `/console/`): GET `api/overview`, `api/review?client=&reviewer=`, `api/clients`, `api/users`, `api/statuses?client=`, `api/jobs`, `api/jobs/<id>?since=<byte offset>`; POST `api/review`, `api/clients`, `api/users` (`{action: add|reset|disable|enable, client?, email, name?}`), `api/jobs`, `api/jobs/stop`, and `api/statuses/import?client=&name=&by=&dry=1|0&sha=` with the CSV as a `text/csv` body. Files: `/console/out/<slug>/` `dashboard/`, `preview/dashboard/`, `digest.html`, `preview/digest.html`, `pilot_report.html`, and `/console/health` (the newest health report). A client dashboard opened from the console reads and sets statuses through its own `api/status` there, with the client dashboard's checks, saved as source `console`.
 
-Tests: `tests/test_console.py`. The server kit doesn't set the console up yet: see Known issues in `../HANDOFF.md`.
+Tests: `tests/test_console.py`. On the server the console stays off until `deploy/keys.py admin` gives it a key (`../deploy/README.md`, section 5). Its limits there: Known issues in `../HANDOFF.md`.
 
 ## `run_week.py` and the health report
 

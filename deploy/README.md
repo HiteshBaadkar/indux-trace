@@ -1,15 +1,15 @@
 # Running Indux Pipeline on a US server
 
-Everything here sets up one small US Linux server that runs the weekly pipeline and serves each client's dashboard over HTTPS. The owner's part is to create the server account, point one DNS name at it and run one script. Nothing here creates accounts, buys anything, sends anything or makes a client key by itself.
+Everything here sets up one small US Linux server that runs the weekly pipeline and serves each client's dashboard over HTTPS. The owner's part is to create the server account, point one DNS name at it and run one script. Nothing here creates accounts, buys anything, sends anything or makes a client login or key by itself.
 
-Written December 13, 2026; updated December 14 for the operator console (section 5). The engine itself is described in [../README.md](../README.md) and [../tracer/HANDOFF.md](../tracer/HANDOFF.md), the weekly routine in [../GETTING_STARTED.md](../GETTING_STARTED.md).
+Written December 13, 2026; updated December 14 for the operator console (section 5) and client logins (Step 7, sections 4, 6, 7 and 9). The engine itself is described in [../README.md](../README.md) and [../tracer/HANDOFF.md](../tracer/HANDOFF.md), the weekly routine in [../GETTING_STARTED.md](../GETTING_STARTED.md).
 
 ## What runs on the server
 
 | Piece | What it does | When |
 |---|---|---|
 | Caddy | HTTPS for `https://<name>/`, certificate from Let's Encrypt, plain HTTP sent on to HTTPS. Forwards everything to serve.py | Always |
-| `indux-pipeline-serve` | `tracer/serve.py` on `127.0.0.1:8095` only: the client dashboards, and the team console once it has an admin key. Keys from `/etc/indux-pipeline/keys.env` | Always |
+| `indux-pipeline-serve` | `tracer/serve.py` on `127.0.0.1:8095` only: the client sign-in and dashboards, and the team console once it has an admin key. Logins in `tracer/private/users.json`; keys from `/etc/indux-pipeline/keys.env` | Always |
 | `indux-pipeline-week.timer` | `tracer/run_week.py`: fetch, build the graph, rank each client, dashboards, review packets, health report | Mondays 06:00 New York time |
 | `indux-pipeline-news.timer` | `tracer/rss_events.py`: feeds keep only their newest items, so news is fetched daily | Daily 18:00 New York time |
 | `indux-pipeline-backup.timer` | `deploy/backup.sh`: `tracer/private/` and the client configs to a dated tarball, kept 8 weeks | Daily 05:30 New York time |
@@ -38,11 +38,23 @@ Sources: digitalocean.com/pricing/droplets and aws.amazon.com/lightsail/pricing 
 
 **Recommended: DigitalOcean, Basic 2 GB, New York region, $12 a month.** The plainest console of the three for a first server, and its optional backups add a copy off the server's own disk. Vultr is the same size for $2 less if price matters more. 1 vCPU is enough: the first run's half hour is spent waiting on the SEC search, not computing.
 
+**Chosen December 14: Google Cloud**, on the xperience@indux.studio account, project `indux-pipeline` (Hitesh: "host this on the Indux server on google"). `deploy/gcp.sh` makes the server and runs the setup from the Mac:
+
+```bash
+gcloud auth login                       # as xperience@indux.studio; the project needs a billing account linked
+gcloud config set project indux-pipeline
+bash deploy/gcp.sh create               # e2-small (2 GB), Ubuntu 24.04, 20 GB disk, us-east4 (Virginia), a fixed address, ports 80 and 443
+bash deploy/gcp.sh setup                # clones the repo on it and runs setup.sh (steps 3 and 4 below)
+bash deploy/gcp.sh name                 # the address and the temporary name
+```
+
+About $18 a month at Google's list prices (the VM, the disk and the fixed IPv4), before any free credit. Until a real name points at the server, it is reached at `<address with dashes>.sslip.io` (a public service that answers any such name with that address), so HTTPS works without a DNS change. Once `pipeline.indux.studio` (or another name) has an A record to the address: `bash deploy/gcp.sh setup pipeline.indux.studio`.
+
 Note: a state's WARN site may still refuse traffic from a cloud server. The reader then stops (`Blocked`), the state is skipped, and the health report shows it. Never work around a block.
 
 ## 2. Before the first setup (Hitesh's yes)
 
-1. **Everything is pushed** (the console and these docs included, December 14). The server clones the public repo, so it only gets what is pushed. Nothing in this folder holds a key or secret.
+1. **Everything is pushed.** The server clones the public repo, so it only gets what is pushed. On the Mac, `git status` should show nothing left to commit, and the client logins (`tracer/users.py`, December 14) must be in the push. Nothing in this folder holds a key, secret or password.
 2. **Pick the server's name.** Either a name under indux.studio (for example `pipeline.indux.studio`, which needs access to indux.studio's DNS), or a new domain (about $12 a year). This is Hitesh's call. Below, `pipeline.example.com` stands for the name chosen.
 
 ## 3. The owner's steps
@@ -67,9 +79,11 @@ On Lightsail you log in as `ubuntu`: put `sudo` before the last two commands. Th
 
 If it warns about `/usr/share/dict/words`: `rss_events.py` uses that word list to reject one-word company names that are ordinary words. Ubuntu may not ship it, and without it news headlines match more loosely than on the Mac. To match the Mac: `sudo apt-get install -y wamerican` (Ubuntu's word list, no code), or rerun the setup with `--with-wordlist`. This is the one package beyond python3 and Caddy, so it is off unless asked for.
 
-**Step 4. Check HTTPS.** Open `https://pipeline.example.com/` in a browser. "Misdirected request" (no client key yet) or "Not found" means Caddy has its certificate and serve.py answers. If the browser can't connect, wait for DNS and watch Caddy with `journalctl -u caddy -f`.
+**Step 4. Check HTTPS.** Open `https://pipeline.example.com/` in a browser. "Misdirected request" (no login or key yet), "Not found" or the sign-in page means Caddy has its certificate and serve.py answers. If the browser can't connect, wait for DNS and watch Caddy with `journalctl -u caddy -f`.
 
-**Step 5. Bring the Mac's data over (once, before the first weekly run).** `tracer/private/` (client statuses, deliveries, source history, the review ledger) can't be rebuilt, and `tracer.db` holds stored news items and SEC events that can't all be fetched again. On the Mac, from the repo root:
+**Step 5. Bring the Mac's data over (once, before the first weekly run).** `tracer/private/` (client statuses, deliveries, source history, the review ledger, client logins) can't be rebuilt, and `tracer.db` holds stored news items and SEC events that can't all be fetched again.
+
+First clean it: the backup takes every file in `tracer/private/`. On the Mac, `cd tracer && python3 users.py list` shows the logins. Remove any test or demo login (`python3 users.py remove <email>`), and move any note that holds a password (such as `demo-login.txt`) to the Trash. Then, from the repo root:
 
 ```bash
 PIPELINE_BACKUPS=~/Desktop bash deploy/backup.sh
@@ -95,25 +109,37 @@ cat /opt/indux-pipeline/tracer/out/health_$(date +%F).md
 
 Check that Indiana and North Carolina answer now that the run is in the US.
 
-**Step 7. A client's key and link** (one line; it restarts serve.py and prints the link):
+**Step 7. A login for each person at the client** (no restart needed; it prints the password once):
 
 ```bash
-sudo python3 /opt/indux-pipeline/deploy/keys.py add when
+sudo -u pipeline python3 /opt/indux-pipeline/tracer/users.py add when jane@example.com --name "Jane Doe"
 ```
 
-`when` is the client's config name (`tracer/clients/when.json`). Other commands: `link when` prints the link again, `rotate when` makes a new key (the old link and its cookies stop working), `remove when` ends access, `list` shows which clients have a key (never the keys).
+`when` is the client's config name (`tracer/clients/when.json`); an unknown name is refused. Run it as `pipeline` (the `sudo -u pipeline` part), so the logins file stays the service's own: `tracer/private/users.json`, mode 600, backed up daily with the rest of `tracer/private/`. Other commands, all as `pipeline`: `reset <email>` (a new password, printed once; their sign-ins end), `disable <email>` and `enable <email>`, `remove <email>` (moved to a "removed" list in the same file, never deleted), `list [client]` (never shows passwords or hashes). The console does the same on its Clients page (Team logins), once it is on (section 5). The sign-in address printed is `https://<PIPELINE_DOMAIN>/login`, from `site.env`.
 
-## 4. Sending a client their link
+Older key links still work (`sudo python3 /opt/indux-pipeline/deploy/keys.py add when` makes one and restarts serve.py; `link`, `rotate`, `remove`, `list` as before), but logins are now the way in: each person has their own password, sees their own name next to the statuses they set, and can be turned off alone.
+
+**Step 8. The digest's dashboard button.** Add one line to `/etc/indux-pipeline/run.env` (setup.sh keeps that file):
+
+```bash
+echo 'TRACER_DASHBOARD_URL=https://pipeline.example.com' | sudo tee -a /etc/indux-pipeline/run.env
+```
+
+The Monday digest then carries an "Open your dashboard" button to `https://pipeline.example.com/<client>/`, which asks for the sign-in. The link never holds a key. Without the line the digest has no button, because the weekly run doesn't read `site.env`. A client rebuilt from the console still gets no button (the serve unit reads only `keys.env`): see Known issues in [../HANDOFF.md](../HANDOFF.md).
+
+## 4. Giving a client access
 
 Only with Hitesh's yes, as for every client message, and only once the client's accounts have been cleared by two reviewers. serve.py never shows a team preview: a dashboard built from one answers "being updated" until the client run rebuilds it.
 
-- Send the link privately to the client's named contact. It works like a password: anyone holding it sees that client's dashboard.
-- One link per client company. Their team members each open the same link once per browser. It sets a cookie for 90 days and the address bar then shows the plain address, so the key is not left on screen.
-- Statuses the team sets (Contacted, Meeting, Won, Not a fit) are shared by everyone on that link and saved in `tracer/private/state.db`. The next weekly run learns from them.
-- If the link is forwarded outside the client, or someone leaves: `keys.py rotate <client>` and send the new link.
+- One login per person (Step 7, or the console's Clients page, Team logins). Send each person the sign-in address, their email and their password privately, the password in a separate message if you can. They can change it once signed in (Settings, Account): 12 characters or more, not their email.
+- Signing in keeps them signed in on that browser for 30 days, or until they sign out. Five wrong passwords for one email (or twenty from one network) pause sign-in for 15 minutes; the page never says whether an email has a login.
+- Forgotten password: `users.py reset <email>` (or Reset password in the console, pressed twice) and send the new one. A reset also lifts a pause on that email. Someone leaves: `users.py disable <email>` (or Disable); their sign-ins end at once.
+- Statuses the team sets (Contacted, Meeting, Won, Not a fit) are shared by everyone at that client and saved in `tracer/private/state.db`, with the person's name. The next weekly run learns from them.
+- A person signed in for one client never sees another client's dashboard: any other address answers "Not found".
+- What they see: the sign-in page (Email, Password, "Forgot your password? Ask your Indux Pipeline contact to reset it."), then their dashboard with three tabs: Accounts, Monday digest and Settings. Their name sits in a menu at the top, with Settings and Sign out. After signing out the page says "You are signed out", and Back doesn't show the accounts again.
 - When the first client really receives the digest, turn deliveries on: edit `/etc/indux-pipeline/run.env` so the line reads `RUN_WEEK_FLAGS=` (empty). Until then the weekly run uses `--dry-run` and records nothing as delivered.
 
-A draft for Hitesh to approve or change: "Here is your Indux Pipeline dashboard: <link>. Please keep it inside your team, as anyone with the link can open it. Open it once in each browser you use and it will remember you for 90 days."
+A draft for Hitesh to approve or change: "Here is your Indux Pipeline dashboard: https://<name>/login. Sign in with this email address; your password comes in a separate message. You can change it once signed in, under Settings."
 
 ## 5. The console on the server
 
@@ -123,7 +149,9 @@ The team console (`/console/`, [../tracer/HANDOFF.md](../tracer/HANDOFF.md)) is 
 sudo python3 /opt/indux-pipeline/deploy/keys.py admin           # makes the key, restarts serve.py, prints the key once
 ```
 
-Keep the key in a password manager. Open `https://pipeline.example.com/console/` and paste it into the sign-in page (the browser can save it). `keys.py admin` shows it again; `keys.py admin-rotate` replaces it and ends every console sign-in. Never use a client's key, and never send the admin key to a client. `keys.py list` shows whether the console is on.
+Keep the key in a password manager. Open `https://pipeline.example.com/console/` and paste it into the sign-in page (the browser can save it). `keys.py admin` shows the key again; `keys.py admin-rotate` replaces it and ends every console sign-in. Never use a client's key, and never send the admin key to a client. `keys.py list` shows whether the console is on.
+
+With the console on, the Clients page has **Team logins** for each client: Add login, Reset password (two presses), Disable and Enable. A new password shows once, with the sign-in address `https://pipeline.example.com/login`, and a reload never shows it again. Removing a login is only on the command line (`users.py remove`).
 
 What the kit does for it:
 - the serve service may write the app folder, like the weekly run, because console jobs rebuild `tracer.db`, `out/` and the client configs. Without an admin key the console is off, so nothing writes there through it;
@@ -157,7 +185,7 @@ sudo bash /opt/indux-pipeline/deploy/restore.sh /var/backups/indux-pipeline/priv
 
 It checks the tarball (only plain files directly under `private/` and client configs under `clients/`, a `state.db` that passes SQLite's integrity check), refuses while a weekly run, news fetch or backup is running, stops the dashboards and timers, moves the current `tracer/private/` aside to `/var/backups/indux-pipeline/replaced-<time>/private` (nothing is deleted), puts the backup in place with the right owner and modes (a client config that differs is moved aside to `replaced-<time>/clients/` first; configs not in the backup stay), and starts everything again. On a new server: run the setup first, copy the tarball up with `scp`, then restore.
 
-Client keys are not in the backup (they live in `/etc/indux-pipeline/keys.env`, root only). If the server is lost, make new keys on the new one and send each client a new link.
+Client logins are in the backup (`tracer/private/users.json`: password hashes only), and so are their sessions (`state.db`). A restore brings both back, so nobody needs a new password. Keep the tarballs private: they hold the hashes. Client keys are not in the backup (they live in `/etc/indux-pipeline/keys.env`, root only). If the server is lost, make new keys on the new one and send each key-link client a new link.
 
 ## 7. Day to day
 
@@ -166,7 +194,11 @@ Client keys are not in the backup (they live in `/etc/indux-pipeline/keys.env`, 
 | When do the jobs run next | `systemctl list-timers 'indux-pipeline-*'` |
 | Did the last weekly run work | `systemctl status indux-pipeline-week` and `journalctl -u indux-pipeline-week -n 100` |
 | This week's health report | `ls /opt/indux-pipeline/tracer/out/health_*.md` then `cat` the newest |
-| Dashboard log | `journalctl -u indux-pipeline-serve -n 50` (paths only, never a key) |
+| Dashboard log | `journalctl -u indux-pipeline-serve -n 50` (paths only, never a key, password, session id or email; sign-ins show as `sign-in ok (client when)` or `sign-in refused`, with the address) |
+| Who has a login | `sudo -u pipeline python3 /opt/indux-pipeline/tracer/users.py list` (add a client name to narrow it). Never shows passwords or hashes |
+| A login for a new person | `sudo -u pipeline python3 /opt/indux-pipeline/tracer/users.py add <client> <email> --name "<their name>"` (prints the password once) |
+| Forgotten password, or locked out | `sudo -u pipeline python3 /opt/indux-pipeline/tracer/users.py reset <email>` (a new password, printed once; their sign-ins end; a pause on that email lifts) |
+| Someone leaves | `sudo -u pipeline python3 /opt/indux-pipeline/tracer/users.py disable <email>` (their sign-ins end at once; `enable` undoes it) |
 | HTTPS log | `/var/log/caddy/pipeline-access.log` (query strings removed) and `journalctl -u caddy` |
 | Any engine command by hand | `cd /opt/indux-pipeline/tracer && sudo -u pipeline python3 client_run.py when --preview` |
 | Record a reviewer's sheet | `cd /opt/indux-pipeline/tracer && sudo -u pipeline python3 review.py record /tmp/verdicts_A.csv --reviewer A` (copy the CSV to `/tmp` first and make it readable) |
@@ -192,10 +224,14 @@ Any source whose last run failed is flagged too. The rules live in `SOURCES` and
 ## 9. Security notes
 
 - serve.py listens on `127.0.0.1` only. The public only reaches Caddy (ports 80 and 443) and SSH. If the provider offers a cloud firewall, allow 22, 80 and 443 and nothing else.
-- The key travels once in the link (`?key=`). serve.py swaps it for a cookie and redirects to the plain address, and its log shows paths only. Both of Caddy's logs drop every query string and the Referer header; Caddy logs cookies as REDACTED by default.
-- Behind Caddy the cookie is marked Secure (Caddy sends `X-Forwarded-Proto: https`), and the browser is told to use HTTPS for a year.
-- Rate limiting: Caddy's standard build has none (the `rate_limit` directive needs a third-party module and a custom build, which this setup avoids). Keys are 32 random characters, so guessing one is hopeless, and wrong keys get 401 and show in the access log.
-- With no key in `keys.env` (no client key and no admin key), serve.py answers nothing that comes through Caddy (421).
+- Older key links: the key travels once in the link (`?key=`). serve.py swaps it for a cookie and redirects to the plain address, and its log shows paths only. Both of Caddy's logs drop every query string and the Referer header; Caddy logs cookies as REDACTED by default.
+- Behind Caddy every cookie is marked Secure (Caddy sends `X-Forwarded-Proto: https`), and the browser is told to use HTTPS for a year.
+- Rate limiting: Caddy's standard build has none (the `rate_limit` directive needs a third-party module and a custom build, which this setup avoids). serve.py paces sign-ins itself (below). Keys are 32 random characters, so guessing one is hopeless; a wrong key waits half a second, gets 401 and shows in the access log.
+- With no key in `keys.env` (no client key and no admin key) and no `tracer/private/users.json`, serve.py answers nothing that comes through Caddy (421). Once a login exists, every dashboard needs a sign-in (or an older key link).
+- Client sign-in, the hashing: passwords are stored only as PBKDF2-SHA256 hashes (600,000 iterations, a random 16-byte salt each). A password is shown once, when it is made or reset, and never again.
+- Client sign-in, the lockout: every failed sign-in waits half a second; five failures for one email, or twenty from one address (Caddy's `X-Forwarded-For`), within 15 minutes pause sign-in for 15 minutes. The page never says whether an email has a login, and a disabled login reads like a wrong password. Anyone who knows an email can pause it this way: that is the design, and a reset lifts it.
+- Client sign-in, the sessions: each sign-in gets a new random session id in an HttpOnly, SameSite=Lax, Secure cookie, and the server keeps only its SHA-256 (in `state.db`). A session lasts 30 days from sign-in. Signing out ends it on the server. Reset, disable and remove end all of that person's sessions; a password change ends their other ones.
+- Client sign-in, the rest: a person reaches only their own client's dashboard (any other answers 404). The sign-in form carries a CSRF token tied to a cookie, and every POST must come from the site itself. The dashboard page is never cached, so Back after signing out asks for the sign-in again. No page loads anything from another site. serve.py's log never shows a password, a session id or an email.
 - The console needs its own admin key (section 5). With client keys but no admin key it is off (403). It sets its own cookie for `/console/` (30 days) holding a signed session id, never the key, and waits half a second after a wrong key.
 - `keys.env` is root only (600). Never put a key in the repo (it is public), a chat or a ticket.
 
@@ -204,16 +240,19 @@ Any source whose last run failed is flagged too. The rules live in `SOURCES` and
 | File | What it is |
 |---|---|
 | `setup.sh` | Sets up or updates the server (above) |
+| `gcp.sh` | Google Cloud: makes the VM, fixed address and firewall rule, then runs `setup.sh` on it over `gcloud compute ssh` |
 | `Caddyfile` | HTTPS reverse proxy, query-free logs. `setup.sh` fills in the server name |
 | `systemd/` | The serve service, and the week, news and backup services with their timers |
 | `keys.env.template` | What `/etc/indux-pipeline/keys.env` starts as: instructions, no keys |
-| `keys.py` | Make, show, rotate or remove a client key and print the link; `admin` and `admin-rotate` for the console's key |
+| `keys.py` | Make, show, rotate or remove a client key and print the link; `admin` and `admin-rotate` for the console's key. Client logins are made with `tracer/users.py` instead (section 3, Step 7) |
 | `backup.sh`, `restore.sh` | The `tracer/private/` and client config backup, and its restore |
 
 ## What was tested, and what wasn't
 
-Tested on the Mac on December 13, 2026: `bash -n` on every script; the unit files parse and use only known settings; `keys.py` add, link, list, rotate and remove on a scratch folder, then serve.py on 127.0.0.1 with the key it made: the documented link gives 303 with a Secure, HttpOnly cookie (with Caddy's `X-Forwarded-Proto` header), the dashboard and API answer 200 with the cookie, a wrong key 401, another client 404, a status update from the site's own address passes the same-site check and one from another site gets 403, the old key and cookie stop working after `rotate`, and with no keys left a request for the public name gets 421; serve.py's log held no key. `backup.sh` and `restore.sh` ran on a scratch copy (a path with a space, a same-day rerun, the 8-week cleanup leaving other files alone, and three hostile tarballs refused). The full test suite passed.
+Tested on the Mac on December 13, 2026, for the key links: `bash -n` on every script; the unit files parse and use only known settings; `keys.py` add, link, list, rotate and remove on a scratch folder, then serve.py on 127.0.0.1 with the key it made: the documented link gives 303 with a Secure, HttpOnly cookie (with Caddy's `X-Forwarded-Proto` header), the dashboard and API answer 200 with the cookie, a wrong key 401, another client 404, a status update from the site's own address passes the same-site check and one from another site gets 403, the old key and cookie stop working after `rotate`, and with no keys left a request for the public name gets 421; serve.py's log held no key. `backup.sh` and `restore.sh` ran on a scratch copy (a path with a space, a same-day rerun, the 8-week cleanup leaving other files alone, and three hostile tarballs refused). The full test suite passed.
 
 December 14, for the console: `keys.py admin`, `admin-rotate`, `list` and the refusal of `add admin` on a scratch folder; `backup.sh` and `restore.sh` with client configs on a scratch copy (a changed config moved aside and put back, an unchanged one left, a config not in the backup kept); a console job refused while `cache/.engine.lock` is held (the test suite). The Caddyfile's console matcher and the serve unit's wider write access could not be checked here (no Caddy or systemd on the Mac); `setup.sh` validates both on the server.
+
+December 14, for client logins: `users.py` add, reset, disable, enable, remove and list on a scratch folder; then serve.py on 127.0.0.1 in real Chrome (headless, Chrome 158) on copies of the When data and a second client: sign-in, wrong password, the lockout, per-client isolation, sign-out and Back, password change, the console's Team logins, phone width, and a log with no password, session id or email. A QA pass then ran 360 checks in Chrome, including raw HTTP attacks (CSRF, hostile `next=` values, other clients' addresses) and hostile data, and fixed 17 problems. The full suite passed (322 tests). Caddy's `X-Forwarded-For` was sent by hand in the tests, not by a real Caddy.
 
 Not tested here: there is no Linux, systemd or Caddy on the Mac. `setup.sh` covers that on the server itself: it runs `systemd-analyze verify` on the units, `caddy validate` on the Caddyfile before Caddy reloads, and the offline test suite under the server's Python 3.12 before anything starts.

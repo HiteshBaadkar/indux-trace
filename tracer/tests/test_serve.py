@@ -87,7 +87,13 @@ class Server(unittest.TestCase):
 
     # ---- access ----
     def test_401_without_the_key(self):
-        for method, path in [('GET', '/testco/'), ('GET', '/testco/index.html'), ('GET', '/testco/api/status'), ('GET', '/testco/favicon.svg')]:
+        """no key cookie and no sign-in: the page goes to the sign-in page (since December 14), the API and files get 401"""
+        for path, nxt in [('/testco/', '%2Ftestco%2F'), ('/testco/index.html', '%2Ftestco%2Findex.html'), ('/testco', '%2Ftestco%2F')]:
+            with self.subTest(path=path):
+                st, h, body = self.request('GET', path)
+                self.assertEqual((st, h['Location']), (303, f'/login?next={nxt}'))
+                self.assertNotIn(b'<html', body.lower())
+        for method, path in [('GET', '/testco/api/status'), ('GET', '/testco/favicon.svg')]:
             with self.subTest(path=path):
                 st, h, body = self.request(method, path)
                 self.assertEqual(st, 401)
@@ -132,20 +138,24 @@ class Server(unittest.TestCase):
         self.assertEqual((st, h['Location']), (301, '/testco/'))
 
     def test_cookie_is_per_client(self):
+        """testco's cookie never opens otherco: with it the other dashboard is 404; a copied token is no cookie at all"""
         token = self.cookie.split('=', 1)[1]
-        for cookie in (self.cookie, f'pk_otherco={token}', f'pk_otherco={token}; {self.cookie}'):
+        for cookie, want in ((self.cookie, 404), (f'pk_otherco={token}', 303), (f'pk_otherco={token}; {self.cookie}', 404)):
             with self.subTest(cookie=cookie):
-                st, _, _ = self.request('GET', '/otherco/', cookie=cookie)
-                self.assertEqual(st, 401)
+                st, _, body = self.request('GET', '/otherco/', cookie=cookie)
+                self.assertEqual(st, want)
+                self.assertNotIn(b'Other Co', body)
         st, _, _ = self.request('GET', '/otherco/', cookie=self.other_cookie)
         self.assertEqual(st, 200)
 
     def test_only_clients_with_a_key(self):
         """'nokey' has a built dashboard but no key: not served at all"""
-        for path in ('/nokey/', '/nokey/?key=' + KEY, '/missing/', '/'):
+        for path in ('/nokey/', '/nokey/?key=' + KEY, '/missing/'):
             with self.subTest(path=path):
                 st, _, _ = self.request('GET', path, cookie=self.cookie)
                 self.assertEqual(st, 404)
+        st, h, _ = self.request('GET', '/', cookie=self.cookie)
+        self.assertEqual((st, h['Location']), (303, '/testco/'), 'the front door: your own dashboard')
 
     def test_key_never_logged(self):
         self.request('GET', f'/testco/?key={KEY}&x=1')

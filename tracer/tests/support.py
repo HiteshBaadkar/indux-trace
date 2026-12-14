@@ -4,7 +4,7 @@
 
 Import this module before anything from tracer/. common.py reads its settings once, at import, so this module first
 points every setting (TRACER_DB, TRACER_OUT, TRACER_STATE_DB, TRACER_CACHE, TRACER_CLIENTS, TRACER_LEDGER, TRACER_HIST,
-TRACER_TODAY) at a throwaway folder. No test reads or writes the real tracer.db, out/, private/, cache/, the review
+TRACER_USERS, TRACER_TODAY) at a throwaway folder. No test reads or writes the real tracer.db, out/, private/, cache/, the review
 ledger or data/hist, and nothing uses the network.
 
 Sandbox gives each test class its own engine home, and make_graph() writes a tiny graph DB with made-up companies
@@ -64,7 +64,7 @@ if 'common' in sys.modules:
     raise RuntimeError('import support before common: common.py reads its settings once, at import')
 
 SETTINGS = ('TRACER_DB', 'TRACER_OUT', 'TRACER_STATE_DB', 'TRACER_CACHE', 'TRACER_CLIENTS', 'TRACER_LEDGER', 'TRACER_HIST',
-            'TRACER_TODAY', 'TRACER_KEYS', 'TRACER_WARN_STATES', 'TRACER_YEARS', 'TRACER_DOL_RAW')
+            'TRACER_TODAY', 'TRACER_KEYS', 'TRACER_WARN_STATES', 'TRACER_YEARS', 'TRACER_DOL_RAW', 'TRACER_USERS', 'TRACER_SIGNIN_URL')
 
 _session = tempfile.TemporaryDirectory(prefix='tracer-tests-')   # removed when the test run ends
 SESSION = Path(_session.name)
@@ -76,7 +76,7 @@ def settings(base, today=TODAY):
     return {'TRACER_DB': str(base / 'tracer.db'), 'TRACER_OUT': str(base / 'out'),
             'TRACER_STATE_DB': str(base / 'private' / 'state.db'), 'TRACER_CACHE': str(base / 'cache'),
             'TRACER_CLIENTS': str(base / 'clients'), 'TRACER_LEDGER': str(base / 'reviews' / 'ledger.csv'),
-            'TRACER_HIST': str(base / 'hist'), 'TRACER_TODAY': today}
+            'TRACER_HIST': str(base / 'hist'), 'TRACER_USERS': str(base / 'private' / 'users.json'), 'TRACER_TODAY': today}
 
 
 for _k in SETTINGS: os.environ.pop(_k, None)          # nothing from the developer's shell leaks in
@@ -86,7 +86,8 @@ for _p in (PIPE / 'engine', TRACER):                  # tracer/ first: common, c
 
 import common  # noqa: E402
 
-if Path(common.DB) != SESSION / 'session' / 'tracer.db' or Path(common.STATE_DB) != SESSION / 'session' / 'private' / 'state.db':
+if (Path(common.DB) != SESSION / 'session' / 'tracer.db' or Path(common.STATE_DB) != SESSION / 'session' / 'private' / 'state.db'
+        or Path(common.USERS) != SESSION / 'session' / 'private' / 'users.json'):
     raise RuntimeError(f'common.py is not using the test settings (DB {common.DB}); refusing to run')
 
 DASHES = common.DASHES
@@ -235,7 +236,7 @@ class Sandbox:
         s = settings(self.base)
         self.db, self.out_dir, self.state_db = Path(s['TRACER_DB']), Path(s['TRACER_OUT']), Path(s['TRACER_STATE_DB'])
         self.clients, self.ledger, self.cache = Path(s['TRACER_CLIENTS']), Path(s['TRACER_LEDGER']), Path(s['TRACER_CACHE'])
-        self.hist = Path(s['TRACER_HIST'])
+        self.hist, self.users = Path(s['TRACER_HIST']), Path(s['TRACER_USERS'])
         for p in (self.clients, self.cache, self.hist, self.state_db.parent): p.mkdir(parents=True, exist_ok=True)
         if graph: make_graph(self.db)
 

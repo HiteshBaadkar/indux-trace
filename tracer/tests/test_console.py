@@ -234,8 +234,8 @@ class Console(unittest.TestCase):
 
     def test_keys_stay_apart(self):
         """the console's session never opens a client's dashboard, and a client's cookie never opens the console"""
-        st, _, _ = request(self.port, 'GET', '/testco/', cookie=self.cookie)
-        self.assertEqual(st, 401)
+        st, h, _ = request(self.port, 'GET', '/testco/', cookie=self.cookie)
+        self.assertEqual((st, h['Location']), (303, '/login?next=%2Ftestco%2F'), 'the client sign-in page, not the dashboard')
         st, h, _ = request(self.port, 'GET', f'/testco/?key={CLIENT_KEY}')
         client_cookie = h['Set-Cookie'].split(';')[0]
         st, _, _ = request(self.port, 'GET', '/console/', cookie=client_cookie)

@@ -8,14 +8,35 @@
   /console/            the operator console for the Indux team (see "The console" below). 'console' and 'admin' are
                        never client slugs.
 
-Access: one key per client, from env TRACER_KEYS='when:KEY,gi:KEY' or tracer/private/keys.json ({"when": "KEY"}; never
-committed). Opening /<slug>/?key=KEY sets an HttpOnly, SameSite=Strict cookie for /<slug>/ and redirects to the clean URL;
-pages and the API need that cookie (401 otherwise). Only clients with a key are served. With no keys configured every
-built dashboard is served without a key, and only on 127.0.0.1 (any other --host is refused).
+Sign-in (December 14, 2026): the main way in. Logins are made with users.py (tracer/private/users.json) or the console.
+  /login               GET the sign-in page (email and password); POST email, password, next and the form's CSRF token
+                       (tied to a pre-login cookie, pp_login). Success: a new random session id in an HttpOnly, SameSite=Lax
+                       cookie for / (pp_session, 30 days, Secure behind HTTPS); the server keeps its SHA-256 in the state DB
+                       (table session). Then next when it is a plain path inside the user's own dashboard, else /<slug>/.
+                       Every failure waits half a second; 5 failures for one email or 20 from one address in 15 minutes
+                       pause sign-in for 15 minutes; the page never says whether an email has a login.
+  /logout              POST: ends the session on the server, clears the cookie, 303 to /login?out=1 ("You are signed out").
+                       With Accept: application/json, 200 {"ok": true, "next": "/login?out=1"} (from a script).
+  /<slug>/api/me       GET {email, name, client_name, slug} for a signed-in login; 401 otherwise (key links, no keys)
+  /<slug>/api/password POST {current, new}: 200 {ok}, 422 {error: a plain sentence}, 401. New: 12 characters or more, not
+                       the email, not the current one. The person's other sessions end.
+  /                    your dashboard when signed in, else the sign-in page
+  Once users.json exists (or any client key is set), /<slug>/ without a session redirects to /login?next=/<slug>/ (API and
+  other files: 401); a login opens only its own client's dashboard and API (any other slug: 404). A status set while
+  signed in records the person's name (else email) as 'by'. POSTs pass the same same-site checks as api/status.
+  The log never shows a password, a session id or an email.
+
+Legacy key links: one key per client, from env TRACER_KEYS='when:KEY,gi:KEY' or tracer/private/keys.json ({"when": "KEY"};
+never committed). Opening /<slug>/?key=KEY sets an HttpOnly, SameSite=Strict cookie for /<slug>/ and redirects to the clean
+URL; that cookie opens the pages and the API too. A wrong key waits half a second (signed in to that same dashboard, an old
+link goes straight in). With no keys and no logins every built
+dashboard is served without either, and only on 127.0.0.1 (any other --host is refused).
 Run it behind HTTPS (a reverse proxy that sets X-Forwarded-Proto) before giving a client a link: the cookie is then Secure.
 With no keys, only requests addressed to this machine (Host 127.0.0.1, localhost or [::1]) are answered, so a web page can't
 reach the dashboards through DNS rebinding.
-Pages get a Content-Security-Policy that allows only their own inline scripts (by hash), no inline event handlers.
+Pages get a Content-Security-Policy that allows only their own inline scripts (by hash), no inline event handlers, and nothing
+from another site (system fonts only). The dashboard page is sent with Cache-Control: no-store (Back after signing out asks
+again). Every POST passes the same checks: an Origin of this site and a Sec-Fetch-Site of same-origin, when the browser sends them.
 A dashboard built from a team preview (accounts still in review) is never served: 503 until client_run.py and dashboard.py
 rebuild it for the client.
 
@@ -52,7 +73,7 @@ import argparse, base64, contextlib, csv, datetime, hashlib, hmac, html, http.se
 import sqlite3, subprocess, sys, tempfile, threading, time, urllib.parse
 from pathlib import Path
 from common import ROOT, OUT, STATUSES, STATE_DB, state
-import common, dashboard, feedback, review, run_week
+import common, dashboard, feedback, review, run_week, users
 
 try: import fcntl                     # the job lock file; Unix only (elsewhere the lock inside this server still holds)
 except ImportError: fcntl = None
@@ -63,12 +84,12 @@ MAX_BODY = 4096
 LOCAL_HOSTS = {'127.0.0.1', 'localhost', '::1'}
 TYPES = {'.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
          '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.csv': 'text/csv; charset=utf-8', '.txt': 'text/plain; charset=utf-8'}
-CSP = ("default-src 'self'; script-src {scripts}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-       "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; "
-       "form-action 'none'; frame-ancestors 'none'")
+CSP = ("default-src 'self'; script-src {scripts}; style-src 'self' 'unsafe-inline'; font-src 'none'; img-src 'self' data:; "
+       "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")   # nothing from other sites
 INLINE_SCRIPT = re.compile(rb'<script>(.*?)</script>', re.S)
 CONTROL = {c: f'\\x{c:02x}' for c in [*range(32), 127]}      # escaped in the log: a request can't forge lines or terminal codes
-RESERVED = {'console', 'admin'}   # never client slugs: /console/ is the console and 'admin' in the keys is the console's key
+RESERVED = {'console', 'admin', 'login', 'logout'}   # never client slugs: /console/ is the console, 'admin' in the keys is
+                                                    # the console's key, /login and /logout are the sign-in pages
 
 
 def csp_for(body=b''):
@@ -113,7 +134,7 @@ def load_keys():
     keys = {k: v for k, v in _raw_keys().items() if k != 'admin'}
     for slug, key in keys.items():
         if not SLUG.fullmatch(str(slug)): sys.exit(f'bad client slug in keys: {slug!r}')
-        if slug in RESERVED: sys.exit(f'{slug!r} is reserved for the console: give that client another slug')
+        if slug in RESERVED: sys.exit(f'{slug!r} is reserved for the console and the sign-in pages: give that client another slug')
         if not isinstance(key, str) or len(key) < 16: sys.exit(f'the key for {slug} is shorter than 16 characters: use a long random one')
     return keys
 
@@ -537,6 +558,14 @@ def save_client(mode, slug, fields, base_sha=None):
     return 200, dict(ok=True, slug=slug, cfg=cfg, sha=sha(text))
 
 
+def team_logins(signin_url):
+    """every login by client, without hashes, for the Clients page"""
+    rows, removed = users.list_users()
+    out = {}
+    for u in rows: out.setdefault(u['client'], []).append(u)
+    return dict(clients=out, signin_url=signin_url, removed=removed)
+
+
 # ---- statuses ----
 def import_error(e):
     """why feedback.py could not read an upload, in plain words"""
@@ -800,6 +829,105 @@ __ERROR__
 '''
 
 
+# =====================================================================================================================
+# Client sign-in (December 14, 2026): /login, /logout and the session behind /<slug>/. Logins: users.py.
+# =====================================================================================================================
+SESSION_COOKIE = 'pp_session'          # the session id (Path=/, HttpOnly, SameSite=Lax); the server keeps only its SHA-256
+PRELOGIN_COOKIE = 'pp_login'           # ties the sign-in form's CSRF token to this browser (Path=/login, HttpOnly, Strict)
+SESSION_AGE = users.SESSION_DAYS * 86400
+PRELOGIN_AGE = 12 * 3600
+LOGIN_PAUSE = 0.5                      # seconds before answering any failed sign-in (or wrong key link)
+LOGIN_MAX = 4096                       # bytes of form a sign-in may send
+NEXT_MAX = 512
+ACCOUNT_PATHS = {'/', '/login', '/logout', '/favicon.svg'}   # answered by Handler.account, never as a client slug
+
+LOGIN = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="same-origin"><meta name="color-scheme" content="light dark">
+<title>Sign in · __PRODUCT_NAME__</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--ink:#0f1b2d;--muted:#5d6574;--line:#e2e5ea;--edge:#858e9e;--gold:#c99a3b;--sel:#fbf6ea;--bad:#a3302b;--badbg:#fbeaea;--good:#1f7a4d;--goodbg:#e7f4ec;
+--shadow:0 1px 2px rgb(15 27 45/.06),0 10px 30px rgb(15 27 45/.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d121b;--panel:#141b27;--ink:#e8ecf2;--muted:#9aa4b4;--line:#253042;--edge:#6d7a8f;--gold:#e0b45a;--sel:#231f14;--bad:#f08a84;--badbg:#3a1f22;--good:#5cc28f;--goodbg:#14301f;
+--shadow:0 1px 2px rgb(0 0 0/.4),0 10px 30px rgb(0 0 0/.4)}.logo text{fill:#e8ecf2}.logo text+text{fill:#9aa4b4}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);color:var(--ink);
+font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-kerning:normal;padding:32px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
+main{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:28px 24px 24px;position:relative;overflow:hidden}
+main::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--gold)}
+.logo{width:168px;height:auto;display:block;margin:0 0 22px -6px}
+h1{font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0 0 4px;text-wrap:balance}.lede{margin:0 0 20px;color:var(--muted);text-wrap:pretty}
+.msg{border-radius:8px;padding:10px 12px;margin:0 0 16px;font-size:14px;text-wrap:pretty}.msg.err{background:var(--badbg);color:var(--bad)}.msg.ok{background:var(--goodbg);color:var(--good)}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}.f{margin:0 0 16px}
+input[type=email],input[type=password],input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;min-height:48px}
+input:focus-visible{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.show{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:500;font-size:14px;color:var(--muted);cursor:pointer;margin:2px 0 6px}
+.show input{width:18px;height:18px;margin:0;accent-color:var(--ink)}.show input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{width:100%;min-height:48px;border:0;border-radius:8px;background:var(--ink);color:var(--panel);font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;margin-top:6px}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:active{transform:scale(.99)}button[aria-busy=true]{opacity:.7;cursor:progress}
+.help{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.foot{font-size:12.5px;color:var(--muted);text-align:center;max-width:400px;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+</style></head><body><main>
+__LOGO__
+<h1>Sign in</h1>
+<p class="lede">Your team's accounts and signals, every week.</p>
+__MESSAGE__
+<form method="post" action="/login" id="signin">
+<input type="hidden" name="csrf" value="__CSRF__"><input type="hidden" name="next" value="__NEXT__">
+<div class="f"><label for="email">Email</label>
+<input id="email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" required value="__EMAIL__"__FOCUS_EMAIL__></div>
+<div class="f"><label for="password">Password</label>
+<input id="password" name="password" type="password" autocomplete="current-password" maxlength="200" required__FOCUS_PASSWORD__>
+<label class="show"><input type="checkbox" id="show"> Show password</label></div>
+<button type="submit" id="go">Sign in</button>
+</form>
+<p class="help">Forgot your password? Ask your __PRODUCT_NAME__ contact to reset it.</p>
+</main>
+<p class="foot">You stay signed in on this browser for 30 days, or until you sign out.</p>
+<script>(()=>{const p=document.getElementById('password'),s=document.getElementById('show'),f=document.getElementById('signin'),b=document.getElementById('go');
+s.addEventListener('change',()=>{p.type=s.checked?'text':'password'});
+f.addEventListener('submit',()=>{p.type='password';b.setAttribute('aria-busy','true');b.textContent='Signing in'})})();</script>
+</body></html>
+'''
+SIGNIN_TEXT = {   # what the sign-in page says, in plain words; never whether an email has a login
+    'wrong': "That email and password don't match. Check them and try again.",
+    'empty': 'Type your email and your password.',
+    'paused': 'Too many sign-in attempts. For your security, sign-in is paused for 15 minutes. Please try again after that.',
+    'expired': 'This page was open too long, or your browser blocked its cookie. Please sign in again.',
+    'site': 'Please sign in from this page.',
+    'out': 'You are signed out.',
+}
+
+
+def login_page(csrf, next_path='', email='', message='', kind='err'):
+    """the sign-in page: email and password posted to /login with the form's CSRF token; message is one of SIGNIN_TEXT"""
+    note = f'<p class="msg {kind}" role="{"alert" if kind == "err" else "status"}">{html.escape(message)}</p>' if message else ''
+    subs = {'__LOGO__': dashboard.logo_svg(), '__PRODUCT_NAME__': html.escape(common.PRODUCT_NAME), '__MESSAGE__': note,
+            '__CSRF__': html.escape(csrf), '__NEXT__': html.escape(next_path or ''), '__EMAIL__': html.escape(email or ''),
+            '__FOCUS_EMAIL__': '' if email else ' autofocus', '__FOCUS_PASSWORD__': ' autofocus' if email else ''}
+    pat = re.compile('|'.join(map(re.escape, subs)))
+    return pat.sub(lambda m: subs[m.group(0)], LOGIN)
+
+
+def plain_next(nxt):
+    """a next= value worth carrying through the form (checked for real by safe_next once the user is known)"""
+    return nxt if isinstance(nxt, str) and nxt.startswith('/') and len(nxt) <= NEXT_MAX and not users.CONTROL.search(nxt) else ''
+
+
+def safe_next(nxt, slug):
+    """where to go after signing in: next when it is a plain path inside this user's own dashboard, else /<slug>/.
+    Refused: other sites ('//evil', 'https://...'), backslashes, control characters, dot segments, other clients' paths."""
+    home = f'/{slug}/'
+    if not isinstance(nxt, str) or not nxt or len(nxt) > NEXT_MAX or '\\' in nxt or users.CONTROL.search(nxt): return home
+    parts = urllib.parse.urlsplit(nxt)
+    if parts.scheme or parts.netloc or nxt.startswith('//'): return home
+    path = urllib.parse.unquote(parts.path)
+    if ('\\' in path or users.CONTROL.search(path) or not path.startswith(home) or '//' in path
+            or any(s in ('.', '..') for s in path.split('/'))):
+        return home
+    return urllib.parse.quote(path)
+
+
 def console_page(csrf, mode):
     """console/index.html with its styles, script and logo inlined, and this session's CSRF token in a meta tag"""
     subs = {'__CSS__': (CONSOLE / 'console.css').read_text(encoding='utf-8'), '__JS__': (CONSOLE / 'console.js').read_text(encoding='utf-8'),
@@ -861,15 +989,57 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return jar
 
     def forwarded_hosts(self):
-        """Host, plus X-Forwarded-Host when keys are set (behind the HTTPS proxy)"""
+        """Host, plus X-Forwarded-Host when keys or logins are set (behind the HTTPS proxy)"""
         fwd = self.headers.get('X-Forwarded-Host')
-        return {self.headers.get('Host', ''), *([fwd.split(',')[0].strip()] if (self.keys or self.admin) and fwd else [])}
+        return {self.headers.get('Host', ''), *([fwd.split(',')[0].strip()] if (self.admin or self.auth_on()) and fwd else [])}
+
+    # ---- who is asking ----
+    def auth_on(self):
+        """dashboards need a key or a sign-in: client keys are set, or users.json exists (even empty: fail closed)"""
+        return bool(self.keys) or common.USERS.exists()
+
+    def local_peer(self):
+        """the connection itself comes from this machine (the proxy, or a browser here)"""
+        return str((self.client_address or ('',))[0]) in ('127.0.0.1', '::1', '::ffff:127.0.0.1')
+
+    def client_ip(self):
+        """the visitor's address: the last X-Forwarded-For entry when the connection is from this machine (Caddy sets
+        it), else the connection's own address. Used for the sign-in lockout only."""
+        fwd = (self.headers.get('X-Forwarded-For') or '').split(',')[-1].strip()
+        return fwd[:64] if fwd and self.local_peer() else str((self.client_address or ('',))[0])
+
+    def secure(self):
+        return '; Secure' if self.headers.get('X-Forwarded-Proto', '').lower() == 'https' else ''
+
+    def session(self):
+        """(session id, login) for a live session of a login that exists and is on; (None, None) otherwise"""
+        sid = self.cookie_jar().get(SESSION_COOKIE, '')
+        if not sid: return None, None
+        try:
+            email = users.session_email(sid)
+            u = users.active(email) if email else None
+        except (users.UserError, sqlite3.Error) as e:
+            self.log_message('sign-in check failed: %s', type(e).__name__); return None, None
+        return (sid, u) if u else (None, None)
+
+    def key_holder(self):
+        """a client slug whose key cookie this request carries (legacy key links), else None"""
+        jar = self.cookie_jar()
+        for s, k in self.keys.items():
+            if hmac.compare_digest(jar.get(cookie_name(s), '').encode(), token(s, k).encode()): return s
+        return None
+
+    def site_ok(self):
+        """with no keys and no logins, answer only requests addressed to this machine from this machine (421 otherwise)"""
+        if self.auth_on() or (self.local_host() and self.local_peer()): return True
+        self.text(421, 'Misdirected request')
+        return False
 
     # ---- routing ----
     def route(self):
-        """(slug, rest, query) for /<slug>/<rest>, after access checks; None when a response was already sent"""
-        if not self.keys and not self.local_host():
-            self.text(421, 'Misdirected request'); return None          # no keys: answer only requests addressed to this machine
+        """(slug, rest, query, who) for /<slug>/<rest>, after access checks; None when a response was already sent.
+        who: the signed-in login (a dict), 'key' for a legacy key cookie, or None when no keys and no logins are set."""
+        if not self.site_ok(): return None
         parts = urllib.parse.urlsplit(self.path)
         raw = parts.path
         path = urllib.parse.unquote(raw)
@@ -877,32 +1047,51 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.text(400, 'Bad request'); return None
         segs = path.split('/')[1:]
         slug = segs[0] if segs else ''
-        if (not slug or not SLUG.fullmatch(slug) or any(s in ('.', '..') or s.startswith('.') for s in segs[1:])
+        if (not slug or not SLUG.fullmatch(slug) or slug in RESERVED or any(s in ('.', '..') or s.startswith('.') for s in segs[1:])
                 or '' in segs[1:-1]):                                    # no '//' inside a path ('/when//etc/passwd')
             self.text(404, 'Not found'); return None
-        if self.keys and slug not in self.keys or not (OUT / slug / 'dashboard').is_dir():
-            self.text(404, 'Not found'); return None
-        query = urllib.parse.parse_qs(parts.query)
-        if self.keys:
-            key = self.keys[slug]
-            if 'key' in query:
+        rest = '/'.join(segs[1:])
+        query = urllib.parse.parse_qs(parts.query, keep_blank_values=True)
+        who = None
+        if self.auth_on():
+            key = self.keys.get(slug)
+            if key and 'key' in query:                       # a legacy key link: swapped for a cookie, then the clean address
+                if not (OUT / slug / 'dashboard').is_dir(): self.text(404, 'Not found'); return None
                 if hmac.compare_digest(query['key'][0].encode(), key.encode()):
-                    secure = '; Secure' if self.headers.get('X-Forwarded-Proto', '').lower() == 'https' else ''
                     clean = urllib.parse.quote(path) if len(segs) > 1 else f'/{slug}/'
                     self.text(303, 'See other', extra=(
-                        ('Set-Cookie', f'{cookie_name(slug)}={token(slug, key)}; Path=/{slug}/; Max-Age=7776000; HttpOnly; SameSite=Strict{secure}'),
+                        ('Set-Cookie', f'{cookie_name(slug)}={token(slug, key)}; Path=/{slug}/; Max-Age=7776000; HttpOnly; SameSite=Strict{self.secure()}'),
                         ('Location', clean)))
                 else:
-                    self.text(401, 'This link is not valid. Use the link we sent you, or ask us for a new one.')
+                    time.sleep(LOGIN_PAUSE)
+                    _, u = self.session()
+                    if u and u['client'] == slug:            # an old link, but signed in to this dashboard: straight in
+                        self.text(303, 'See other', extra=(('Location', urllib.parse.quote(path) if len(segs) > 1 else f'/{slug}/'),))
+                    else: self.text(401, 'This link is not valid. Use the link we sent you, or ask us for a new one.')
                 return None
-            if not hmac.compare_digest(self.cookie_jar().get(cookie_name(slug), '').encode(), token(slug, key).encode()):
-                self.text(401, 'Open this dashboard from the link we sent you.'); return None
+            _, u = self.session()
+            if u and u['client'] == slug: who = u
+            elif key and hmac.compare_digest(self.cookie_jar().get(cookie_name(slug), '').encode(), token(slug, key).encode()):
+                who = 'key'
+            elif u or self.key_holder():                     # signed in for another client: theirs only
+                self.text(404, 'Not found'); return None
+            else:                                            # nobody yet: the sign-in page (never says whether the slug exists)
+                if rest.startswith('api/'): self.api(401, {'error': 'Signed out: sign in again.'}); return None
+                if self.command in ('GET', 'HEAD') and rest in ('', 'index.html'):
+                    nxt = urllib.parse.quote(f'/{slug}/{rest}')
+                    self.text(303, 'See other', extra=(('Location', f'/login?next={urllib.parse.quote(nxt, safe="")}'),))
+                    return None
+                self.text(401, 'Sign in first.'); return None
+        if not (OUT / slug / 'dashboard').is_dir():
+            if isinstance(who, dict): self.text(404, 'Your dashboard is not ready yet. Please try again later.')
+            else: self.text(404, 'Not found')
+            return None
         if len(segs) == 1:                                   # /when -> /when/ so relative links (api/status, favicon) resolve
             self.text(301, 'Moved', extra=(('Location', f'/{slug}/'),)); return None
         if run_kind(slug) == 'preview':                      # accounts still in review: never in front of the client
             self.log_message('refused %s: out/%s/ holds a team preview; run client_run.py %s and dashboard.py %s', slug, slug, slug, slug)
             self.text(503, 'This dashboard is being updated. Please try again later.', extra=(('Retry-After', '3600'),)); return None
-        return slug, '/'.join(segs[1:]), query
+        return slug, rest, query, who
 
     def local_host(self):
         """the Host header names this machine: 127.0.0.1, localhost or [::1], with any port"""
@@ -914,13 +1103,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
         p = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
         return p == '/console' or p.startswith('/console/')
 
+    def plain_path(self):
+        return urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+
     def do_GET(self):
         if self.is_console(): return self.console()
+        if self.plain_path() in ACCOUNT_PATHS: return self.account()
         r = self.route()
         if not r: return
-        slug, rest, _ = r
+        slug, rest, _, who = r
         if rest == 'api/status':
             return self.api(200, latest_statuses(slug))
+        if rest == 'api/me':                                 # the dashboard shows its account menu only for a signed-in login
+            if not isinstance(who, dict): return self.api(401, {'error': 'not signed in'})
+            try: client_name = common.load_client(slug)['name']
+            except common.ConfigError: client_name = slug
+            return self.api(200, {'email': who['email'], 'name': who.get('name') or '', 'client_name': client_name, 'slug': slug})
         if rest.startswith('api/'):
             return self.api(404, {'error': 'not found'})
         base = (OUT / slug / 'dashboard').resolve()
@@ -928,23 +1126,68 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not f.is_relative_to(base) or not f.is_file():       # no directory listings, nothing outside the dashboard folder
             return self.text(404, 'Not found')
         ctype = TYPES.get(f.suffix.lower()) or mimetypes.guess_type(f.name)[0] or 'application/octet-stream'
-        self.reply(200, f.read_bytes(), ctype, extra=(('Cache-Control', 'private, no-cache'),))
+        # the page holds the client's accounts: never kept by the browser, so Back after signing out can't show it again
+        cache = 'no-store' if ctype.startswith('text/html') else 'private, no-cache'
+        self.reply(200, f.read_bytes(), ctype, extra=(('Cache-Control', cache),))
 
     do_HEAD = do_GET
 
     def do_POST(self):
         if self.is_console(): return self.console()
+        if self.plain_path() in ACCOUNT_PATHS: return self.account()
         r = self.route()
         if not r: return
-        slug, rest, _ = r
-        if rest != 'api/status': return self.api(405 if not rest.startswith('api/') else 404, {'error': 'not allowed'})
-        origin = self.headers.get('Origin')
-        if origin and urllib.parse.urlsplit(origin).netloc not in self.forwarded_hosts():
-            return self.api(403, {'error': 'cross-site request'})
-        return self.status_post(slug, 'dashboard')
+        slug, rest, _, who = r
+        if rest not in ('api/status', 'api/password'): return self.api(405 if not rest.startswith('api/') else 404, {'error': 'not allowed'})
+        if self.same_site_post(): return self.api(403, {'error': 'cross-site request'})   # Origin and Sec-Fetch-Site, as every POST
+        if rest == 'api/password': return self.password_post(who)
+        return self.status_post(slug, 'dashboard', who if isinstance(who, dict) else None)
 
-    def status_post(self, slug, source):
-        """one status change from a dashboard (the client's, or one opened from the console): checked, then saved"""
+    def read_json_body(self, limit=MAX_BODY):
+        """(the JSON object a POST sent, None) or (None, True) once an error answer was sent"""
+        if (self.headers.get('Content-Type') or '').split(';')[0].strip().lower() != 'application/json':
+            self.api(415, {'error': 'send application/json'}); return None, True
+        try: n = int(self.headers.get('Content-Length', ''))
+        except ValueError: self.api(411, {'error': 'Content-Length required'}); return None, True
+        if n < 0 or n > limit:
+            self.close_connection = True
+            self.api(413, {'error': f'body over {limit} bytes'}); return None, True
+        try: body = json.loads(self.rfile.read(n).decode('utf-8'))
+        except (ValueError, UnicodeDecodeError): self.api(400, {'error': 'not JSON'}); return None, True
+        if not isinstance(body, dict): self.api(400, {'error': 'send a JSON object'}); return None, True
+        return body, None
+
+    def password_post(self, who):
+        """POST /<slug>/api/password {current, new}: the signed-in person's own new password; their other sessions end"""
+        if not isinstance(who, dict): return self.api(401, {'error': 'Signed out: sign in again.'})
+        sid, _ = self.session()
+        body, sent = self.read_json_body()
+        if sent: return
+        cur, new, email = body.get('current'), body.get('new'), who['email']
+        if not isinstance(cur, str) or not isinstance(new, str) or not cur or not new:
+            return self.api(422, {'error': 'Type your current password and a new one.'})
+        ip = self.client_ip()
+        try:
+            if users.locked(email, ip):
+                time.sleep(LOGIN_PAUSE)
+                return self.api(422, {'error': 'Too many tries. Please wait 15 minutes, then try again.'})
+            if not users.authenticate(email, cur.strip()):
+                users.record_failure(email, ip)
+                time.sleep(LOGIN_PAUSE)
+                self.log_message('password change refused: wrong current password (client %s)', who['client'])
+                return self.api(422, {'error': 'Your current password is not right.'})
+            problem = users.password_problem(new, email, cur.strip())
+            if problem: return self.api(422, {'error': problem})
+            users.change_password(email, new, keep_sid=sid)
+        except (users.UserError, sqlite3.Error, OSError) as e:
+            self.log_message('password change failed: %s', type(e).__name__)
+            return self.api(500, {'error': 'Could not save your new password. Please try again.'})
+        self.log_message('password changed (client %s); other sessions ended', who['client'])
+        return self.api(200, {'ok': True})
+
+    def status_post(self, slug, source, user=None):
+        """one status change from a dashboard (the client's, or one opened from the console): checked, then saved.
+        Signed in, 'by' is the person's name (else email) and the body's 'by' is ignored."""
         if (self.headers.get('Content-Type') or '').split(';')[0].strip().lower() != 'application/json':
             return self.api(415, {'error': 'send application/json'})
         try: n = int(self.headers.get('Content-Length', ''))
@@ -960,10 +1203,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not isinstance(ein, str) or not EIN.fullmatch(ein): errs.append('ein')
         if not isinstance(name, str) or len(name) > 200: errs.append('name (text, up to 200 characters)')
         if st not in STATUSES: errs.append(f'status (one of {", ".join(STATUSES)})')
-        if by is not None and (not isinstance(by, str) or len(by) > 60): errs.append('by (text, up to 60 characters)')
+        if user is None and by is not None and (not isinstance(by, str) or len(by) > 60): errs.append('by (text, up to 60 characters)')
         if errs: return self.api(422, {'error': 'bad fields: ' + '; '.join(errs)})
         if ein not in known_eins(slug): return self.api(422, {'error': 'unknown account'})
-        at, by = utc_now(), (by or '').strip() or None
+        at, by = utc_now(), ((user.get('name') or user['email']) if user else (by or '').strip() or None)
         S = state()
         try:
             with S:
@@ -973,6 +1216,137 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.api(500, {'error': 'could not save'})
         finally: S.close()
         self.api(200, {'ok': True, 'ein': ein, 'status': st, 'by': by, 'at': at})
+
+    # ---- sign-in: /login, /logout, / and the icon the sign-in page shows ----
+    def account(self):
+        if not self.site_ok(): return
+        p, get = self.plain_path(), self.command in ('GET', 'HEAD')
+        if p == '/favicon.svg' and get:
+            return self.reply(200, (BRAND / 'icon.svg').read_bytes(), 'image/svg+xml', extra=(('Cache-Control', 'public, max-age=86400'),))
+        if p == '/' and get:                                 # the site's front door: your dashboard, else the sign-in page
+            if not self.auth_on(): return self.text(404, 'Not found')
+            _, u = self.session()
+            holder = None if u else self.key_holder()
+            dest = f"/{u['client']}/" if u else f'/{holder}/' if holder else '/login'
+            return self.text(303, 'See other', extra=(('Location', dest),))
+        if p == '/login' and get: return self.login_get()
+        if p == '/login' and self.command == 'POST': return self.login_post()
+        if p == '/logout' and self.command == 'POST': return self.logout_post()
+        return self.text(405, 'Method not allowed', extra=(('Allow', 'POST' if p == '/logout' else 'GET, HEAD' if p != '/login' else 'GET, HEAD, POST'),))
+
+    def prelogin(self):
+        """(this browser's pre-login id, the Set-Cookie for it when it is new): the sign-in form's CSRF token is tied to it"""
+        pre = self.cookie_jar().get(PRELOGIN_COOKIE, '')
+        if users.SID.fullmatch(pre): return pre, None
+        pre = secrets.token_urlsafe(32)
+        return pre, f'{PRELOGIN_COOKIE}={pre}; Path=/login; Max-Age={PRELOGIN_AGE}; HttpOnly; SameSite=Strict{self.secure()}'
+
+    def login_csrf(self, pre): return sign(self.secret, 'login-csrf', pre)
+
+    def login_reply(self, code, body, cookies=(), location=None):
+        """the sign-in page (or a redirect from it): its own script by hash, forms to this site only, never cached.
+        Referrer-Policy same-origin, not no-referrer: under no-referrer a browser posts the form with 'Origin: null'."""
+        data = body.encode('utf-8') if body else b''
+        self.send_response(code)
+        hdrs = [('X-Robots-Tag', 'noindex, nofollow'), ('X-Content-Type-Options', 'nosniff'), ('Referrer-Policy', 'same-origin'),
+                ('X-Frame-Options', 'DENY'), ('Content-Security-Policy', csp_for(data).replace("form-action 'none'", "form-action 'self'")),
+                ('Cache-Control', 'no-store'), ('Content-Type', 'text/html; charset=utf-8' if data else 'text/plain; charset=utf-8'),
+                ('Content-Length', str(len(data)))]
+        hdrs += [('Set-Cookie', c) for c in cookies if c]
+        if location: hdrs.append(('Location', location))
+        for k, v in hdrs: self.send_header(k, v)
+        self.end_headers()
+        if self.command != 'HEAD' and data: self.wfile.write(data)
+
+    def login_get(self):
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        nxt = plain_next((q.get('next') or [''])[0])
+        _, u = self.session()
+        if u: return self.login_reply(303, '', location=safe_next(nxt, u['client']))      # signed in already
+        pre, cookie = self.prelogin()
+        out = bool(q.get('out'))
+        return self.login_reply(200, login_page(self.login_csrf(pre), nxt, '', SIGNIN_TEXT['out'] if out else '', 'ok' if out else 'err'),
+                                (cookie,))
+
+    def login_post(self):
+        """POST /login (email, password, next, csrf): a new session and its cookie, then next; or the page with a plain message.
+        Every failure waits LOGIN_PAUSE; the lockout pauses an email or an address (users.locked); never says whether an email
+        has a login."""
+        jar, ip = self.cookie_jar(), self.client_ip()
+        if (self.headers.get('Content-Type') or '').split(';')[0].strip().lower() != 'application/x-www-form-urlencoded':
+            return self.text(415, 'Sign in from the sign-in page.')
+        try: n = int(self.headers.get('Content-Length', ''))
+        except ValueError: return self.text(411, 'Content-Length required')
+        if n < 0 or n > LOGIN_MAX:
+            self.close_connection = True
+            return self.text(413, 'Too long.')
+        try: form = urllib.parse.parse_qs(self.rfile.read(n).decode('utf-8', errors='replace'), keep_blank_values=True, max_num_fields=20)
+        except ValueError: return self.text(400, 'Sign in from the sign-in page.')        # more fields than the form has
+        f = lambda k: (form.get(k) or [''])[0]
+        nxt, typed = plain_next(f('next')), f('email').strip()[:254]
+        pre, cookie = self.prelogin()
+
+        def page(code, what, keep_email=True):
+            return self.login_reply(code, login_page(self.login_csrf(pre), nxt, typed if keep_email else '', SIGNIN_TEXT[what]), (cookie,))
+        if self.same_site_post(): return page(403, 'site')
+        if cookie or not hmac.compare_digest(f('csrf').encode(), self.login_csrf(pre).encode()):
+            return page(403, 'expired')                        # no pre-login cookie, or a token from another one
+        email, password = users.norm_email(typed), f('password').strip()
+        if not typed or not password:
+            time.sleep(LOGIN_PAUSE); return page(400, 'empty')
+        who = email or typed.lower()
+        try:
+            if users.locked(who, ip):
+                time.sleep(LOGIN_PAUSE)
+                self.log_message('sign-in paused: too many failures (from %s)', ip)
+                return page(429, 'paused')
+            u = users.authenticate(email, password) if email else None
+            if not email: users.check_password(password, users.dummy_hash())        # the same work as a real check
+            if not u:
+                users.record_failure(who, ip)
+                time.sleep(LOGIN_PAUSE)
+                if users.locked(who, ip):
+                    self.log_message('sign-in refused and now paused: too many failures (from %s)', ip)
+                    return page(429, 'paused')
+                self.log_message('sign-in refused: email and password do not match (from %s)', ip)
+                return page(401, 'wrong')
+            old = jar.get(SESSION_COOKIE)
+            if old: users.end_session(old)                     # a new id on every sign-in: no session fixation
+            users.clear_failures(u['email'])
+            sid = users.start_session(u['email'])
+            users.record_login(u['email'])
+        except (users.UserError, sqlite3.Error, OSError) as e:
+            self.log_message('sign-in failed: %s', type(e).__name__)
+            return self.login_reply(500, login_page(self.login_csrf(pre), nxt, typed,
+                                                    'Sign-in is not working right now. Please try again later.'), (cookie,))
+        self.log_message('sign-in ok (client %s)', u['client'])
+        return self.login_reply(303, '', (
+            f'{SESSION_COOKIE}={sid}; Path=/; Max-Age={SESSION_AGE}; HttpOnly; SameSite=Lax{self.secure()}',
+            f'{PRELOGIN_COOKIE}=; Path=/login; Max-Age=0; HttpOnly; SameSite=Strict{self.secure()}'), location=safe_next(nxt, u['client']))
+
+    def logout_post(self):
+        """POST /logout: the session ends on the server and its cookie is cleared. 303 to /login?out=1; with
+        'Accept: application/json' (a script) 200 {"ok": true, "next": "/login?out=1"} instead."""
+        if self.same_site_post(): return self.text(403, 'Sign out from the dashboard itself.')
+        try: n = int(self.headers.get('Content-Length') or 0)
+        except ValueError: return self.text(411, 'Content-Length required')
+        if n < 0 or n > LOGIN_MAX:
+            self.close_connection = True
+            return self.text(413, 'Too long.')
+        if n: self.rfile.read(n)
+        sid = self.cookie_jar().get(SESSION_COOKIE)
+        try:
+            email = users.session_email(sid) if sid else None
+            if sid: users.end_session(sid)
+        except sqlite3.Error as e:
+            self.log_message('sign-out failed: %s', type(e).__name__)
+            return self.text(500, 'Could not sign you out. Please try again.')
+        if email: self.log_message('signed out')
+        clear = f'{SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax{self.secure()}'
+        if 'application/json' in (self.headers.get('Accept') or ''):
+            return self.reply(200, json.dumps({'ok': True, 'next': '/login?out=1'}), 'application/json',
+                              extra=(('Cache-Control', 'no-store'), ('Set-Cookie', clear)))
+        return self.text(303, 'See other', extra=(('Set-Cookie', clear), ('Location', '/login?out=1')))
 
     def do_PUT(self): self.text(405, 'Method not allowed')
     do_DELETE = do_PATCH = do_OPTIONS = do_PUT
@@ -997,8 +1371,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def console(self):
         """every /console request: access first, then the page, its API and the files it links to"""
-        if not self.admin and not self.keys and not self.local_host():
-            return self.text(421, 'Misdirected request')            # no keys: only requests addressed to this machine
+        if not self.admin and not self.keys and not (self.local_host() and self.local_peer()):
+            return self.text(421, 'Misdirected request')            # no keys: only requests addressed to this machine, from it
         parts = urllib.parse.urlsplit(self.path)
         path = urllib.parse.unquote(parts.path)
         if '\x00' in path or '\\' in path: return self.text(400, 'Bad request')
@@ -1106,6 +1480,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         api = rest[4:]
         if api == 'overview': return self.api(200, overview())
         if api == 'clients': return self.api(200, list_clients())
+        if api == 'users':
+            try: return self.api(200, team_logins(self.signin_url()))
+            except users.UserError as e: return self.api(500, {'error': str(e)})
         if api == 'review':
             slug, who = q('client'), q('reviewer').strip()
             if not is_client(slug): return self.api(422, {'error': 'Pick a client.'})
@@ -1169,6 +1546,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if rest == 'api/clients':
             return self.api(*save_client(body.get('mode'), body.get('slug'), body.get('fields'), body.get('sha')))
         if rest == 'api/jobs': return self.post_job(body)
+        if rest == 'api/users': return self.post_users(body)
         if rest == 'api/jobs/stop':
             jid = body.get('id')
             if not isinstance(jid, str) or not JOB_ID.fullmatch(jid): return self.api(422, {'error': 'bad job id'})
@@ -1191,6 +1569,33 @@ class Handler(http.server.BaseHTTPRequestHandler):
         q = review_queue(slug, who.strip())
         return self.api(200, dict(ok=True, key=key, mine=next((i['mine'] for i in q['items'] if i['key'] == key), None),
                                   done=q['done'], total=q['total']))
+
+    def signin_url(self):
+        """the sign-in address as the team reaches this server: https://<name>/login behind the proxy"""
+        if os.environ.get('TRACER_SIGNIN_URL'): return os.environ['TRACER_SIGNIN_URL']
+        fwd = (self.headers.get('X-Forwarded-Host') or '').split(',')[0].strip()
+        host = fwd if fwd and (self.admin or self.auth_on()) else (self.headers.get('Host') or '').strip()
+        if not re.fullmatch(r'[A-Za-z0-9.-]{1,253}(:\d{1,5})?|\[[0-9A-Fa-f:.]{2,45}\](:\d{1,5})?', host): return '/login'
+        return f"{'https' if self.secure() else 'http'}://{host}/login"
+
+    def post_users(self, b):
+        """Team logins on the Clients page: add (the password comes back once), reset, disable, enable"""
+        action, email = b.get('action'), b.get('email')
+        try:
+            if action == 'add':
+                if not is_client(b.get('client')): return self.api(422, {'error': 'Pick a client.'})
+                u, pw = users.add(b['client'], email, b.get('name'))
+            elif action == 'reset': u, pw = users.reset(email)
+            elif action in ('disable', 'enable'): u, pw = users.set_disabled(email, action == 'disable'), None
+            else: return self.api(422, {'error': 'Unknown action.'})
+        except users.UserError as e: return self.api(422, {'error': str(e)})
+        except (sqlite3.Error, OSError) as e:
+            self.log_message('console: team login %s failed: %s', action, type(e).__name__)
+            return self.api(500, {'error': 'Could not save the change. Try again.'})
+        self.log_message('console: team login %s (client %s)', action, u['client'])
+        out = dict(ok=True, user=u)
+        if pw: out.update(password=pw, signin_url=self.signin_url())
+        return self.api(200, out)
 
     def post_job(self, b):
         kind, slug = b.get('kind'), b.get('client')
@@ -1242,14 +1647,21 @@ def main(argv=None):
     a = ap.parse_args(argv)
     keys, admin = load_keys(), load_admin_key()
     if admin and admin in keys.values(): sys.exit('the admin key is also a client key: give the console its own key')
-    if not keys and a.host not in LOCAL_HOSTS:
-        sys.exit(f'refusing to serve on {a.host} without client keys: set TRACER_KEYS or tracer/private/keys.json, or use --host 127.0.0.1')
+    try: logins = users.read()['users']
+    except users.UserError as e: sys.exit(str(e))
+    if not keys and not common.USERS.exists() and a.host not in LOCAL_HOSTS:
+        sys.exit(f'refusing to serve on {a.host} without client keys or client logins: set TRACER_KEYS or tracer/private/keys.json, '
+                 f'add a login with users.py, or use --host 127.0.0.1')
     Handler.keys, Handler.admin = keys, admin
     srv = http.server.ThreadingHTTPServer((a.host, a.port), Handler)
     srv.daemon_threads = True
-    clients = sorted(keys) if keys else sorted(p.parent.name for p in OUT.glob('*/dashboard') if p.is_dir())
-    print(f'serving {", ".join(clients) or "no dashboards yet"} on http://{a.host}:{a.port}/<client>/ '
-          f'({"keys required" if keys else "no keys: this machine only"}) | statuses in {STATE_DB}', flush=True)
+    auth = bool(keys) or common.USERS.exists()
+    clients = sorted(set(keys) | {u.get('client') for u in logins if isinstance(u, dict) and u.get('client')}) if auth else \
+        sorted(p.parent.name for p in OUT.glob('*/dashboard') if p.is_dir())
+    how = (f'sign in at http://{a.host}:{a.port}/login ({len(logins)} login(s) in {common.USERS.name})' if common.USERS.exists() else '')
+    how = ', '.join(x for x in (how, 'client key links work' if keys else '') if x) or 'no keys or logins: this machine only'
+    print(f'serving {", ".join(clients) or "no dashboards yet"} on http://{a.host}:{a.port}/<client>/ ({how}) | statuses in {STATE_DB}',
+          flush=True)
     console = ('admin key required: open /console/ and sign in, or /console/?key=<admin key>' if admin else
                'no keys: this machine only' if not keys else 'off: set TRACER_ADMIN_KEY to use it')
     print(f'console on http://{a.host}:{a.port}/console/ ({console})', flush=True)

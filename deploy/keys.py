@@ -8,6 +8,10 @@
     sudo python3 /opt/indux-pipeline/deploy/keys.py admin             the team console's key: made if there is none, else shown
     sudo python3 /opt/indux-pipeline/deploy/keys.py admin-rotate      a new console key: every console sign-in ends
 
+Client logins (one per person, December 14, 2026) are the main way in now; they are made with tracer/users.py, not here:
+    sudo -u pipeline python3 /opt/indux-pipeline/tracer/users.py add <client> <email> [--name "..."]
+Key links keep working alongside them.
+
 <client> is the config name, as in tracer/clients/<client>.json. The keys live in /etc/indux-pipeline/keys.env as one
 line, TRACER_KEYS=<client>:<key>,... (owner root, mode 600), and the console's as TRACER_ADMIN_KEY=<key>. systemd hands it to serve.py (indux-pipeline-serve.service,
 EnvironmentFile), so after a change this restarts that service. The link is https://<name>/<client>/?key=<key>, with the
@@ -27,7 +31,7 @@ KEYS, SITE = ETC / 'keys.env', ETC / 'site.env'
 SERVICE = 'indux-pipeline-serve.service'
 LINE = 'TRACER_KEYS='
 ADMIN = 'TRACER_ADMIN_KEY='
-RESERVED = {'admin', 'console'}                         # serve.py keeps these names for the console
+RESERVED = {'admin', 'console', 'login', 'logout'}      # serve.py keeps these names for the console and the sign-in pages
 
 
 def env_value(path, name):
@@ -150,7 +154,7 @@ def main(argv=None):
         if not a.client: ap.error(f'{a.action} needs a client name, for example: {a.action} when')
         if not SLUG.fullmatch(a.client):
             ap.error(f'bad client name {a.client!r}: lowercase letters, digits, - and _, as in tracer/clients/<client>.json')
-        if a.client in RESERVED: ap.error(f'{a.client!r} is kept for the team console: use  keys.py admin')
+        if a.client in RESERVED: ap.error(f'{a.client!r} is kept for the team console and the sign-in pages: use  keys.py admin')
     lines, keys = load()
     bad = [s for s, k in keys.items() if not SLUG.fullmatch(s) or len(k) < 16]
     if a.action in ('admin', 'admin-rotate'): return admin(a, lines, keys)

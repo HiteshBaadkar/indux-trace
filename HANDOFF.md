@@ -34,10 +34,11 @@ Don't quote any of those.
 | Scoring and fit | Done, formula unchanged. Fit stays neutral until a client sends reference customers. Accounts a client marks Meeting or Won join the reference set (learning) |
 | Review gate | **In use.** Two blind review rounds on When (December 13 and 14): 284 verdicts from two reviewers in `tracer/private/ledger.csv`. **21 of 25 accounts cleared** (below). Reviewers work in the console or on packet files (`verify/REVIEW_GUIDE.md`) |
 | Weekly client run | Done. `client_run.py`: delivery history (new, updated, repeat), statuses from the client state DB, hides Won and Not a fit, review gate, CSV formula guards. A WARN row whose date is far from the other rows of the same notice is marked "needs check". `--preview` writes the team view to `out/<slug>/preview/`, never over the client's files |
-| Monday digest | Done. One plain sentence per account ("One California site closing on January 20, 2027: 404 people leaving."), "8-K" never breaks across lines. Written as `digest.html`, `digest.txt` and a draft `digest.eml`. Nothing is sent |
-| Dashboard | Done, hardened (all feed text escaped, digest in a sandboxed frame, CSV guards). Opened as a file, statuses stay in that browser. Served by `serve.py`, the client's team shares them. A dashboard built from a team preview is never served to a client |
-| `serve.py` | Built. One key per client, HttpOnly cookie, statuses saved in the client state DB. Also serves the console. Runs on this Mac only so far. Needs a US host with HTTPS before a client gets a link |
-| Operator console | **Built, tested and pushed December 14.** `serve.py` at `/console/`: Overview, Review, Clients, Statuses, Runs. Proved in real Chrome on copies of the data; a QA pass fixed 11 problems. 257 tests pass. Works on the Mac today; on the server it turns on with `deploy/keys.py admin` (`deploy/README.md`, section 5) |
+| Monday digest | Done. One plain sentence per account ("One California site closing on January 20, 2027: 404 people leaving."), "8-K" never breaks across lines. Written as `digest.html`, `digest.txt` and a draft `digest.eml`. Nothing is sent. Redesigned December 14: a 600 px email that works on phones and in dark mode, with an "Open your dashboard" button when the server's address is set (the link never holds a key) |
+| Dashboard | **Redesigned December 14.** Three tabs: Accounts (search, Signals filter, New this week, sort, CSV, a detail pane, or a full-screen sheet on phones), Monday digest (drawn in the page, no frame) and Settings (account, password, sign out, what we watch, scoring, statuses). Hardened: all feed text escaped, CSV guards, system fonts, nothing from the network. Opened as a file, statuses stay in that browser. Served by `serve.py`, the client's team shares them. A dashboard built from a team preview is never served to a client |
+| `serve.py` | Built. The sign-in page and client logins (next row), and the older key links. Statuses saved in the client state DB, with the name of the person who set them. Also serves the console. Runs on this Mac only so far. Needs a US host with HTTPS before a client gets access |
+| Client logins | **Built and tested December 14.** One login per person: email and password. Made in the console (Clients, Team logins) or with `tracer/users.py`. Sign-in at `/login`; a session lasts 30 days; five wrong passwords for one email, or twenty from one address, pause sign-in for 15 minutes; a person sees only their own client. Proved in real Chrome on copies, then a QA pass fixed 17 problems. Key links still work, but logins are the way in. No client has one yet (no server) |
+| Operator console | **Built, tested and pushed December 14.** `serve.py` at `/console/`: Overview, Review, Clients, Statuses, Runs. Proved in real Chrome on copies of the data; a QA pass fixed 11 problems. Later that day the Clients page gained Team logins (add, reset, disable, enable), and the console dropped Google Fonts for system fonts. Works on the Mac today; on the server it turns on with `deploy/keys.py admin` (`deploy/README.md`, section 5) |
 | US server kit | Written and pushed December 13 (`deploy/`). Not used: there is no server yet |
 | Weekly runner | Built: `run_week.py` (fetch, build, rank, dashboards, review packets, health report), also from the console's Runs page. Each source has its own staleness limit. Not scheduled yet: waiting on a host |
 | Feedback and pilot report | Built: `feedback.py` imports statuses from CRM exports (also from the console, dry run first), `pilot_report.py` writes the pilot results page. No client data yet |
@@ -76,6 +77,10 @@ The full rules and their reasons are in `tracer/HANDOFF.md`. In short:
 - Plan facts rules (above), fixed from the When reviews. Firms made of surnames ("Conner Strong & Buckelew") count as firms. Sentence counts are rebuilt after a wrong event is removed.
 - Two blind review rounds on When: 21 of 25 cleared.
 - The operator console (`tracer/console/`, `serve.py`), with a QA pass in Chrome.
+- Client logins: one per person, email and password (`tracer/users.py`, the console's Team logins, `/login` in `serve.py`). Key links keep working.
+- The client dashboard, the digest email and the dashboard's Settings redesigned. No page loads anything from another site now.
+- A second QA pass in real Chrome on copies of the data: 360 checks, 17 problems fixed.
+- The guides updated for logins, with checks that keep them honest (`tracer/tests/test_docs.py`: no dashes, no secrets, commands and numbers that match `users.py`, links that resolve). 327 tests pass.
 - Per-source staleness limits in the health report (IL and NY publish monthly). "Data as of" for WARN uses notice dates only.
 - The US server kit (`deploy/`).
 
@@ -83,28 +88,35 @@ The full rules and their reasons are in `tracer/HANDOFF.md`. In short:
 
 1. **Finish the When review.** The four held accounts above. The Eclipse and Our Home fixes are engine changes: build them, rebuild When, and have both reviewers check the changed items again. Wrong matches also go into `LABELS` or `bad_filers` in `tracer/build_graph.py`, so the graph learns too.
 2. **Use the console for the When review**: Review page, one reviewer at a time, then "Rebuild this client".
-3. **Pick a US host for `run_week.py` and `serve.py`, with HTTPS.**
+3. **Bring up the Google Cloud server** (`deploy/gcp.sh`, `deploy/README.md` section 1) once billing is linked, with HTTPS.
    - Steps, prices and the recommended plan: `deploy/README.md`. A small US server is enough: standard-library Python and two SQLite files.
    - Back up `tracer/private/` (it can't be rebuilt). The kit does it daily.
 4. **Turn the console on on the server** with `sudo python3 /opt/indux-pipeline/deploy/keys.py admin` (`deploy/README.md`, section 5).
-5. **More WARN states from a US network.** Confirm the IN and NC readers live, then write FL, GA, OH and MI readers ("How to add a state reader" in `tracer/HANDOFF.md`). Before IN goes live, decide how its Transfer and Reduction in Hours notices count: today they become layoff events.
-6. **Contacts provider.** Clients bring their own contacts until Hitesh picks a licensed provider. Then add contacts per account, firms and roles only in anything we keep.
-7. **A first non-health client config:** construction or government contracting. It needs new event sources (building permits, or USAspending and SAM awards) and their event types in `common.SIGNAL_TYPES`. New sources follow `tracer/HANDOFF.md`.
-8. **Layoff Radar backtest:** can signals before a WARN filing predict it? Planned, not started.
+   - Before the Mac's data goes to the server (`deploy/README.md`, Step 5), clean `tracer/private/` on the Mac: see "The Mac's `tracer/private/` holds a demo login" under Known issues.
+5. **Logins for the first client**, once Hitesh says yes to the people and the message: one per person, from the console's Team logins or `users.py` (`deploy/README.md`, Step 7 and section 4). Give new clients logins, not key links. Set the digest's dashboard button first (`deploy/README.md`, Step 8).
+6. **More WARN states from a US network.** Confirm the IN and NC readers live, then write FL, GA, OH and MI readers ("How to add a state reader" in `tracer/HANDOFF.md`). Before IN goes live, decide how its Transfer and Reduction in Hours notices count: today they become layoff events.
+7. **Contacts provider.** Clients bring their own contacts until Hitesh picks a licensed provider. Then add contacts per account, firms and roles only in anything we keep.
+8. **A first non-health client config:** construction or government contracting. It needs new event sources (building permits, or USAspending and SAM awards) and their event types in `common.SIGNAL_TYPES`. New sources follow `tracer/HANDOFF.md`.
+9. **Layoff Radar backtest:** can signals before a WARN filing predict it? Planned, not started.
 
 Later: a fit scoring demo (5 to 10 real customers of a client in `examples`, then check the fit reasons read well).
 
 ## Known issues (December 14)
 
-Fixed on December 13 and 14: hard flags hidden behind a soft flag, NJ and PA layoffs still ahead being dropped, "Possible Closure" read as a closure, the stray space in names like "Owens & Minor, Inc", individual broker names reaching clients, previews overwriting client files, monthly sources (IL, NY) flagged stale every week, "data as of" for WARN showing an NJ or PA layoff day, side plans shown as the medical plan. Review keys fingerprint the facts shown (effective date and, for NJ and PA, the published month; plan size, funding, insurers, firms), so a verdict stops counting when a fact changes.
+Fixed on December 13 and 14: Back after signing out showing the client's accounts, a status save from another site accepted when it sent no Origin, web fonts on the console, hard flags hidden behind a soft flag, NJ and PA layoffs still ahead being dropped, "Possible Closure" read as a closure, the stray space in names like "Owens & Minor, Inc", individual broker names reaching clients, previews overwriting client files, monthly sources (IL, NY) flagged stale every week, "data as of" for WARN showing an NJ or PA layoff day, side plans shown as the medical plan. Review keys fingerprint the facts shown (effective date and, for NJ and PA, the published month; plan size, funding, insurers, firms), so a verdict stops counting when a fact changes.
 
 Still open:
 - **Three California Chick-fil-A notices are franchisees', not Chick-fil-A Inc's** (Worthy Integrated Holdings). California matching is frozen to the reviewed December 10 rules; fix at the next California review (empty `FROZEN` in `build_graph.py`).
 - **Seven audit labels added December 13** (Compass, Everest, Air Company, Emerson, M&M Manufacturing, Jack in the Box WA, Chick-fil-A PA airport) are one auditor's judgment with a cited source. Put them through review.
-- **The client key travels in the login link** (`?key=`), so a reverse proxy must not log query strings (the kit's Caddy doesn't). No rate limit on wrong client keys. The console has a sign-in page instead, and waits half a second after a wrong admin key.
+- **Key links carry the key in the address** (`?key=`), so a reverse proxy must not log query strings (the kit's Caddy doesn't). A wrong client key waits half a second, but nothing locks out repeated wrong keys. Logins (December 14) have a lockout and are the main way in: give new clients logins. The console has its own sign-in page, and waits half a second after a wrong admin key.
+- **Anyone who knows a login's email can pause its sign-in for 15 minutes** with five wrong passwords. That is by design: it stops password guessing. A reset lifts the pause on that email.
+- **No self-service password reset.** A person who forgets asks us and we reset it. The password reaches them in a message we send: send it apart from the address and the email.
+- **The digest's "Open your dashboard" button on the server.** `client_run.py` takes the address from `TRACER_DASHBOARD_URL` (or `PIPELINE_DOMAIN`) in its environment, but no unit loads `/etc/indux-pipeline/site.env`. Until that changes, add `TRACER_DASHBOARD_URL=https://<server name>` to `/etc/indux-pipeline/run.env` for the Monday run. A client rebuilt from the console still gets a digest with no button, since the serve unit loads only `keys.env`. The clean fix: `EnvironmentFile=-/etc/indux-pipeline/site.env` in the week and serve units.
+- **The Mac's `tracer/private/` holds a demo login** (in `users.json`) and `demo-login.txt` with its password in plain text, both made on December 14 outside the build work. Both are git-ignored. Before the Mac's data goes to the server, remove the demo login (`python3 users.py remove <email>`, after `python3 users.py list`) and move `demo-login.txt` to the Trash: the backup takes every file in that folder.
 - **Firm names made of a person's name plus LLC or Inc** ("Jason Perkins LLC") still show as firms. Needs a policy call.
 - **The console on the server, two limits** (`deploy/README.md`, section 5): restarting serve.py (a key change does) stops a running console job; and a client config made or changed on the server exists only there (the daily backup keeps it) until it is copied to the repo and committed.
-- **All reviewers share one admin key.** The console can't tell people apart, so anyone can type another reviewer's name. Only a key per person would fix it. There is no sign-out button; a console session lasts 30 days, and `keys.py admin-rotate` ends them all.
+- **All reviewers share one admin key.** The console can't tell people apart, so anyone can type another reviewer's name. Only a login per person, like the clients now have, would fix it. There is no sign-out button; a console session lasts 30 days, and `keys.py admin-rotate` ends them all.
+- **Cosmetic, left for later:** at 1440 px the console's client cards get tall (the Team logins buttons stack); the digest email shows "Accounts 21" next to "New this week 21" when every account is new; `users.py list` columns misalign for names over 24 characters.
 
 ## Rules (don't break)
 
@@ -116,7 +128,7 @@ Still open:
 - **"Self-funded"** only when a stop-loss contract is on Schedule A **and** the plan is funded from general assets or a trust. A trust or general-asset tick on the Form 5500 is **not** proof: 49% of those plans also had an insured medical contract.
 - **Clients see firms, never individuals.** The dashboard and samples show broker firms only (`is_firm()` in `client_run.py`). WARN readers never keep people in what they return: Virginia's contact and union columns are dropped before the file is saved. Illinois's oldest monthly reports carry contact names in the raw files in `tracer/cache/` (never committed), and the reader never reads those columns.
 - **No scraping or reselling personal contact data** (LinkedIn, guessed email formats). US data-broker laws and LinkedIn's terms apply. Contacts will come from a licensed provider, which Hitesh hasn't chosen yet.
-- **Nothing is sent, deployed or published without Hitesh's yes.** That covers emails, digests, client links, the public page, Netlify deploys, the server and new prices. "Run week (deliver)" in the console records a delivery; it sends nothing.
+- **Nothing is sent, deployed or published without Hitesh's yes.** That covers emails, digests, client links and logins, the public page, Netlify deploys, the server and new prices. "Run week (deliver)" in the console records a delivery; it sends nothing.
 - **Client-facing copy:**
   - no em or en dashes (`common.nodash()` cleans feed text, `load_client()` rejects them in configs);
   - say "Indux Studio" or "we", never a personal name;
@@ -124,13 +136,13 @@ Still open:
 - **Be polite to sources.**
   - Respect rate limits and use the generic user agent in `common.UA`.
   - Never get around a bot check, CAPTCHA or login. A WARN reader raises `Blocked` and the state is skipped.
-- **Never commit** `tracer.db`, `cache/`, `out/`, `tracer/private/`, DOL raw files or any key or token. The repo is public.
+- **Never commit** `tracer.db`, `cache/`, `out/`, `tracer/private/`, DOL raw files or any key, token or password. The repo is public. Never write a password into a doc or a chat either: send it to the one person, privately.
 
 ## Waiting on Hitesh
 
 | Decision | Options |
 |---|---|
-| Host for the weekly run and the dashboards | A US server with HTTPS. Needed for six WARN states, daily news and any client dashboard link. Recommended in `deploy/README.md`: DigitalOcean Basic 2 GB, New York, $12 a month |
+| Host for the weekly run and the dashboards | Chosen December 14: Google Cloud, project `indux-pipeline` (xperience@indux.studio), e2-small in Virginia, about $18 a month. Waiting on a billing account linked to the project; then `deploy/gcp.sh create` and `setup` |
 | Contacts provider | Apollo's terms likely bar resale; People Data Labs is built for embedding |
 | Postal address and email signature | Needed for CAN-SPAM |
 | SPF and DMARC records on indux.studio | Not set up yet (`Send now/Email DNS records.md`) |
@@ -138,6 +150,7 @@ Still open:
 | Repo rename (optional) | `indux-trace` to `indux-pipeline` on GitHub. The team preview address could follow |
 | Final name | Indux Pipeline is a working name. No trademark search on it is on file. Have a lawyer clear the final name before money goes into the brand |
 | Proposed tiers | Not approved yet |
+| Client logins | Who at each client gets one, and the message that goes with it (draft in `deploy/README.md`, section 4) |
 
 ## Prospects
 

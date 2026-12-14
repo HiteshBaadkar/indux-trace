@@ -25,6 +25,8 @@ Run: python3 client_run.py <slug> [--deliver | --preview] [--check]
              Written to out/<slug>/preview/ (dashboard: dashboard.py <slug> --preview), never over the client's files.
   --check    check clients/<slug>.json, print it with every default filled in, and stop.
 Settings (common.py): TRACER_DB, TRACER_OUT, TRACER_STATE_DB, TRACER_CLIENTS, TRACER_LEDGER, TRACER_TODAY=YYYY-MM-DD (replay a day).
+The digest's "Open your dashboard" button: TRACER_DASHBOARD_URL (the server's address, e.g. https://pipeline.example.com), else the
+address of TRACER_SIGNIN_URL, else https://<PIPELINE_DOMAIN>; with none of them the digest has no button (dashboard_url()).
 From Python: build(slug) returns the run without writing anything (review.py uses it); write(run) writes the files.
 """
 import sys, json, math, csv, datetime, re, collections, html, hashlib, sqlite3, urllib.parse
@@ -732,70 +734,165 @@ def line(a):
     if not n or n == a['sentence']: return a['sentence']
     return f"New: {n} Also: {a['sentence']}"
 
-def meta(a, run):
-    bits = [f"Score {a['score']}"]
+def meta_bits(a):
+    """what the digest says about an account after its sentence (the score is shown on its own)"""
+    bits = []
     if a['cover']: bits.append(f"three months of cover for {people_n(a['leaving'])}: about ${round(a['cover'], -3):,.0f}")
     if a['unmatched']: bits.append('no Form 5500 health plan matched')
     if a['status'] != 'New': bits.append(f"your status: {a['status']}")
     if needs_check(a): bits.append('needs check')
     if not a['cleared']: bits.append('in review, not cleared to send')
-    return ' · '.join(bits)
+    return bits
+
+def meta(a, run):
+    return ' · '.join([f"Score {a['score']}"] + meta_bits(a))
+
+def dashboard_url(slug):
+    """the client's dashboard address for the digest's button, when this run knows it: TRACER_DASHBOARD_URL (the server's
+    address, for example https://pipeline.example.com), else the address of TRACER_SIGNIN_URL, else https://<PIPELINE_DOMAIN>.
+    Returns <address>/<slug>/ (the sign-in page asks for the login; a link never carries a key), or None"""
+    import os
+    base = (os.environ.get('TRACER_DASHBOARD_URL') or '').strip()
+    if not base and (os.environ.get('TRACER_SIGNIN_URL') or '').strip():
+        u = urllib.parse.urlsplit(os.environ['TRACER_SIGNIN_URL'].strip())
+        base = f'{u.scheme}://{u.netloc}' if u.scheme and u.netloc else ''
+    if not base and (os.environ.get('PIPELINE_DOMAIN') or '').strip(): base = 'https://' + os.environ['PIPELINE_DOMAIN'].strip()
+    u = urllib.parse.urlsplit(base)
+    if u.scheme not in ('http', 'https') or not u.netloc or '@' in u.netloc or u.query or u.fragment or re.search(r'[\s"<>\\]', base):
+        return None
+    return f"{u.scheme}://{u.netloc}{u.path.rstrip('/')}/{urllib.parse.quote(slug)}/"
+
+# the digest email: tables and inline styles (a 600px column), no scripts and no images. A <style> block adds dark-mode colours
+# and the phone layout where mail apps support it; the inline light colours stand on their own where they don't.
+MAIL_FONT = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"
+MAIL = dict(ink='#121b28', ink2='#4d5663', ink3='#686f7b', line='#e0e4e9', bg='#f0f3f7', card='#ffffff', band='#121b28', band2='#aab3c2',
+            gold='#cc9739', tint='#f5f7fa', warn='#a05000', warnbg='#ffefdf')
+MAIL_CSS = ('body{margin:0;padding:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}\n'
+            '@media (prefers-color-scheme:dark){\n'
+            '.dg-bg{background-color:#0c1016 !important}.dg-card{background-color:#151920 !important;border-color:#262c33 !important}\n'
+            '.dg-band{background-color:#1d2430 !important}.dg-ink{color:#eaedf1 !important}.dg-mut{color:#9aa1ab !important}\n'
+            '.dg-rule{border-color:#262c33 !important}.dg-tint{background-color:#101419 !important;border-color:#262c33 !important}\n'
+            '.dg-warn{color:#eea563 !important}.dg-wbg{background-color:#332110 !important;color:#eea563 !important}\n'
+            '.dg-btn{background-color:#eaedf1 !important}.dg-btn a{color:#121b28 !important}}\n'
+            '@media (max-width:480px){.dg-pad{padding-left:18px !important;padding-right:18px !important}\n'
+            '.dg-h1{font-size:22px !important;line-height:28px !important}.dg-stat{width:50% !important}.dg-week{display:none !important}}')
+
+def _mail_button(url, top):
+    """a button that works in every mail app: a table cell carries the colour, the link sits inside it"""
+    F, ink = MAIL_FONT, MAIL['ink']
+    return (f'<tr><td class="dg-pad" style="padding:{top}px 28px 4px;{F}">'
+            '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>'
+            f'<td class="dg-btn" bgcolor="{ink}" style="background-color:{ink};border-radius:10px;">'
+            f'<a href="{html.escape(url, quote=True)}" target="_blank" style="{F}display:inline-block;padding:13px 22px;font-size:15px;line-height:20px;'
+            'font-weight:600;color:#ffffff;text-decoration:none;border-radius:10px;">Open your dashboard</a></td></tr></table></td></tr>')
 
 def digest(run):
-    """the Monday digest as (subject, html, text). Sections: New this week, Still open (accounts with a new signal), then the count."""
+    """the Monday digest as (subject, html, text). Sections: New this week, Still open (accounts with a new signal), then the count.
+    The HTML marks each section (data-digest="section"), account (data-digest="account", data-ein) and sentence
+    (data-digest="line"): dashboard.py reads them, so its Monday digest view says exactly what the email says."""
     cfg, A, preview = run['cfg'], run['shown'], run['preview']
     n = len(A)
     s = '' if n == 1 else 's'
     subject = f"{cfg['name']}: {n} account{s} to call this week"
     if preview: subject = 'PREVIEW, NOT FOR SENDING: ' + subject
-    head = f"{PRODUCT_NAME} · {cfg['name']} · week of {MONTHS[TODAY.month - 1]} {TODAY.day}, {TODAY.year}"
+    week = f"{MONTHS[TODAY.month - 1]} {TODAY.day}, {TODAY.year}"
+    head = f"{PRODUCT_NAME} · {cfg['name']} · week of {week}"
     title = f'{n} account{s} to call this week'
-    sections = [('New this week', '', [a for a in A if a['delivery'] == 'new']),
-                ('Still open', 'new signals on accounts you already have', [a for a in A if a['delivery'] == 'updated'])]
+    sections = [('new', 'New this week', '', [a for a in A if a['delivery'] == 'new']),
+                ('updated', 'Still open', 'new signals on accounts you already have', [a for a in A if a['delivery'] == 'updated'])]
     total = (f"{n} account{' is' if n == 1 else 's are'} in your dashboard, each with its sources, the firms on its health plan and a written play."
              if n else 'No accounts are in your dashboard this week.')
     reply = 'Reply to this email with any account that turned into a meeting, and we will rank similar companies higher.'
     banner = 'Team preview: this includes accounts still in review. Do not send it.'
+    url = dashboard_url(run['slug'])
 
     T = [t(head), t(title), '']
     if preview: T += [banner, '']
-    for label, sub, L in sections:
+    if url: T += [f'Open your dashboard: {url}', '']
+    for _, label, sub, L in sections:
         if not L: continue
         T += [f"{label.upper()} ({len(L)}){': ' + sub if sub else ''}", '']
         for a in L:
             T += [t(f"{a['name']}, {a['city']}, {a['state']}" if a['city'] else f"{a['name']}, {a['state']}"), t(line(a)), t(meta(a, run)), '']
-    if not any(L for _, _, L in sections): T += ['No new accounts or new signals this week.', '']
+    if not any(L for *_, L in sections): T += ['No new accounts or new signals this week.', '']
     T += [t(total), t(reply), '']
     text = '\n'.join(T)
 
-    td = 'font-family:Arial,Helvetica,sans-serif;color:#0f1b2d;'
+    M, F = MAIL, MAIL_FONT
+    pad = 'padding-left:28px;padding-right:28px;'
+    stats = [('Accounts', f'{n:,}')]
+    if any(a['delivery'] for a in A): stats.append(('New this week', f"{sum(a['delivery'] == 'new' for a in A):,}"))
+    stats.append(('People leaving', f"{sum(a['leaving'] or 0 for a in A):,}"))
+    if any(a['cover'] is not None for a in A):
+        cover = sum(a['cover'] or 0 for a in A)
+        stats.append(('Est. cover value', f'${cover / 1e6:.1f}M'.replace('.0M', 'M') if cover >= 1e6 else f'${round(cover, -3):,.0f}'))
+    width = f'{100 / len(stats):.4g}%'
+    who = cfg['name'] + (f" · {cfg['product']}" if cfg.get('product') else '')
+
     H = ['<!doctype html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
-         '<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta name="color-scheme" content="light only">',
-         '<meta name="supported-color-schemes" content="light">', f'<title>{h(subject)}</title>', '</head>',
-         '<body style="margin:0;padding:0;background-color:#ffffff;color:#0f1b2d;">', '<!-- digest:start -->',
-         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff;">',
-         '<tr><td align="center" style="padding:24px 16px;">',
-         f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:620px;{td}">']
+         '<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta name="color-scheme" content="light dark">',
+         '<meta name="supported-color-schemes" content="light dark">', f'<title>{h(subject)}</title>', '<style>', MAIL_CSS, '</style>', '</head>',
+         f'<body class="dg-bg" style="margin:0;padding:0;background-color:{M["bg"]};">', '<!-- digest:start -->',
+         f'<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:{M["bg"]};">{h(line(A[0]) if A else total)}</div>',
+         f'<table role="presentation" class="dg-bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:{M["bg"]};">',
+         '<tr><td align="center" style="padding:24px 10px 32px;">',
+         f'<table role="presentation" class="dg-card" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:{M["card"]};'
+         f'border:1px solid {M["line"]};border-radius:14px;">',
+         f'<tr><td class="dg-band dg-pad" bgcolor="{M["band"]}" style="background-color:{M["band"]};border-radius:13px 13px 0 0;padding-top:22px;padding-bottom:24px;{pad}{F}">',
+         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+         f'<td style="{F}font-size:12px;line-height:16px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#ffffff;">'
+         f'<span style="display:inline-block;width:8px;height:8px;border-radius:4px;background-color:{M["gold"]};margin-right:8px;vertical-align:1px;"></span>{h(PRODUCT_NAME)}</td>'
+         f'<td class="dg-week" align="right" style="{F}font-size:12px;line-height:16px;color:{M["band2"]};">Week of {h(week)}</td></tr></table>',
+         f'<div class="dg-h1" style="{F}font-size:26px;line-height:32px;font-weight:700;letter-spacing:-0.3px;color:#ffffff;padding-top:20px;">{h(title)}</div>',
+         f'<div style="{F}font-size:14px;line-height:20px;color:{M["band2"]};padding-top:6px;">{h(who)}</div>',
+         '</td></tr>']
     if preview:
-        H.append(f'<tr><td style="{td}background-color:#fff4e5;color:#7a4a00;font-size:13px;line-height:19px;padding:10px 12px;">{h(banner)}</td></tr>')
-    H += [f'<tr><td style="{td}font-size:12px;line-height:18px;letter-spacing:1px;text-transform:uppercase;color:#5d6574;padding:8px 0 6px;">{h(head)}</td></tr>',
-          f'<tr><td style="{td}font-size:24px;line-height:30px;font-weight:bold;padding:0 0 14px;border-bottom:2px solid #c99a3b;">{h(title)}</td></tr>']
-    for label, sub, L in sections:
+        H.append(f'<tr><td class="dg-pad" style="padding-top:18px;{pad}{F}"><div class="dg-wbg" style="background-color:{M["warnbg"]};color:{M["warn"]};'
+                 f'border-radius:10px;padding:10px 12px;font-size:13px;line-height:19px;font-weight:600;">{h(banner)}</div></td></tr>')
+    H.append(f'<tr><td class="dg-pad" style="padding-top:20px;padding-bottom:2px;{pad}font-size:0;line-height:0;">'
+             + ''.join(f'<div class="dg-stat" style="display:inline-block;vertical-align:top;width:{width};">'
+                       f'<div style="{F}padding:0 8px 14px 0;"><div class="dg-mut" style="font-size:12.5px;line-height:17px;color:{M["ink3"]};">{h(k)}</div>'
+                       f'<div class="dg-ink" style="font-size:24px;line-height:30px;font-weight:700;letter-spacing:-0.3px;color:{M["ink"]};'
+                       f'font-variant-numeric:tabular-nums;">{h(v)}</div></div></div>' for k, v in stats)
+             + '</td></tr>')
+    if url: H.append(_mail_button(url, 6))
+    for key, label, sub, L in sections:
         if not L: continue
-        H.append(f'<tr><td style="{td}font-size:13px;line-height:18px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;padding:22px 0 2px;">'
-                 f'{h(label)} ({len(L)})' + (f'<span style="font-weight:normal;letter-spacing:0;text-transform:none;color:#5d6574;">: {h(sub)}</span>' if sub else '')
+        H.append(f'<tr data-digest="section" data-key="{key}" data-label="{html.escape(label, quote=True)}" data-sub="{html.escape(sub, quote=True)}">'
+                 f'<td class="dg-pad" style="padding-top:28px;padding-bottom:6px;{pad}{F}">'
+                 f'<span class="dg-ink" style="font-size:15px;line-height:20px;font-weight:700;color:{M["ink"]};">{h(label)}</span>'
+                 f'<span class="dg-tint dg-mut" style="display:inline-block;margin-left:8px;padding:0 7px;border-radius:9px;background-color:{M["tint"]};'
+                 f'border:1px solid {M["line"]};font-size:12px;line-height:18px;font-weight:600;color:{M["ink2"]};">{len(L)}</span>'
+                 + (f'<div class="dg-mut" style="font-size:13px;line-height:19px;color:{M["ink3"]};padding-top:3px;">{h(sub[0].upper() + sub[1:])}.</div>' if sub else '')
                  + '</td></tr>')
         for a in L:
             where = f"{a['city']}, {a['state']}" if a['city'] else (a['state'] or '')
-            H += [f'<tr><td style="{td}padding:12px 0;border-bottom:1px solid #e2e5ea;">',
-                  f'<div style="font-size:16px;line-height:22px;font-weight:bold;">{h(a["name"])}'
-                  + (f'<span style="font-weight:normal;color:#5d6574;"> {h(where)}</span>' if where else '') + '</div>',
-                  f'<div style="font-size:15px;line-height:22px;padding-top:3px;">{h(line(a))}</div>',
-                  f'<div style="font-size:12px;line-height:18px;color:#5d6574;padding-top:3px;">{h(meta(a, run))}</div>', '</td></tr>']
-    if not any(L for _, _, L in sections):
-        H.append(f'<tr><td style="{td}font-size:15px;line-height:22px;padding:18px 0 0;">No new accounts or new signals this week.</td></tr>')
-    H += [f'<tr><td style="{td}font-size:15px;line-height:22px;padding:20px 0 6px;">{h(total)}</td></tr>',
-          f'<tr><td style="{td}font-size:13px;line-height:20px;color:#5d6574;padding:0 0 8px;">{h(reply)}</td></tr>',
+            bits = ' · '.join((f'<span class="dg-warn" style="color:{M["warn"]};font-weight:600;">{h(x)}</span>' if b == 'needs check' else h(x))
+                              for i, b in enumerate(meta_bits(a)) for x in [b[0].upper() + b[1:] if i == 0 else b])
+            H += [f'<tr><td class="dg-pad" style="{pad}">',
+                  f'<table role="presentation" class="dg-rule" data-digest="account" data-ein="{html.escape(str(a["ein"]), quote=True)}" width="100%" '
+                  f'cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid {M["line"]};"><tr>',
+                  f'<td valign="top" style="padding:16px 12px 16px 0;{F}">',
+                  f'<div class="dg-ink" style="font-size:16px;line-height:22px;font-weight:700;color:{M["ink"]};">{h(a["name"])}</div>'
+                  + (f'<div class="dg-mut" style="font-size:13px;line-height:18px;color:{M["ink3"]};padding-top:1px;">{h(where)}</div>' if where else ''),
+                  f'<div class="dg-ink" data-digest="line" style="font-size:15px;line-height:23px;color:{M["ink"]};padding-top:8px;">{h(line(a))}</div>'
+                  + (f'<div class="dg-mut" style="font-size:12.5px;line-height:18px;color:{M["ink3"]};padding-top:6px;">{bits}</div>' if bits else ''),
+                  '</td>',
+                  f'<td valign="top" align="right" width="52" style="width:52px;padding:16px 0;{F}">'
+                  f'<div class="dg-tint" style="display:inline-block;width:44px;padding:6px 0 5px;border-radius:9px;background-color:{M["tint"]};'
+                  f'border:1px solid {M["line"]};text-align:center;">'
+                  f'<div class="dg-ink" style="font-size:16px;line-height:18px;font-weight:700;color:{M["ink"]};">{h(a["score"])}</div>'
+                  f'<div class="dg-mut" style="font-size:9px;line-height:12px;letter-spacing:0.8px;text-transform:uppercase;color:{M["ink3"]};">Score</div></div></td>',
+                  '</tr></table>', '</td></tr>']
+    if not any(L for *_, L in sections):
+        H.append(f'<tr><td class="dg-pad dg-ink" style="padding-top:24px;{pad}{F}font-size:15px;line-height:22px;color:{M["ink"]};">'
+                 'No new accounts or new signals this week.</td></tr>')
+    if url and n: H.append(_mail_button(url, 22))
+    H += [f'<tr><td class="dg-pad" style="padding-top:22px;{pad}{F}"><div class="dg-rule dg-ink" style="border-top:1px solid {M["line"]};padding-top:20px;'
+          f'font-size:15px;line-height:22px;color:{M["ink"]};">{h(total)}</div>'
+          f'<div class="dg-mut" style="font-size:13.5px;line-height:20px;color:{M["ink2"]};padding-top:6px;">{h(reply)}</div></td></tr>',
+          f'<tr><td class="dg-pad dg-mut" style="padding-top:18px;padding-bottom:26px;{pad}{F}font-size:12px;line-height:18px;color:{M["ink3"]};">'
+          f'{h(PRODUCT_NAME)} by Indux Studio. Every account in your dashboard links to its public sources.</td></tr>',
           '</table>', '</td></tr>', '</table>', '<!-- digest:end -->', '</body>', '</html>', '']
     return subject, '\n'.join(H), text
 

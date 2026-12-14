@@ -225,15 +225,16 @@ let EDIT = null, slugTouched = false;
 const slugify = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
 const arr = v => Array.isArray(v) ? v : [];
 async function loadClients() {
-  let d; try { d = await clients(true) } catch (e) { $('#cl-list').innerHTML = `<p class="note">${esc(e.message)}</p>`; return }
+  let d; try { [d, LG] = await Promise.all([clients(true), api('users').catch(e => ({error: e.message}))]) } catch (e) { $('#cl-list').innerHTML = `<p class="note">${esc(e.message)}</p>`; return }
   if (!$('#cf-signals').children.length)
     $('#cf-signals').innerHTML = Object.entries(d.signal_types).map(([k, l]) => `<label><input type="checkbox" value="${esc(k)}"> <span>${esc(l)}</span></label>`).join('');
-  $('#cl-list').innerHTML = d.clients.map(clientInfo).join('') || '<p class="muted">No clients yet.</p>';
+  renderClients();
 }
+function renderClients() { $('#cl-list').innerHTML = CL.clients.map(clientInfo).join('') || '<p class="muted">No clients yet.</p>' }
 function clientInfo(c) {
   const g = c.cfg, T = CL.signal_types, S = CL.states;
   const edit = `<button class="btn ghost" type="button" data-cedit="${esc(c.slug)}">Edit</button>`;
-  if (!g) return `<article class="card pad"><div class="head"><h3>${esc(c.slug)}</h3>${c.raw ? edit : ''}</div><p class="note">This config has problems: ${esc(c.error)}</p></article>`;
+  if (!g) return `<article class="card pad"><div class="head"><h3>${esc(c.slug)}</h3>${c.raw ? edit : ''}</div><p class="note">This config has problems: ${esc(c.error)}</p>${loginsBlock(c.slug)}</article>`;
   const w = Object.entries(g.weights || {}), rr = g.require_reviews;
   return `<article class="card pad"><div class="head"><div><h3>${esc(g.name)}</h3><span class="mono muted">${esc(c.slug)}</span></div>${edit}</div>
    <dl class="kvl"><dt>Sells</dt><dd>${g.product ? esc(g.product) : '<span class="muted">Not set</span>'}</dd>
@@ -247,8 +248,78 @@ function clientInfo(c) {
    <dt>Reviews</dt><dd>${rr >= 2 ? `${num(rr)} reviewers must pass every item` : rr === 1 ? '1 reviewer: below the house rule of 2' : 'No review gate: internal tests only'}</dd>
    <dt>Hidden when</dt><dd>${g.suppress.length ? g.suppress.map(esc).join(', ') : 'Never'}</dd>
    ${g.include_unmatched ? '<dt>Unmatched notices</dt><dd>Included, always with 2 reviewers</dd>' : ''}
-   <dt>Play</dt><dd><p class="play">${esc(g.play)}</p></dd></dl></article>`;
+   <dt>Play</dt><dd><p class="play">${esc(g.play)}</p></dd></dl>${loginsBlock(c.slug)}</article>`;
 }
+/* ---- team logins: one per person at the client (users.py); a new or reset password is shown once, never again ---- */
+let LG = null;
+function loginsBlock(slug) {
+  if (LG && LG.error) return `<section class="logins"><h4>Team logins</h4><p class="note">${esc(LG.error)}</p></section>`;
+  const list = (LG && LG.clients && LG.clients[slug]) || [], id = esc(slug);
+  /* an address may break after its @, never inside a word */
+  const rows = list.map(u => `<tr${u.disabled ? ' class="off"' : ''}><td><b class="em">${esc(u.email).replace('@', '@<wbr>')}</b>${u.name ? `<span class="sub">${esc(u.name)}</span>` : ''}
+    <span class="sub">${u.last_login ? `Last sign-in ${fdt(u.last_login)}` : 'Never signed in'}</span></td>
+    <td>${u.disabled ? '<span class="pill p4">Disabled</span>' : '<span class="pill p3">Active</span>'}</td>
+    <td class="acts"><div><button class="btn ghost" type="button" data-lreset="${esc(u.email)}" data-lslug="${id}">Reset password</button><button class="btn ghost" type="button" data-ltoggle="${esc(u.email)}" data-lslug="${id}" data-off="${u.disabled ? 0 : 1}">${u.disabled ? 'Enable' : 'Disable'}</button></div></td></tr>`).join('');
+  return `<section class="logins" aria-labelledby="lg-h-${id}"><h4 id="lg-h-${id}">Team logins</h4>
+   ${list.length ? `<div class="scroll"><table class="t"><thead><tr><th scope="col">Person</th><th scope="col">Login</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`
+     : '<p class="muted small">No logins yet. Add one for each person at the client who should see the dashboard.</p>'}
+   <div class="once" id="lg-once-${id}" tabindex="-1" hidden></div>
+   <form class="lg-add" data-ladd="${id}" novalidate aria-label="Add a login for ${esc(slug)}">
+    <label class="field">Email<input name="email" type="email" maxlength="254" autocomplete="off" spellcheck="false" required></label>
+    <label class="field">Name (optional)<input name="name" maxlength="60" autocomplete="off"></label>
+    <button class="btn" type="submit">Add login</button>
+    <p class="errors" role="alert" hidden></p>
+   </form></section>`;
+}
+function showOnce(slug, r, what) {
+  const box = $('#lg-once-' + slug); if (!box) return;
+  box.innerHTML = `<p><b>${esc(what)}</b> Shown once: copy it now and send it privately. Nobody can see it again, not even here.</p>
+   <dl class="kvl"><dt>Sign-in address</dt><dd class="mono">${esc(r.signin_url)}</dd><dt>Email</dt><dd>${esc(r.user.email)}</dd>
+   <dt>Password</dt><dd><code class="pw">${esc(r.password)}</code></dd></dl>
+   <div class="row"><button class="btn" type="button" data-lcopy="pw">Copy password</button><button class="btn ghost" type="button" data-lcopy="all">Copy sign-in details</button><button class="btn ghost" type="button" data-ldone>Done</button></div>`;
+  box._pw = r.password; box._all = `Sign in at ${r.signin_url}\nEmail: ${r.user.email}\nPassword: ${r.password}`;
+  box.hidden = false; box.focus();
+}
+async function copyText(text, el) {
+  try { await navigator.clipboard.writeText(text); return true } catch (e) {}
+  try { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return document.execCommand('copy') } catch (e) { return false }
+}
+async function loginAction(slug, body, done) {
+  const r = await api('users', {method: 'POST', body});
+  LG = await api('users').catch(e => ({error: e.message})); renderClients();
+  if (done) done(r);
+  return r;
+}
+let resetArm = {email: '', at: 0};
+$('#cl-list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-lreset],[data-ltoggle],[data-lcopy],[data-ldone]'); if (!b) return;
+  if (b.hasAttribute('data-ldone')) { const box = b.closest('.once'); box.hidden = true; box.innerHTML = ''; box._pw = box._all = ''; return }
+  if (b.dataset.lcopy) { const box = b.closest('.once'); toast(await copyText(b.dataset.lcopy === 'pw' ? box._pw : box._all, $('.pw', box)) ? 'Copied.' : 'Select the password and copy it.', false); return }
+  const slug = b.dataset.lslug;
+  if (b.dataset.lreset) {
+    const em = b.dataset.lreset;
+    if (resetArm.email !== em || Date.now() - resetArm.at > 4000) { resetArm = {email: em, at: Date.now()}; b.textContent = 'Press again to reset'; setTimeout(() => { if (b.isConnected) b.textContent = 'Reset password' }, 4000); return }
+    resetArm = {email: '', at: 0}; b.disabled = true;
+    try { await loginAction(slug, {action: 'reset', email: em}, r => showOnce(slug, r, `New password for ${em}. Their other sign-ins have ended.`)) }
+    catch (err) { toast(err.message, true); b.disabled = false }
+    return;
+  }
+  if (b.dataset.ltoggle) {
+    const em = b.dataset.ltoggle, off = b.dataset.off === '1'; b.disabled = true;
+    try { await loginAction(slug, {action: off ? 'disable' : 'enable', email: em}); toast(off ? `${em} disabled: their sign-ins have ended.` : `${em} enabled.`) }
+    catch (err) { toast(err.message, true); b.disabled = false }
+  }
+});
+$('#cl-list').addEventListener('submit', async e => {
+  const f = e.target.closest('form[data-ladd]'); if (!f) return;
+  e.preventDefault();
+  const slug = f.dataset.ladd, email = f.elements.email.value.trim(), name = f.elements.name.value.trim(), errs = $('.errors', f), btn = $('button[type=submit]', f);
+  errs.hidden = true; f.elements.email.removeAttribute('aria-invalid');
+  if (!email) { errs.textContent = 'Type their email address.'; errs.hidden = false; f.elements.email.setAttribute('aria-invalid', 'true'); f.elements.email.focus(); return }
+  btn.disabled = true;
+  try { await loginAction(slug, {action: 'add', client: slug, email, name}, r => showOnce(slug, r, `Login made for ${r.user.email}.`)) }
+  catch (err) { errs.textContent = err.message; errs.hidden = false; f.elements.email.setAttribute('aria-invalid', 'true'); f.elements.email.focus(); btn.disabled = false }
+});
 function openForm(c) {
   const f = $('#cl-form'), raw = (c && c.raw) || {}, cfg = (c && c.cfg) || {};
   const val = (k, d) => raw[k] !== undefined ? raw[k] : cfg[k] !== undefined ? cfg[k] : d;
