@@ -528,14 +528,16 @@ const ring=(a,cls)=>{const s=scoreOf(a),p=Math.max(0,Math.min(100,s||0));return`
 const stPill=a=>{const s=stOf(a);return s==='New'?'':`<span class="st ${stCls(s)}">${esc(s)}</span>`};
 
 /* the week in numbers: the accounts shown, so a team preview counts what it shows */
-function weekStats(L){const lv=L.filter(a=>+a.leaving>0),cv=L.filter(a=>a.cover!=null&&a.cover!==''&&Number.isFinite(+a.cover));
- return{n:L.length,fresh:L.filter(a=>a.delivery==='new').length,upd:L.filter(a=>a.delivery==='updated').length,leaving:lv.reduce((s,a)=>s+(+a.leaving),0),lvN:lv.length,cover:cv.reduce((s,a)=>s+(+a.cover),0),coverKnown:cv.length>0}}
+function weekStats(L){const lv=L.filter(a=>+a.leaving>0),cv=L.filter(a=>a.cover!=null&&a.cover!==''&&Number.isFinite(+a.cover)),pp=L.filter(a=>!a.unmatched&&+a.people>0);
+ return{n:L.length,fresh:L.filter(a=>a.delivery==='new').length,upd:L.filter(a=>a.delivery==='updated').length,leaving:lv.reduce((s,a)=>s+(+a.leaving),0),lvN:lv.length,cover:cv.reduce((s,a)=>s+(+a.cover),0),coverKnown:cv.length>0,
+ people:pp.reduce((s,a)=>s+(+a.people),0),ppN:pp.length}}
 function statsHTML(s){const c=[['Accounts this week',num(s.n),s.upd?`${plural(s.upd,'account')} with a new signal`:'Ranked by score']];
  if(hasDelivery)c.push(['New this week',num(s.fresh),s.fresh?'First time on your list':'Nothing new this week']);
- c.push(['People leaving',num(s.leaving),s.lvN?`At ${plural(s.lvN,'account')}, from WARN`:'No WARN counts this week']);
+ if(C.warn!==false)c.push(['People leaving',num(s.leaving),s.lvN?`At ${plural(s.lvN,'account')}, from WARN`:'No WARN counts this week']);
+ else c.push(['Plan participants',num(s.people),s.ppN?`Across ${plural(s.ppN,'account')}, from Form 5500`:'No plan counts this week']);
  if(s.coverKnown)c.push(['Est. cover value',`<span title="${esc(money(s.cover))}">${esc(moneyShort(s.cover))}</span>`,'3 months per person']);
  return{n:c.length,html:c.map(([k,v,sub])=>`<div class="stat"><dt>${esc(k)}</dt><dd><span class="v">${v}</span><small>${esc(sub)}</small></dd></div>`).join('')}}
-function title(n){return n?`${plural(n,'account')} to call this week`:'No accounts this week'}
+function title(n){const pend=+((D.counts||{}).pending_review||0);return n?`${plural(n,'account')} to call this week`:pend&&!D.preview?`${plural(pend,'account')} in review this week`:'No accounts this week'}
 
 /* ---- the list ---- */
 const ORDER=Object.keys(LBL),rank=t=>{const k=ORDER.indexOf(t);return k<0?ORDER.length:k};
@@ -551,7 +553,9 @@ ${a.sentence?`<p class="r3">${nb(esc(a.sentence))}</p>`:''}<div class="r4">${pil
 const filtered=()=>fNew||fT.size>0||!!$('q').value.trim();
 function render(){VIS=list();if(!VIS.find(a=>a.i===sel))sel=VIS.length?VIS[0].i:-1;
  const R=$('rows');
- if(!A.length){R.innerHTML=`<div class="empty"><h2>No accounts this week</h2><p>Nothing new matched what we watch for you. New accounts appear here after each weekly run.</p></div>`;$('split').classList.add('none')}
+ if(!A.length){const pend=+((D.counts||{}).pending_review||0);
+  R.innerHTML=pend&&!D.preview?`<div class="empty"><h2>${esc(plural(pend,'account'))} in review</h2><p>Two reviewers check every fact against its public source before an account reaches you. These appear here as soon as both have cleared them.</p></div>`
+   :`<div class="empty"><h2>No accounts this week</h2><p>Nothing new matched what we watch for you. New accounts appear here after each weekly run.</p></div>`;$('split').classList.add('none')}
  else if(!VIS.length){R.innerHTML=`<div class="empty"><h2>No accounts match</h2><p>Try another search, or show every signal again.</p><button type="button" class="btn ghost" data-clear="1">Clear filters</button></div>`}
  else R.innerHTML=VIS.map(row).join('');
  $('lc').textContent=filtered()?`Showing ${VIS.length} of ${plural(A.length,'account')}`:`${plural(A.length,'account')}, ranked by ${$('sort').selectedOptions[0].textContent.toLowerCase()}`;
@@ -764,6 +768,7 @@ def build(slug, preview=False):
     suppress = (f'{" and ".join(sup)} take the account off your list until a newer signal brings it back.' if sup else
                 'Every account stays on your list whatever its status.')
     conf = dict(product_name=PRODUCT_NAME, client=cfg['name'], slug=slug, statuses=STATUSES, play=cfg['play'], signal_labels=SIGNAL_TYPES,
+                warn=any(t.startswith('warn') for t in cfg['signals']),
                 digest=digest_model(digest))
     subs = {
         '__CONF__': safe_json(conf), '__DATA__': safe_json(data), '__LOGO__': logo_svg(),
