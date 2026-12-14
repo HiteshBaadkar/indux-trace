@@ -122,8 +122,10 @@ class Page(unittest.TestCase):
         p = subprocess.run(['node', '-e', prog], capture_output=True, text=True, encoding='utf-8', timeout=30)
         self.assertEqual(p.returncode, 0, p.stderr)
         out = json.loads(p.stdout)
-        self.assertEqual(out['w'], {'n': 4, 'fresh': 2, 'upd': 1, 'leaving': 520, 'lvN': 2, 'cover': 1235000, 'coverKnown': True})
-        self.assertEqual(out['e'], {'n': 0, 'fresh': 0, 'upd': 0, 'leaving': 0, 'lvN': 0, 'cover': 0, 'coverKnown': False})
+        self.assertEqual(out['w'], {'n': 4, 'fresh': 2, 'upd': 1, 'leaving': 520, 'lvN': 2, 'cover': 1235000, 'coverKnown': True,
+                                     'people': 0, 'ppN': 0})
+        self.assertEqual(out['e'], {'n': 0, 'fresh': 0, 'upd': 0, 'leaving': 0, 'lvN': 0, 'cover': 0, 'coverKnown': False,
+                                     'people': 0, 'ppN': 0})
         self.assertEqual(out['m'], ['$0', '$950', '$18.8M', '$2M', '$597K', '$10K'])
 
 
