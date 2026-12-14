@@ -116,8 +116,21 @@ US_STATES = {
 CLIENT_DEFAULTS = {
     'product': '', 'money': None, 'weights': {}, 'window_days': 120, 'scale_top': 1000, 'unknown_share': 0.03, 'states': [],
     'examples': [], 'max_accounts': 25, 'play': 'Hi [first name],\n\nWe noticed: {event}.\n\nWorth 15 minutes this week?',
-    'suppress': ['Won', 'Not a fit'], 'require_reviews': 0, 'include_unmatched': False,
+    'suppress': ['Won', 'Not a fit'], 'require_reviews': 0, 'include_unmatched': False, 'funding': [],
 }
+# the 'funding' filter: each choice keeps accounts whose plan funding label (build_graph.py) starts with one of these
+FUNDING = {
+    'self-funded': ('stop-loss on file',),
+    'partly insured': ('partly insured',),
+    'no insured contract': ('no insured medical contract',),
+    'insured': ('insured contract on file', 'stop-loss line on an insurance-only plan'),
+}
+
+
+def funding_ok(cfg, label):
+    """True when the client keeps every funding, or this plan's funding label matches one of its choices"""
+    if not cfg.get('funding'): return True
+    return any(str(label or '').startswith(p) for c in cfg['funding'] for p in FUNDING.get(c, ()))
 CLIENT_REQUIRED = ('name', 'signals')
 PLAY_FIELDS = ('event', 'leaving', 'company')   # placeholders the dashboard fills in a play
 DASHES = '‒–—―⸺⸻'  # figure, en, em, horizontal bar, two- and three-em dashes (U+2011 non-breaking hyphen is fine)
@@ -182,6 +195,10 @@ def load_client(slug):
         cfg['states'] = [s.strip().upper() for s in cfg['states']]
         unknown = [s for s in cfg['states'] if s not in US_STATES]
         if unknown: errs.append(f"'states' has unknown state codes {unknown}")
+    if not isinstance(cfg['funding'], list) or not all(isinstance(x, str) for x in cfg['funding']):
+        bad('funding', f'must be a list of: {", ".join(FUNDING)}')
+    elif [x for x in cfg['funding'] if x not in FUNDING]:
+        errs.append(f"'funding' has unknown choices {[x for x in cfg['funding'] if x not in FUNDING]} (known: {', '.join(FUNDING)})")
     if not isinstance(cfg['examples'], list) or not all(isinstance(x, str) and x.strip() for x in cfg['examples']):
         bad('examples', 'must be a list of company names or 9-digit EINs, each written as a string')
     if not _int(cfg['max_accounts']) or not 1 <= cfg['max_accounts'] <= 500: bad('max_accounts', 'must be a whole number, 1 to 500')

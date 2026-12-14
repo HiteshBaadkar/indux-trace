@@ -43,6 +43,9 @@
  "_require_reviews": "The two-reviewer rule. Number of different reviewers who must mark every item of an account 'ok' in tracer/private/ledger.csv (one item per event, one for the plan facts) before it reaches the client. 0 to 5. Default 0 (no gate, for internal tests only); set 2 for any real client. Accounts not yet cleared go to out/<slug>/review_queue.json; review.py makes the packets.",
  "require_reviews": 2,
 
+ "_funding": "Optional filter on the plan's funding, from its Form 5500 filing: any of 'self-funded' (stop-loss on file), 'partly insured', 'no insured contract', 'insured'. An account is kept when its funding matches one. Default [] (all fundings).",
+ "funding": [],
+
  "_include_unmatched": "true also builds accounts from WARN notices no Form 5500 employer matched (no plan facts, marked unmatched). They always need two reviewers, whatever require_reviews says. Default false.",
  "include_unmatched": false
 }

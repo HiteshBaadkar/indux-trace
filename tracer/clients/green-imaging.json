@@ -1,0 +1,25 @@
+{
+ "name": "Green Imaging",
+ "product": "Lower-cost outpatient imaging (MRI, CT) for self-funded employers",
+ "money": null,
+ "signals": [
+  "plan_growth",
+  "sec_acquisition",
+  "news_acquisition",
+  "news_leadership"
+ ],
+ "weights": {
+  "sec_acquisition": 0.5
+ },
+ "window_days": 730,
+ "scale_top": 1000,
+ "states": [
+  "TX"
+ ],
+ "funding": [
+  "self-funded"
+ ],
+ "max_accounts": 25,
+ "play": "Hi [first name],\n\nWe noticed: {event}.\n\nA self-funded plan pays for every scan itself. Green Imaging offers MRI and CT at one published cash price, often well below hospital prices, so the plan saves on each scan it moves.\n\nWorth 15 minutes this week?",
+ "require_reviews": 2
+}

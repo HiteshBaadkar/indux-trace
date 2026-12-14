@@ -1,0 +1,25 @@
+{
+ "name": "Careerminds",
+ "product": "Outplacement and career transition",
+ "money": null,
+ "signals": [
+  "warn_layoff",
+  "warn_closure",
+  "sec_restructuring",
+  "sec_bankruptcy",
+  "sec_acquisition",
+  "news_layoff",
+  "news_closure",
+  "news_bankruptcy"
+ ],
+ "weights": {
+  "sec_acquisition": 0.5,
+  "news_layoff": 0.8,
+  "news_closure": 0.8
+ },
+ "window_days": 120,
+ "scale_top": 1000,
+ "max_accounts": 25,
+ "play": "Hi [first name],\n\nWe noticed: {event}.\n\nWith {leaving} leaving, how the exit is handled shows up in morale, reviews and rehiring. Careerminds gives each person one-to-one career coaching and job search support, with outcome reporting for HR.\n\nWorth 15 minutes this week?",
+ "require_reviews": 2
+}

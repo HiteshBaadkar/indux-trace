@@ -32,7 +32,7 @@ From Python: build(slug) returns the run without writing anything (review.py use
 import sys, json, math, csv, datetime, re, collections, html, hashlib, sqlite3, urllib.parse
 import email.policy
 from email.message import EmailMessage
-from common import (db, state, OUT, TODAY, PRODUCT_NAME, US_STATES, norm, ekey, event_review_key, plan_review_key, nodash, load_client, ConfigError,
+from common import (funding_ok, db, state, OUT, TODAY, PRODUCT_NAME, US_STATES, norm, ekey, event_review_key, plan_review_key, nodash, load_client, ConfigError,
                     latest_verdicts, read_ledger, csv_cell)
 
 PER = round(3 * 9325 * 1.02 / 12)   # cover per person leaving: 3 months of the KFF 2025 average single premium, plus the 2% COBRA fee
@@ -607,6 +607,7 @@ def build(slug, preview=False, cfg=None):
             firms = firms[:3]
         if cfg['states'] and st not in cfg['states'] and not any(site_state(e) in cfg['states'] for e in E if e.type.startswith('warn')):
             continue                                                     # neither headquarters nor a WARN site in the client's states
+        if not funding_ok(cfg, p[4] if p else ''): continue      # the client's funding filter (an unmatched notice has no plan)
         ahead = [e for e in E if e.effective and e.effective >= today]
         leaving = tally([e for e in ahead if e.type.startswith('warn')])[1]       # each site and each layoff once
         # score = signal (strength x timing, client weights) + scale (people affected) + fit, each 0..1
