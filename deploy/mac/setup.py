@@ -42,7 +42,9 @@ def agents():
         'awake': dict(args=['/usr/bin/caffeinate', '-i'], keep=True),
         'week': dict(args=[*locked, 'run_week.py', '--dry-run'], when=[{'Weekday': 1, 'Hour': 15, 'Minute': 0}]),
         'news': dict(args=[*locked, 'rss_events.py'], when=[{'Hour': 9, 'Minute': 0}]),
-        'backup': dict(args=['/bin/bash', str(REPO / 'deploy' / 'backup.sh')], when=[{'Hour': 8, 'Minute': 30}],
+        # through python: macOS lets the python launchd job read the Desktop folder, but not /bin/bash started directly
+        'backup': dict(args=[PY, '-c', 'import subprocess, sys; sys.exit(subprocess.call(["/bin/bash", sys.argv[1]]))',
+                             str(REPO / 'deploy' / 'backup.sh')], when=[{'Hour': 8, 'Minute': 30}],
                        env={'PIPELINE_BACKUPS': str(BACKUPS)}),
     }
 
