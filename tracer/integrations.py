@@ -120,7 +120,13 @@ def feed_client(token):
 
 FEED_COLS = ['EIN', 'Company', 'Website', 'City', 'State', 'Score', 'Fit', 'Status', 'New this week', 'Why now', 'Signals',
              'Latest date', 'People leaving', 'Plan participants', 'Plan year starts', 'Funding (filing)', 'Firms paid on plan',
-             'Sources', 'Needs check', 'Target roles']
+             'Sources', 'Needs check', 'Target roles', 'Contact name', 'Contact role', 'Contact phone', 'Contact source', 'Confirmed by']
+
+
+def _contact(a):
+    L = a.get('contacts') or []
+    k = next((x for x in L if x.get('name')), L[0] if L else {})
+    return [k.get('name') or '', k.get('role') or '', k.get('phone') or next((x['phone'] for x in L if x.get('phone')), ''), k.get('source') or '']
 
 
 def feed_rows(slug, statuses):
@@ -144,6 +150,8 @@ def feed_rows(slug, statuses):
             'Sources': ' | '.join(dict.fromkeys(e.get('url') for e in ev if re.match(r'https?://', str(e.get('url') or '')))),
             'Needs check': 'Yes' if a.get('needs_check') or a.get('review') else '',
             'Target roles': '; '.join(data.get('targets') or []),
+            **dict(zip(('Contact name', 'Contact role', 'Contact phone', 'Contact source'), _contact(a))),
+            'Confirmed by': '; '.join(a.get('source_kinds') or []),
         })
     return data, rows
 

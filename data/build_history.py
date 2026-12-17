@@ -12,7 +12,9 @@ car up to four insured medical carriers (contract_kind() 'medical' only: the fou
 alphabetically), mp persons covered on all those contracts (None when one of them gives no count), dv 1 when every health, HMO or PPO contract is dental or vision, dvn 1 when every such carrier is
 named dental or vision (the rule before December 13, 2026: build_graph.py keeps its company list on it),
 brk firms paid, pv service providers, fin final filing, short short plan year, init first filing, pe plan year end,
-sy [begin, end] of a later short plan year on file in the same dataset (the plan year changed; December 17, 2026).
+sy [begin, end] of a later short plan year on file in the same dataset (the plan year changed; December 17, 2026),
+sg the person who signed the filing for the plan sponsor (else for the administrator), sgr 's' or 'a' for which, sgd the day
+they signed, ph the sponsor's phone number as filed (December 18, 2026: the named contact on each account).
 Run: python3 data/build_history.py [years...]   (raw zips from data/fetch_dol.sh, or TRACER_DOL_RAW=<folder>)
 """
 import os, csv, io, json, re, sys, zipfile, collections, datetime
@@ -109,11 +111,19 @@ def contract_id(r):
 def build(year):
     OUT.mkdir(parents=True, exist_ok=True)
     plans, ack, shorts = {}, {}, {}
+    signers = {}   # EIN -> [name, 's' sponsor or 'a' administrator, signed date, plan name, sponsor phone]: the newest signature on any
+                   # of the employer's Form 5500 filings (its 401(k) too), for plans whose own filing names no one (18 Dec 2026)
     refiled = {}   # old EIN-PN -> [new EIN-PN, year, plan year begin, new sponsor name, name reported for the old sponsor]
     for r in rows(year, 'F_5500'):
         le, lp, ek = g(r, 'LAST_RPT_SPONS_EIN'), g(r, 'LAST_RPT_PLAN_NUM'), g(r, 'SPONS_DFE_EIN') + '-' + g(r, 'SPONS_DFE_PN')
         if le and lp and le + '-' + lp != ek:   # the plan moved to a new sponsor EIN (any plan type, so a non-health refile still counts)
             refiled[le + '-' + lp] = [ek, year, g(r, 'FORM_PLAN_YEAR_BEGIN_DATE'), g(r, 'SPONSOR_DFE_NAME'), g(r, 'LAST_RPT_SPONS_NAME')]
+        sn = g(r, 'SPONS_SIGNED_NAME', 'ADMIN_SIGNED_NAME')
+        if sn and g(r, 'SPONS_DFE_EIN'):
+            sd = (g(r, 'SPONS_SIGNED_DATE') if g(r, 'SPONS_SIGNED_NAME') else g(r, 'ADMIN_SIGNED_DATE'))[:10]
+            cur_s = signers.get(g(r, 'SPONS_DFE_EIN'))
+            if not cur_s or sd > cur_s[2]:
+                signers[g(r, 'SPONS_DFE_EIN')] = [sn, 's' if g(r, 'SPONS_SIGNED_NAME') else 'a', sd, g(r, 'PLAN_NAME')[:80], re.sub(r'\D', '', g(r, 'SPONS_DFE_PHONE_NUM'))]
         if '4A' not in (r.get('TYPE_WELFARE_BNFT_CODE') or ''): continue
         if r.get('TYPE_PLAN_ENTITY_CD') == '1': continue                 # multiemployer funds
         n = int(num(r.get('TOT_PARTCP_BOY_CNT')) or num(r.get('TOT_ACTIVE_PARTCP_CNT')))
@@ -137,6 +147,8 @@ def build(year):
                         u=1 if r.get('COLLECTIVE_BARGAIN_IND') == '1' else 0, amd=1 if r.get('AMENDED_IND') == '1' else 0,
                         adm=g(r, 'ADMIN_NAME') if r.get('ADMIN_NAME_SAME_SPON_IND') != '1' else '', fin=1 if r.get('FINAL_FILING_IND') == '1' else 0,
                         short=short, init=1 if r.get('INITIAL_FILING_IND') == '1' else 0,
+                        sg=g(r, 'SPONS_SIGNED_NAME', 'ADMIN_SIGNED_NAME'), sgr='s' if g(r, 'SPONS_SIGNED_NAME') else ('a' if g(r, 'ADMIN_SIGNED_NAME') else ''),
+                        sgd=(g(r, 'SPONS_SIGNED_DATE') if g(r, 'SPONS_SIGNED_NAME') else g(r, 'ADMIN_SIGNED_DATE'))[:10], ph=re.sub(r'\D', '', g(r, 'SPONS_DFE_PHONE_NUM')),
                         prev=(g(r, 'LAST_RPT_SPONS_EIN') + '-' + g(r, 'LAST_RPT_PLAN_NUM')) if g(r, 'LAST_RPT_SPONS_EIN') else '')
     for k, p in plans.items():
         ack[p['ack']] = k
@@ -210,6 +222,8 @@ def build(year):
         del p['ack']
     with open(OUT / f'{year}.json', 'w') as f: json.dump(plans, f, separators=(',', ':'))
     with open(OUT / f'refiled_{year}.json', 'w') as f: json.dump(refiled, f, separators=(',', ':'))
+    keep = {p['ein'] for p in plans.values()}
+    with open(OUT / f'signers_{year}.json', 'w') as f: json.dump({e: v for e, v in signers.items() if e in keep}, f, separators=(',', ':'))
     c = collections.Counter('sf' if p['sf'] else 'ins' for p in plans.values())
     print(year, 'plans', len(plans), dict(c), 'with brokers', sum(1 for p in plans.values() if p['brk']), flush=True)
 

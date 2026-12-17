@@ -31,10 +31,10 @@ def graph_rules():
     """the plan rules of build_graph.py as functions, without running the script (it builds the graph at import)"""
     tree = ast.parse((support.TRACER / 'build_graph.py').read_text(encoding='utf-8'))
     names = {'FUND_OVERRIDE', 'SIDE_CODES', 'SIDE_TEXT', 'RETIREE_RE', 'ACTIVES_RE', 'FSA_RE', 'EAP_RE', 'LIMITED_RE', 'COVER_RE',
-             'BROKER_WORDS', 'NOT_BROKER'}
+             'BROKER_WORDS', 'NOT_BROKER', 'SIGNER_OK', 'NOT_PERSON'}
     keep = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in
             {'fund', 'medical', 'own_words', 'side_plan', 'dental_only', 'newest_records', 'current_plan', 'plan_name',
-             'people_shown', 'short_year', 'broker_like'}
+             'people_shown', 'short_year', 'broker_like', 'signer', 'phone'}
             or isinstance(n, ast.Assign) and any(getattr(t, 'id', None) in names for t in n.targets)]
     import common, datetime
     ns = {'re': re, 'datetime': datetime, 'nodash': common.nodash}
@@ -661,3 +661,27 @@ class Reviews17Dec(unittest.TestCase):
         self.assertFalse(tick(sched_a('A1', 'Cigna Health And Life Insurance Company', 6630, {'DENTAL', 'HMO', 'STOP_LOSS'}, 6058816)))
         self.assertTrue(tick(sched_a('A1', 'Anthem', 325, {'HEALTH', 'PPO', 'STOP_LOSS'}, 2520000)))
         self.assertTrue(tick(sched_a('A1', 'Anthem', 325, {'PPO', 'STOP_LOSS'}, 2520000)))
+
+
+class NamedContacts(unittest.TestCase):
+    """18 Dec 2026: the person who signed the filing and the sponsor's phone; people named in a company's own release"""
+    def test_signer_is_a_person_named_on_the_filing(self):
+        g = graph_rules()
+        self.assertEqual(g['signer'](dict(sg='JANE Q. DOE', sgr='s', sgd='2026-07-22')), ('Jane Q. Doe', 'plan sponsor', '2026-07-22'))
+        self.assertEqual(g['signer'](dict(sg="SEAN O'NEIL-SMITH", sgr='a', sgd=''))[:2], ("Sean O'Neil-Smith", 'plan administrator'))
+        for junk in ('ACME SERVICES, INC.', 'HR DEPARTMENT', 'N/A', 'PLAN ADMINISTRATOR', 'JANE', '', 'ROMY RIDDICK, VP, HR'):
+            self.assertIsNone(g['signer'](dict(sg=junk, sgr='s', sgd='')), junk)
+        self.assertEqual(g['phone'](dict(ph='5126370304')), '(512) 637-0304')
+        for bad in ('0000000000', '123', '1111111111', ''):
+            self.assertIsNone(g['phone'](dict(ph=bad)), bad)
+
+    def test_person_and_role_in_a_personnel_headline(self):
+        src = (support.TRACER / 'rss_events.py').read_text(encoding='utf-8')
+        ns = {'re': re}
+        exec(src[src.index('NAME = r'):src.index('c = db()')], ns)
+        f = ns['person_in']
+        self.assertEqual(f('Acme Health Names Jane Doe Chief Financial Officer'), ('Jane Doe', 'Chief Financial Officer'))
+        self.assertEqual(f('Acme Appoints Mary Ann Smith Chief Financial Officer'), ('Mary Ann Smith', 'Chief Financial Officer'))
+        self.assertEqual(f('John Q. Smith Joins Atlas Group as Head of People'), ('John Q. Smith', 'Head of People'))
+        for no in ('Acme Names New Chief Executive', 'Company Adds Three Board Members', 'Industry Veteran Joins Acme as CEO'):
+            self.assertIsNone(f(no), no)

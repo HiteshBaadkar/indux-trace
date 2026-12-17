@@ -611,7 +611,7 @@ def build(slug, preview=False, cfg=None):
             D = [detail_of(e) for e in E]
             name = most(site_free(d.get('filer')) for d in D) or ein[5:]
             city, st = most(str(d.get('city') or '') for d in D), most(site_state(e) for e in E)
-            naics = people = pprev = ticker = p = None; lab = {}; firms = []
+            naics = people = pprev = ticker = p = None; lab = {}; firms = []; people_rows = []; site = None
         else:
             co = c.execute('select name, city, state, naics, people, people_prev, ticker from company where ein=?', (ein,)).fetchone()
             if not co: continue
@@ -622,6 +622,10 @@ def build(slug, preview=False, cfg=None):
             if fin and fin[0]: continue                                  # plan has ended
             p = c.execute('select key, year, participants, plan_year_begin, fund, medical from plan where ein=?', (ein,)).fetchone()
             site = c.execute('select url, source from website where ein=?', (ein,)).fetchone()   # websites.py: by exact ID only
+            # people named in public records in their work role (18 Dec 2026): a company release first (it gives the role),
+            # then the person who signed the plan's filing. Never from LinkedIn, never a guessed email.
+            people_rows = c.execute('''select name, role, phone, source, url, date, kind from contact where ein=?
+                                       order by kind='news' desc, date desc limit 3''', (ein,)).fetchall()
             raw = [f[0] for f in c.execute('select name from firm where plan_key=? order by comp desc', (p[0],))] if p else []
             firms, seenf = [], set()
             for f in raw:
@@ -634,6 +638,7 @@ def build(slug, preview=False, cfg=None):
             continue                                                     # neither headquarters nor a WARN site in the client's states
         if not funding_ok(cfg, p[4] if p else ''): continue      # the client's funding filter (an unmatched notice has no plan)
         if cfg['min_participants'] and (people or 0) < cfg['min_participants']: continue          # too small for this client
+        if cfg['max_participants'] and (people or 0) > cfg['max_participants']: continue          # too big for this client to win
         if cfg['industries'] and not any(str(naics or '').startswith(x) for x in cfg['industries']): continue   # outside its industries
         ahead = [e for e in E if e.effective and e.effective >= today]
         leaving = tally([e for e in ahead if e.type.startswith('warn')])[1]       # each site and each layoff once
@@ -647,6 +652,9 @@ def build(slug, preview=False, cfg=None):
         Es = sorted(E, key=lambda e: e.date or '')
         a = dict(ein=ein, name=nodash(tidy(name)), city=nodash((city or '').title()), state=st, naics=naics, ticker=ticker, people=people, people_prev=pprev,
             website=site[0] if not unmatched and site else None, website_source=site[1] if not unmatched and site else None,
+            contacts=[dict(name=nodash(n or ''), role=nodash(r or ''), phone=ph, source=nodash(src or ''), url=u, date=d, kind=k)
+                      for n, r, ph, src, u, d, k in people_rows],
+            source_kinds=sorted({KIND_LABEL.get(e.type.split('_')[0], e.type.split('_')[0]) for e in E}),
             plan_year=p[1] if p else None, plan_begins=(f"{MONTHS[int(p[3][5:7]) - 1]} {int(p[3][8:10])}" if p and p[3] and len(p[3]) >= 10 else ''),
             funding=p[4] if p else ('no Form 5500 health plan matched' if unmatched else ''), medical=[nodash(x) for x in json.loads(p[5] or '[]')] if p else [],
             firms=[nodash(x) for x in firms], leaving=leaving, review=nodash(lab.get('review')), cover=leaving * PER if cfg['money'] == 'cobra' else None,
@@ -728,7 +736,14 @@ def top_level(run, accounts):
                 counts=run['counts'], files=file_names(run), accounts=accounts)
 
 CSV_COLS = ['EIN', 'Company name', 'Website', 'City', 'State/Region', 'Industry code', 'Score', 'Fit score', 'Status', 'New this week', 'Why now',
-            'Key date', 'People leaving', 'Plan participants', 'Firms paid on plan', 'Sources', 'Needs check', 'Target roles']
+            'Key date', 'People leaving', 'Plan participants', 'Firms paid on plan', 'Sources', 'Needs check', 'Target roles',
+            'Contact name', 'Contact role', 'Contact phone', 'Contact source', 'Confirmed by']
+KIND_LABEL = {'warn': 'State layoff notices', 'sec': 'SEC filings', 'news': 'News', 'plan': 'Form 5500'}
+def first_contact(a):
+    """the first named person on the account (else its main number), as four CSV cells"""
+    L = a.get('contacts') or []
+    k = next((x for x in L if x.get('name')), L[0] if L else {})
+    return [k.get('name') or '', k.get('role') or '', k.get('phone') or next((x['phone'] for x in L if x.get('phone')), ''), k.get('source') or '']
 NEWNESS = {'new': 'Yes', 'updated': 'New signal', 'repeat': 'No'}
 def web_url(u):
     """an http(s) link, or None: a feed item's 'javascript:' or 'data:' link never reaches a client file"""
@@ -745,7 +760,8 @@ def crm_csv(run):
         rows.append([a['ein'], a['name'], a.get('website') or '', a['city'], a['state'], a['naics'], a['score'], a['fit'] if a['fit'] is not None else '', a['status'],
                      NEWNESS[a['delivery']], a['sentence'].replace('‑', '-'), e['effective'] or e.get('notice') or e['date'], a['leaving'] or '', a['people'],
                      '; '.join(a['firms']), ' | '.join(sorted({x['url'] for x in a['events'] if web_url(x['url'])})),
-                     'Yes' if a.get('needs_check') else '', '; '.join(run['cfg']['targets'])])
+                     'Yes' if a.get('needs_check') else '', '; '.join(run['cfg']['targets']), *first_contact(a),
+                     '; '.join(a.get('source_kinds') or [])])
     import io
     buf = io.StringIO(); w = csv.writer(buf)
     for r in rows: w.writerow([cell('' if v is None else v) for v in r])

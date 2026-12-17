@@ -27,6 +27,7 @@ print('Form 5500 years', ', '.join(map(str, YEARS)))
 c = db()
 # rebuild only what this step owns; SEC and news events and the stored RSS items stay (old feed items can't be fetched again)
 for t in ('company', 'plan', 'firm', 'site', 'edge', 'label'): c.execute(f'DELETE FROM {t}')
+c.execute("DELETE FROM contact WHERE kind='filing'")      # news contacts stay (rss_events.py owns them)
 c.execute("DELETE FROM event WHERE type LIKE 'warn%' OR type LIKE 'plan%'")
 
 # ---- reviewer labels (8 Dec 2026, verify/review_A.md and review_B.md) and audit labels (13 Dec 2026): wrong matches,
@@ -150,6 +151,31 @@ NOT_BROKER = re.compile(r'\b(TPA|ADMINISTRAT\w*|ADMIN|CLAIMS?|RX|PHARMAC\w*|LIFE
 def broker_like(name):
     u = re.sub(r'[^A-Z0-9& ]', ' ', (name or '').upper())
     return bool(BROKER_WORDS.search(u)) and not NOT_BROKER.search(u)
+
+# ---- the named contact on the filing (18 Dec 2026): the person who signed the Form 5500 for the plan sponsor (else for the
+# plan administrator), and the sponsor's phone as filed. A name only: two to four words, letters only, no business word
+# (some filers type the company's name on the signature line). The filing gives no job title, so the role says what the
+# filing says: they signed it.
+SIGNER_OK = re.compile(r"[A-Za-z][A-Za-z.'-]*(?: [A-Za-z][A-Za-z.'-]*){1,3}")
+NOT_PERSON = re.compile(r'\b(INC|LLC|LLP|CORP|CORPORATION|COMPANY|CO|PLAN|TRUST|COMMITTEE|BENEFITS?|ADMINISTRAT\w*|SERVICES?|GROUP|HR|HUMAN|RESOURCES|'
+                        r'DEPARTMENT|DEPT|FINANCE|OFFICE|NA|NONE|SIGNED|SIGNATURE|ELECTRONIC\w*|SAME|ABOVE)\b', re.I)
+def signer(p):
+    """(name as filed in title case, 'plan sponsor' or 'plan administrator', signed date) or None"""
+    n = ' '.join((p.get('sg') or '').replace(',', ' ').split())
+    if not n or not SIGNER_OK.fullmatch(n) or NOT_PERSON.search(n) or len(n) < 5: return None
+    cap = lambda w: w if (len(w) <= 2 and w.endswith('.')) else '-'.join(x[:1].upper() + x[1:].lower() for x in w.split('-'))
+    name = re.sub(r"\b(Mc|O')([a-z])", lambda m: m.group(1) + m.group(2).upper(), ' '.join(cap(w) for w in n.split()))
+    return name, 'plan sponsor' if p.get('sgr') == 's' else 'plan administrator', (p.get('sgd') or '')[:10]
+
+other_signers = {}   # EIN -> the newest signature on any of its Form 5500 filings (data/hist/signers_<year>.json)
+for yy in YEARS:
+    f = HIST / f'signers_{yy}.json'
+    for e, v in (json.load(open(f)).items() if f.exists() else []):
+        if e not in other_signers or v[2] > other_signers[e][0][2]: other_signers[e] = (v, yy)
+
+def phone(p):
+    d = re.sub(r'\D', '', p.get('ph') or '')
+    return f'({d[:3]}) {d[3:6]}-{d[6:]}' if len(d) == 10 and d[0] not in '01' and len(set(d)) > 2 else None
 
 def medical(p):
     return [x for x in (p.get('car') or []) if 'DENTAL' not in x.upper() and 'VISION' not in x.upper()]
@@ -279,6 +305,17 @@ for ein, (k, y, p) in best.items():
            [(n, comp, '', '') for n, _, comp in (p.get('pv') or []) if broker_like(n)]
     for name, comp, city, st in [f for f in paid if w1(f[0]) != own][:5]:
         c.execute('INSERT INTO firm VALUES (?,?,?,?,?)', (k, name, comp, city, st))
+    sg, ph, role, src = signer(p), phone(p), None, f'Form 5500, plan year {y}'
+    if sg: role = f'Signed the {y} Form 5500 for the {sg[1]}'
+    elif ein in other_signers:           # no one named on the health plan's filing: who signed the employer's other plan filing
+        v, yy = other_signers[ein]
+        sg = signer(dict(sg=v[0], sgr=v[1], sgd=v[2]))
+        if sg: role, src = f"Signed the employer's {yy} Form 5500 for another plan ({nodash(' '.join(v[3].split()).title())})", f'Form 5500, {yy} filings'
+        ph = ph or phone(dict(ph=v[4]))
+    if sg or ph:
+        c.execute('INSERT OR REPLACE INTO contact(ein, name, role, phone, source, url, date, kind) VALUES (?,?,?,?,?,?,?,?)',
+                  (ein, sg[0] if sg else '', role if sg else 'Main number on the Form 5500', ph, src,
+                   'https://www.efast.dol.gov/5500Search/', sg[2] if sg else '', 'filing'))
     # plan-change events from the previous year's filing to the latest
     if y == Y_LAST and prev.get(ein):
         a, b = prev[ein], p['l']

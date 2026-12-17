@@ -39,6 +39,7 @@ class Funding(unittest.TestCase):
         cfg = self.load({**base, 'min_participants': 1000, 'industries': ['31', ' 332 '], 'targets': [' CFO ', 'VP of Operations']})
         self.assertEqual((cfg['min_participants'], cfg['industries'], cfg['targets']), (1000, ['31', '332'], ['CFO', 'VP of Operations']))
         for bad, field in [({'min_participants': -1}, 'min_participants'), ({'min_participants': 2.5}, 'min_participants'),
+                           ({'max_participants': -5}, 'max_participants'), ({'min_participants': 500, 'max_participants': 100}, 'max_participants'),
                            ({'industries': [31]}, 'industries'), ({'industries': ['3']}, 'industries'), ({'industries': ['31a']}, 'industries'),
                            ({'targets': ['x' * 81]}, 'targets'), ({'targets': ['a'] * 9}, 'targets'), ({'targets': ['']}, 'targets'),
                            ({'targets': ['VP \u2014 Sales']}, 'dash')]:

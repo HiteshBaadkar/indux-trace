@@ -15,7 +15,7 @@ Agents (in ~/Library/LaunchAgents, logs in ~/Library/Logs/indux-pipeline/):
     studio.indux.pipeline.awake     caffeinate -i: the Mac does not doze while it serves (lid closed still sleeps it)
     studio.indux.pipeline.week      run_week.py --dry-run, Mondays 15:00 Dubai (06:00 New York in winter); a missed time
                                     runs when the Mac wakes. --dry-run records no delivery until a client really gets one
-    studio.indux.pipeline.news      rss_events.py daily 09:00 (feeds keep only their newest items)
+    studio.indux.pipeline.news      rss_events.py every hour at :07 (feeds keep only their newest 20 items)
     studio.indux.pipeline.backup    deploy/backup.sh daily 08:30, to ~/Indux-backups (kept 8 weeks)
 The engine jobs hold tracer/cache/.engine.lock (deploy/mac/locked.py), the lock console jobs take too.
 Before the tunnel goes up, sign-in must be on: tracer/private/users.json (client logins) and an admin key for the console
@@ -51,7 +51,7 @@ def agents():
         'tunnel': dict(args=[CLOUDFLARED, 'tunnel', '--no-autoupdate', '--url', 'http://127.0.0.1:8095'], keep=True),
         'awake': dict(args=['/usr/bin/caffeinate', '-i'], keep=True),
         'week': dict(args=[*locked, 'run_week.py', '--dry-run'], when=[{'Weekday': 1, 'Hour': 15, 'Minute': 0}]),
-        'news': dict(args=[*locked, 'rss_events.py'], when=[{'Hour': 9, 'Minute': 0}]),
+        'news': dict(args=[*locked, 'rss_events.py'], when=[{'Minute': 7}]),      # every hour: a wire feed holds only its newest 20 items
         # through python: macOS lets the python launchd job read the Desktop folder, but not /bin/bash started directly
         'backup': dict(args=[PY, '-c', 'import subprocess, sys; sys.exit(subprocess.call(["/bin/bash", sys.argv[1]]))',
                              str(REPO / 'deploy' / 'backup.sh')], when=[{'Hour': 8, 'Minute': 30}],

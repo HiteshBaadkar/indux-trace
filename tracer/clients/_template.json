@@ -49,6 +49,9 @@
  "_min_participants": "Optional: leave out accounts whose latest Form 5500 health plan has fewer participants than this (0 keeps all; an account with no plan is left out when this is set). Default 0.",
  "min_participants": 0,
 
+ "_max_participants": "Optional: the largest employer this client can realistically win, by plan participants. Bigger ones are left out. Default 0 (no upper limit).",
+ "max_participants": 0,
+
  "_industries": "Optional: NAICS code prefixes as strings, 2 to 6 digits (for example \"31\", \"32\", \"33\" for manufacturing). An account is kept when its industry code starts with one. Default [] (all industries).",
  "industries": [],
 

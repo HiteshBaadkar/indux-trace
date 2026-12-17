@@ -157,6 +157,9 @@ def _plan_lines(a, p):
     else:
         L.append('  - The plan row is no longer in the graph DB: mark unsure and say so.')
     L += [f"  - Firms shown (firms only, never people): {'; '.join(a.get('firms') or []) or 'none'}",
+          "  - People shown (named on the filing or a company release, in a work role): "
+          + ('; '.join(f"{k.get('name') or 'main number'} ({k.get('role')}; {k.get('phone') or 'no phone'})" for k in a.get('contacts') or []) or 'none')
+          + ". If a name is not on the filing it cites, say so in the note.",
           f"  - Source: {FORM5500_SOURCE.format(ein=a['ein'])}",
           f"  - {OK_MEANS['plan']}"]
     return L

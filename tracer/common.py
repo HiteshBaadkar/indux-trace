@@ -44,6 +44,9 @@ CREATE INDEX IF NOT EXISTS site_ein ON site(ein);
 CREATE TABLE IF NOT EXISTS edge(src TEXT, dst TEXT, type TEXT, detail TEXT, UNIQUE(src, dst, type));
 CREATE TABLE IF NOT EXISTS label(kind TEXT, key TEXT, verdict TEXT, reason TEXT, source TEXT, UNIQUE(kind, key));
 CREATE TABLE IF NOT EXISTS website(ein TEXT PRIMARY KEY, url TEXT, domain TEXT, source TEXT, item TEXT, at TEXT);
+CREATE TABLE IF NOT EXISTS contact(ein TEXT, name TEXT, role TEXT, phone TEXT, source TEXT, url TEXT, date TEXT, kind TEXT,
+  UNIQUE(ein, name, kind));
+CREATE INDEX IF NOT EXISTS contact_ein ON contact(ein);
 '''
 
 def db():
@@ -108,6 +111,7 @@ SIGNAL_TYPES = {
     'news_layoff': 'News: layoffs', 'news_closure': 'News: closure', 'news_bankruptcy': 'News: bankruptcy',
     'news_acquisition': 'News: deal', 'news_funding': 'News: funding', 'news_leadership': 'News: leadership change',
     'plan_growth': 'Form 5500: plan grew 25% or more', 'plan_shrink': 'Form 5500: plan shrank 25% or more',
+    'news_expansion': 'News: expansion',
 }
 US_STATES = {
     'AL': 'Alabama', 'AK': 'Alaska', 'AZ': 'Arizona', 'AR': 'Arkansas', 'CA': 'California', 'CO': 'Colorado', 'CT': 'Connecticut',
@@ -126,7 +130,7 @@ CLIENT_DEFAULTS = {
     'product': '', 'money': None, 'weights': {}, 'window_days': 120, 'scale_top': 1000, 'unknown_share': 0.03, 'states': [],
     'examples': [], 'max_accounts': 25, 'play': 'Hi [first name],\n\nWe noticed: {event}.\n\nWorth 15 minutes this week?',
     'suppress': ['Won', 'Not a fit'], 'require_reviews': 0, 'include_unmatched': False, 'funding': [],
-    'min_participants': 0, 'industries': [], 'targets': [], 'plan': 'sample', 'plan_started': '',
+    'min_participants': 0, 'max_participants': 0, 'industries': [], 'targets': [], 'plan': 'sample', 'plan_started': '',
 }
 # the client's plan, shown in its dashboard's Help tab (never a price): a free sample, the pilot, or the monthly service
 PLANS = {'sample': 'Sample', 'pilot': 'Pilot', 'monthly': 'Monthly'}
@@ -215,6 +219,9 @@ def load_client(slug):
         errs.append(f"'funding' has unknown choices {[x for x in cfg['funding'] if x not in FUNDING]} (known: {', '.join(FUNDING)})")
     if not _int(cfg['min_participants']) or cfg['min_participants'] < 0:
         bad('min_participants', 'must be a whole number, 0 or more (plan participants on the latest Form 5500)')
+    if not _int(cfg['max_participants']) or cfg['max_participants'] < 0:
+        bad('max_participants', 'must be a whole number, 0 or more (0: no upper limit): the largest employer this client can win')
+    elif cfg['max_participants'] and cfg['max_participants'] < cfg['min_participants']: bad('max_participants', 'must not be below min_participants')
     if not isinstance(cfg['industries'], list) or not all(isinstance(x, str) and re.fullmatch(r'\d{2,6}', x.strip()) for x in cfg['industries']):
         bad('industries', 'must be a list of NAICS code prefixes, 2 to 6 digits each, as strings (for example "31", "32", "33" for manufacturing)')
     else: cfg['industries'] = [x.strip() for x in cfg['industries']]

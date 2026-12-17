@@ -112,7 +112,7 @@ SIG_LABELS = {'warn_layoff': 'state WARN layoff notices', 'warn_closure': 'state
               'sec_restructuring': 'SEC 8-K restructuring filings (Item 2.05)', 'sec_bankruptcy': 'SEC 8-K bankruptcy filings (Item 1.03)',
               'sec_acquisition': 'SEC 8-K completed acquisitions (Item 2.01)', 'news_layoff': 'news of layoffs', 'news_closure': 'news of closures',
               'news_bankruptcy': 'news of bankruptcy', 'news_acquisition': 'news of deals', 'news_funding': 'news of funding rounds',
-              'news_leadership': 'news of leadership changes', 'plan_growth': 'health plans that grew 25% or more',
+              'news_leadership': 'news of leadership changes', 'news_expansion': 'news of expansion', 'plan_growth': 'health plans that grew 25% or more',
               'plan_shrink': 'health plans that shrank 25% or more'}
 SIG_SOURCES = {'warn': 'State labor departments', 'sec': 'SEC EDGAR', 'news': 'Trade press', 'plan': 'DOL Form 5500'}
 STATUS_HELP = {'New': 'Not worked yet.', 'Contacted': 'Someone on your team reached out.',
@@ -487,6 +487,9 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
 .int-r>p,.int-r .hint{margin:4px 0 12px;color:var(--ink-2);font-size:14.5px;max-width:64ch}.int-r .hint{font-size:13.5px;color:var(--ink-3)}
 .int-r .hint a{color:var(--accent-ink);font-weight:600}
 .dh-m .site{display:inline-flex;align-items:center;gap:4px;color:var(--accent-ink);font-weight:600}.dh-m .site:hover{text-decoration:underline;text-underline-offset:3px}.dh-m .site .i{width:12px;height:12px}
+.pp{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}.pp li{padding:10px 12px;border-radius:10px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.pp-n{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}.pp-n b{font-size:15px}.pp .tel{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent-ink);white-space:nowrap}
+.pp-r{font-size:13.5px;color:var(--ink-2);margin-top:1px}.pp-s{font-size:12.5px;color:var(--ink-3);margin-top:3px}.pp-s a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .pill{font-size:12px;font-weight:650;padding:2px 9px;border-radius:999px;background:var(--sunk);color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line)}
 .pill.on{background:var(--good-soft);color:var(--good);box-shadow:none}
 .int input[type=url],.copyrow input{width:100%;min-height:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface);font-size:13.5px;font-family:var(--mono)}
@@ -637,7 +640,7 @@ const $=id=>document.getElementById(id);
 const IC={arrow:'__I_ARROW__',ext:'__I_EXT__',copy:'__I_COPY__',back:'__I_BACK__',alert:'__I_ALERT__',check:'__I_CHECK__',flag:'__I_FLAG__'};
 const nb=s=>String(s).replace(/\b8-K/g,'8\u2011K');
 const plural=(n,w,ws)=>`${num(n)} ${+n===1?w:(ws||w+'s')}`;
-const LBL={warn_layoff:'WARN layoff',warn_closure:'WARN closure',sec_restructuring:'SEC restructuring',sec_bankruptcy:'SEC bankruptcy',sec_acquisition:'SEC acquisition',news_layoff:'News: layoffs',news_closure:'News: closure',news_bankruptcy:'News: bankruptcy',news_acquisition:'News: deal',news_funding:'News: funding',news_leadership:'News: leadership',plan_shrink:'Plan shrank',plan_growth:'Plan grew'};
+const LBL={news_expansion:'News: expansion',warn_layoff:'WARN layoff',warn_closure:'WARN closure',sec_restructuring:'SEC restructuring',sec_bankruptcy:'SEC bankruptcy',sec_acquisition:'SEC acquisition',news_layoff:'News: layoffs',news_closure:'News: closure',news_bankruptcy:'News: bankruptcy',news_acquisition:'News: deal',news_funding:'News: funding',news_leadership:'News: leadership',plan_shrink:'Plan shrank',plan_growth:'Plan grew'};
 const lbl=t=>LBL[t]||C.signal_labels[t]||String(t);
 const WEAK=['needs check','headline, verify','low'];
 const A=arr(D.accounts).map((a,i)=>{const ev=arr(a.events);return{...a,i,ein:String(a.ein??''),events:ev,firms:arr(a.firms).map(String),fit_reasons:arr(a.fit_reasons),
@@ -725,8 +728,12 @@ function facts(a){const F=[];
  const narrow=F.filter(f=>f[2]!=='w');if(narrow.length%2)narrow[narrow.length-1][2]+=' w';
  return`<dl class="facts">${F.map(([k,v,c])=>`<div class="${c}"><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`}
 /* who to reach: the client's target roles (from its config; roles, never people) and the firms paid on the plan */
-function whoTo(a){const T=C.targets||[],f=a.firms||[];if(!T.length)return'';
- return`<section class="dsec reach"><h3>Who to reach</h3><p class="reach-l">Roles that usually decide</p><div class="tags">${T.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>${f.length?`<p class="reach-l">Or work through ${f.length>1?'the firms':'the firm'} paid on its plan: ${esc(f.join(', '))}.</p>`:''}<p class="reach-n">Find the people in your own contacts tool or CRM. The CSV export carries these roles.</p></section>`}
+const tel=p=>{const d=String(p||'').replace(/\D/g,'');return d.length===10?`<a class="tel" href="tel:+1${d}">${esc(p)}</a>`:esc(p||'')};
+function person(k){const src=okUrl(k.url)?link(k.url,k.source||'Source'):esc(k.source||'');
+ return`<li><div class="pp-n">${k.name?`<b>${esc(k.name)}</b>`:'<b>Main number</b>'}${k.phone?tel(k.phone):''}</div><div class="pp-r">${esc(k.role||'')}</div><div class="pp-s">${src}${k.date&&k.kind==='filing'?' · signed '+fd(k.date):''}</div></li>`}
+function whoTo(a){const T=C.targets||[],f=a.firms||[],P=arr(a.contacts).filter(k=>k&&(k.name||k.phone));if(!T.length&&!P.length)return'';
+ return`<section class="dsec reach"><h3>Who to reach</h3>${P.length?`<p class="reach-l">Named in public records</p><ul class="pp">${P.map(person).join('')}</ul>`:''}
+ ${T.length?`<p class="reach-l">Roles that usually decide</p><div class="tags">${T.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}${f.length?`<p class="reach-l">Or work through ${f.length>1?'the firms':'the firm'} paid on its plan: ${esc(f.join(', '))}.</p>`:''}<p class="reach-n">${P.length?'Names come from the filing or release shown, in a work role. Check the person is still there before you call.':'Find the people in your own contacts tool or CRM.'} The CSV export carries these.</p></section>`}
 function stNote(a){const s=ST[a.ein];return(s&&s.at?'Status set '+fd(s.at)+(s.by?' by '+esc(s.by):''):'Not worked yet')}
 function det(a){const el=$('det');
  if(!a){el.innerHTML=A.length?'<div class="placeholder">Pick an account to see its sources, plan facts and play.</div>':'';return}
@@ -734,7 +741,7 @@ function det(a){const el=$('det');
  const site=okUrl(a.website),meta=[where(a),site?`<a class="site" href="${esc(site)}" target="_blank" rel="noopener noreferrer" title="Website, from ${esc(a.website_source||'Wikidata')}">${esc(site.replace(/^https?:\/\//,'').replace(/\/$/,''))}${IC.ext}</a>`:'',a.ticker?esc(a.ticker):'',ein?`<span class="ein" title="Employer Identification Number">EIN ${esc(ein)}</span>`:''].filter(Boolean);
  el.innerHTML=`<div class="sh-bar"><button type="button" class="back" id="back">${IC.back}Accounts</button><span class="sh-t" aria-hidden="true">${esc(a.name)}</span></div><div class="det-in">
  <div class="dh">${ring(a,'lg')}<div class="dh-t"><h2 id="det-h">${esc(a.name)}</h2><div class="dh-m">${meta.join('<i></i>')}</div>
- <div class="dh-b">${badge(a,true)}${a.fit!=null?`<span class="tag">Fit ${esc(a.fit)}</span>`:''}${needs(a)?'<span class="nc">Needs check</span>':''}</div></div></div>
+ <div class="dh-b">${badge(a,true)}${arr(a.source_kinds).length>1?`<span class="tag two" title="${esc(arr(a.source_kinds).join(', '))}">${arr(a.source_kinds).length} sources agree</span>`:''}${a.fit!=null?`<span class="tag">Fit ${esc(a.fit)}</span>`:''}${needs(a)?'<span class="nc">Needs check</span>':''}</div></div></div>
  <div class="seg" role="group" aria-label="Status">${C.statuses.map(x=>`<button type="button" class="${stCls(x)}" data-s="${esc(x)}" aria-pressed="${stOf(a)===x}">${esc(x)}</button>`).join('')}</div>
  <p class="seg-note" id="stnote">${stNote(a)}</p>
  ${a.sentence?`<div class="why"><span class="lbl">Why now</span><p>${nb(esc(a.sentence))}</p></div>`:''}
@@ -811,7 +818,8 @@ document.addEventListener('keydown',e=>{
   I[(k+(e.key==='ArrowDown'?1:-1)+I.length)%I.length].focus()}});
 const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r\n\uff1d\uff0b\uff0d\uff20]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
 $('csv').onclick=()=>{
- const rows=[['EIN','Company name','Website','City','State/Region','Score','Fit','Status','New this week','Why now','Signals','Latest date','People leaving','Plan participants','Firms paid on plan','Sources','Needs check','Target roles']].concat(list().map(a=>[a.ein,a.name,okUrl(a.website)||'',a.city,a.state,a.score,a.fit??'',stOf(a),a.delivery==='new'?'Yes':a.delivery==='updated'?'New signal':a.delivery?'No':'',a.sentence||'',a.types.map(lbl).join('; '),a.latest,a.leaving||'',a.unmatched?'':a.people??'',a.firms.join('; '),[...new Set(a.events.map(e=>okUrl(e.url)).filter(Boolean))].join(' | '),needs(a)?'Yes':'',(C.targets||[]).join('; ')]));
+ const kc=a=>{const L=arr(a.contacts),k=L.find(x=>x.name)||L[0]||{};return[k.name||'',k.role||'',k.phone||(L.find(x=>x.phone)||{}).phone||'',k.source||'']};
+ const rows=[['EIN','Company name','Website','City','State/Region','Score','Fit','Status','New this week','Why now','Signals','Latest date','People leaving','Plan participants','Firms paid on plan','Sources','Needs check','Target roles','Contact name','Contact role','Contact phone','Contact source']].concat(list().map(a=>[a.ein,a.name,okUrl(a.website)||'',a.city,a.state,a.score,a.fit??'',stOf(a),a.delivery==='new'?'Yes':a.delivery==='updated'?'New signal':a.delivery?'No':'',a.sentence||'',a.types.map(lbl).join('; '),a.latest,a.leaving||'',a.unmatched?'':a.people??'',a.firms.join('; '),[...new Set(a.events.map(e=>okUrl(e.url)).filter(Boolean))].join(' | '),needs(a)?'Yes':'',(C.targets||[]).join('; '),...kc(a)]));
  const name=String(C.client||D.client).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'client';
  const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download=`${name}-accounts-${/^\d{4}-\d{2}-\d{2}$/.test(D.generated||'')?D.generated:'export'}.csv`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
