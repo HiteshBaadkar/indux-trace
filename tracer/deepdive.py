@@ -30,7 +30,7 @@ Run: python3 deepdive.py            every employer with an event in the last 800
 In the weekly run after build_graph.py, before the clients. Polite to the SEC: under 8 requests a second, the shared user
 agent, and distilled results cached for a week in cache/fin_<cik>.json.
 """
-import datetime, gzip, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import collections, datetime, gzip, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from common import HIST, CACHE, OUT, UA, SEC_UA, USERS, TODAY, db, norm, nodash, log_source
 
 KFF = dict(year=2024, single=8951, family=25572)      # KFF Employer Health Benefits Survey 2024: average annual premiums
@@ -45,7 +45,7 @@ ITEMS = {'1.01': 'Signed a material agreement', '1.02': 'Ended a material agreem
          '3.01': 'Delisting notice', '3.02': 'Sold shares privately', '3.03': 'Changed shareholder rights', '4.01': 'Changed its auditor',
          '4.02': 'Earlier financial statements withdrawn', '5.01': 'Change in control', '5.02': 'Director or officer change'}
 QUIET = {'5.03', '5.07', '7.01', '8.01', '9.01', '5.05', '5.08', '5.04', '1.04', '6.01', '6.02', '6.03', '6.04', '6.05'}
-EVENT_LABEL = {'funding_formd': 'Private funding', 'gov_award': 'Federal contract', 'fda_recall': 'FDA recall', 'plan_renewal': 'Plan renewal', 'warn_layoff': 'State layoff notice', 'warn_closure': 'State closure notice', 'plan_growth': 'Health plan grew',
+EVENT_LABEL = {'visa_hiring': 'Hiring (visa filings)', 'funding_formd': 'Private funding', 'gov_award': 'Federal contract', 'fda_recall': 'FDA recall', 'plan_renewal': 'Plan renewal', 'warn_layoff': 'State layoff notice', 'warn_closure': 'State closure notice', 'plan_growth': 'Health plan grew',
                'plan_shrink': 'Health plan shrank', 'news_layoff': 'News: layoffs', 'news_closure': 'News: closure',
                'news_bankruptcy': 'News: bankruptcy', 'news_acquisition': 'News: deal', 'news_funding': 'News: funding',
                'news_leadership': 'News: leadership', 'news_expansion': 'News: expansion'}
@@ -312,6 +312,10 @@ def main(argv):
         wf = HIST / f'workforce_{y}.json'
         if wf.exists():
             for e, v in json.load(open(wf)).items(): work[e] = dict(active=v[0], total=v[1], plan=nodash(' '.join(v[2].split()).title()), year=y)
+    try: lca = json.loads((CACHE / 'lca.json').read_text())['quarters']          # lca_events.py: visa labor filings by quarter
+    except (OSError, ValueError, KeyError): lca = {}
+    lca_q = sorted(lca, key=lambda k: (int(k[2:6]), int(k[-1])))[-4:]
+    short = lambda k: ('Oct to Dec', 'Jan to Mar', 'Apr to Jun', 'Jul to Sep')[int(k[-1]) - 1] + ' ' + str(int(k[2:6]) - (k[-1] == '1'))
     ev_since = (TODAY - datetime.timedelta(days=548)).isoformat()
     n = pub = nps = priced = 0
     budget = 300          # Form 990 lookups a run beyond the accounts already in out/: the rest are filled in over the next runs
@@ -341,6 +345,12 @@ def main(argv):
             nps += 1
             P['financials'] = dict(years=np['years'], assets=np.get('assets'), liabilities=np.get('liabilities'), source=np.get('source'), form='IRS Form 990')
         if ein in work: P['workforce'] = work[ein]
+        if any(ein in lca[q] for q in lca_q):
+            roles = collections.Counter()
+            for q in lca_q:
+                for t, k in (lca[q].get(ein) or {}).get('soc') or []: roles[t] += k
+            P['hiring'] = dict(quarters=[[short(q), (lca[q].get(ein) or {}).get('filings', 0), (lca[q].get(ein) or {}).get('new', 0)] for q in lca_q],
+                               roles=[nodash(t) for t, _ in roles.most_common(3)])
         if plan:
             k, (y, rec) = plan[0], latest_rec.get(plan[0], (plan[1], {}))
             seen, trend = set(), []

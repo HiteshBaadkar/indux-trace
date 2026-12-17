@@ -640,8 +640,8 @@ def build(slug, preview=False, cfg=None):
             # people named in public records in their work role (18 Dec 2026): a company release first (it gives the role),
             # then the person who signed the plan's filing. Never from LinkedIn, never a guessed email.
             prof = c.execute('select data from profile where ein=?', (ein,)).fetchone()      # deepdive.py: everything on file
-            people_rows = c.execute('''select name, role, phone, source, url, date, kind from contact where ein=?
-                                       order by kind='news' desc, date desc limit 3''', (ein,)).fetchall()
+            people_rows = c.execute('''select name, role, phone, source, url, date, kind, email from contact where ein=?
+                                       order by case kind when 'news' then 0 when 'filing' then 1 else 2 end, date desc limit 3''', (ein,)).fetchall()
             raw = [f[0] for f in c.execute('select name from firm where plan_key=? order by comp desc', (p[0],))] if p else []
             firms, seenf = [], set()
             for f in raw:
@@ -679,8 +679,8 @@ def build(slug, preview=False, cfg=None):
         Es = sorted(E, key=lambda e: e.date or '')
         a = dict(ein=ein, name=nodash(tidy(name)), city=nodash((city or '').title()), state=st, naics=naics, ticker=ticker, people=people, people_prev=pprev,
             website=site[0] if not unmatched and site else None, website_source=site[1] if not unmatched and site else None,
-            contacts=[dict(name=nodash(n or ''), role=nodash(r or ''), phone=ph, source=nodash(src or ''), url=u, date=d, kind=k)
-                      for n, r, ph, src, u, d, k in people_rows],
+            contacts=[dict(name=nodash(n or ''), role=nodash(r or ''), phone=ph, email=em, source=nodash(src or ''), url=u, date=d, kind=k)
+                      for n, r, ph, src, u, d, k, em in people_rows],
             source_kinds=sorted({KIND_LABEL.get(e.type.split('_')[0], e.type.split('_')[0]) for e in E}),
             profile=json.loads(prof[0]) if prof else None,
             score_parts={k: round(WEIGHTS[k] * v) for k, v in parts.items()},
@@ -768,8 +768,8 @@ def top_level(run, accounts):
 
 CSV_COLS = ['EIN', 'Company name', 'Website', 'City', 'State/Region', 'Industry code', 'Score', 'Fit score', 'Status', 'New this week', 'Why now',
             'Key date', 'People leaving', 'Plan participants', 'Firms paid on plan', 'Sources', 'Needs check', 'Target roles',
-            'Contact name', 'Contact role', 'Contact phone', 'Contact source', 'Confirmed by']
-KIND_LABEL = {'warn': 'State layoff notices', 'sec': 'SEC filings', 'news': 'News', 'plan': 'Form 5500', 'funding': 'Funding filings',
+            'Contact name', 'Contact role', 'Contact phone', 'Contact source', 'Confirmed by', 'Contact email']
+KIND_LABEL = {'visa': 'Visa labor filings', 'warn': 'State layoff notices', 'sec': 'SEC filings', 'news': 'News', 'plan': 'Form 5500', 'funding': 'Funding filings',
               'gov': 'Federal awards', 'fda': 'FDA'}
 def budget_for(cfg, people):
     """the client's likely yearly budget at this account, from its config: dollars a plan participant a year times the
@@ -801,7 +801,7 @@ def crm_csv(run):
                      NEWNESS[a['delivery']], a['sentence'].replace('‑', '-'), e['effective'] or e.get('notice') or e['date'], a['leaving'] or '', a['people'],
                      '; '.join(a['firms']), ' | '.join(sorted({x['url'] for x in a['events'] if web_url(x['url'])})),
                      'Yes' if a.get('needs_check') else '', '; '.join(run['cfg']['targets']), *first_contact(a),
-                     '; '.join(a.get('source_kinds') or [])])
+                     '; '.join(a.get('source_kinds') or []), next((x['email'] for x in a.get('contacts') or [] if x.get('email')), '')])
     import io
     buf = io.StringIO(); w = csv.writer(buf)
     for r in rows: w.writerow([cell('' if v is None else v) for v in r])

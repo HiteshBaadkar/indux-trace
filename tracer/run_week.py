@@ -32,7 +32,7 @@ from common import ROOT, OUT, DB, CLIENTS, TODAY, state
 import common, integrations
 
 PY = sys.executable or 'python3'
-FETCH = ['rss_events.py', 'sec_events.py', 'warn_fetch.py', 'public_events.py']
+FETCH = ['rss_events.py', 'sec_events.py', 'warn_fetch.py', 'public_events.py', 'lca_events.py']
 STEP_TIMEOUT = 3 * 3600          # a hung step is stopped after three hours and counted as failed
 # (label shown, source_run name or prefix, days before it counts as stale)
 SOURCES = [('News RSS', 'News RSS', 10), ('SEC 8-K', 'SEC 8-K', 7), ('WARN', 'WARN ', 10)]

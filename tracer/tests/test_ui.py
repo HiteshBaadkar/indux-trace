@@ -17,7 +17,7 @@ from test_dashboard import inline_data  # noqa: E402
 
 CSV_HEADER = ['EIN', 'Company name', 'Website', 'City', 'State/Region', 'Score', 'Fit', 'Status', 'New this week', 'Why now', 'Signals', 'Latest date',
               'People leaving', 'Plan participants', 'Firms paid on plan', 'Sources', 'Needs check', 'Target roles',
-              'Contact name', 'Contact role', 'Contact phone', 'Contact source']
+              'Contact name', 'Contact role', 'Contact phone', 'Contact source', 'Contact email']
 URL_VARS = ('TRACER_DASHBOARD_URL', 'TRACER_SIGNIN_URL', 'PIPELINE_DOMAIN')
 
 

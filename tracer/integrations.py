@@ -120,7 +120,7 @@ def feed_client(token):
 
 FEED_COLS = ['EIN', 'Company', 'Website', 'City', 'State', 'Score', 'Fit', 'Status', 'New this week', 'Why now', 'Signals',
              'Latest date', 'People leaving', 'Plan participants', 'Plan year starts', 'Funding (filing)', 'Firms paid on plan',
-             'Sources', 'Needs check', 'Target roles', 'Contact name', 'Contact role', 'Contact phone', 'Contact source', 'Confirmed by']
+             'Sources', 'Needs check', 'Target roles', 'Contact name', 'Contact role', 'Contact phone', 'Contact source', 'Confirmed by', 'Contact email']
 
 
 def _contact(a):
@@ -152,6 +152,7 @@ def feed_rows(slug, statuses):
             'Target roles': '; '.join(data.get('targets') or []),
             **dict(zip(('Contact name', 'Contact role', 'Contact phone', 'Contact source'), _contact(a))),
             'Confirmed by': '; '.join(a.get('source_kinds') or []),
+            'Contact email': next((x['email'] for x in a.get('contacts') or [] if x.get('email')), ''),
         })
     return data, rows
 

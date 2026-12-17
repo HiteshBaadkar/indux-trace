@@ -113,10 +113,11 @@ SIG_LABELS = {'warn_layoff': 'state WARN layoff notices', 'warn_closure': 'state
               'sec_acquisition': 'SEC 8-K completed acquisitions (Item 2.01)', 'news_layoff': 'news of layoffs', 'news_closure': 'news of closures',
               'news_bankruptcy': 'news of bankruptcy', 'news_acquisition': 'news of deals', 'news_funding': 'news of funding rounds',
               'news_leadership': 'news of leadership changes', 'news_expansion': 'news of expansion', 'plan_renewal': 'health plans with a renewal four to seven months out',
+              'visa_hiring': 'employers filing for new positions on work visas',
               'funding_formd': 'private fundraising notices (SEC Form D)', 'gov_award': 'new federal contracts of $1 million or more', 'fda_recall': 'FDA recalls', 'plan_growth': 'health plans that grew 25% or more',
               'plan_shrink': 'health plans that shrank 25% or more'}
 SIG_SOURCES = {'warn': 'State labor departments', 'sec': 'SEC EDGAR', 'news': 'Trade press', 'plan': 'DOL Form 5500', 'funding': 'SEC EDGAR',
-               'gov': 'USAspending.gov', 'fda': 'FDA'}
+               'gov': 'USAspending.gov', 'fda': 'FDA', 'visa': 'US Department of Labor'}
 STATUS_HELP = {'New': 'Not worked yet.', 'Contacted': 'Someone on your team reached out.',
                'Meeting': 'A meeting is booked. Similar companies rank higher.', 'Won': 'Now a customer. Similar companies rank higher.',
                'Not a fit': 'Wrong for you.'}
@@ -492,7 +493,7 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
 .dh-m .site{display:inline-flex;align-items:center;gap:4px;color:var(--accent-ink);font-weight:600}.dh-m .site:hover{text-decoration:underline;text-underline-offset:3px}.dh-m .site .i{width:12px;height:12px}
 .pp{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}.pp li{padding:10px 12px;border-radius:10px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
 .pp-n{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}.pp-n b{font-size:15px}.pp .tel{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent-ink);white-space:nowrap}
-.pp-r{font-size:13.5px;color:var(--ink-2);margin-top:1px}.pp-s{font-size:12.5px;color:var(--ink-3);margin-top:3px}.pp-s a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.pp-e a{font-size:13.5px;font-weight:600;color:var(--accent-ink);overflow-wrap:anywhere}.pp-r{font-size:13.5px;color:var(--ink-2);margin-top:1px}.pp-s{font-size:12.5px;color:var(--ink-3);margin-top:3px}.pp-s a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .deep .tags{margin-bottom:10px}.deep .facts{margin:0 0 14px}.deep dd small{display:block;font-size:12px;font-weight:500;color:var(--ink-3);margin-top:2px;line-height:1.35}
 .deep dd small.up,.deep dd small.dn{display:inline;margin-left:8px;font-weight:650}.deep .up{color:var(--good)}.deep .dn{color:var(--bad)}
 .sp{margin:0 0 12px;font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
@@ -655,7 +656,7 @@ const $=id=>document.getElementById(id);
 const IC={arrow:'__I_ARROW__',ext:'__I_EXT__',copy:'__I_COPY__',back:'__I_BACK__',alert:'__I_ALERT__',check:'__I_CHECK__',flag:'__I_FLAG__'};
 const nb=s=>String(s).replace(/\b8-K/g,'8\u2011K');
 const plural=(n,w,ws)=>`${num(n)} ${+n===1?w:(ws||w+'s')}`;
-const LBL={funding_formd:'Private funding',gov_award:'Federal contract',fda_recall:'FDA recall',plan_renewal:'Plan renewal',news_expansion:'News: expansion',warn_layoff:'WARN layoff',warn_closure:'WARN closure',sec_restructuring:'SEC restructuring',sec_bankruptcy:'SEC bankruptcy',sec_acquisition:'SEC acquisition',news_layoff:'News: layoffs',news_closure:'News: closure',news_bankruptcy:'News: bankruptcy',news_acquisition:'News: deal',news_funding:'News: funding',news_leadership:'News: leadership',plan_shrink:'Plan shrank',plan_growth:'Plan grew'};
+const LBL={visa_hiring:'Hiring (visa filings)',funding_formd:'Private funding',gov_award:'Federal contract',fda_recall:'FDA recall',plan_renewal:'Plan renewal',news_expansion:'News: expansion',warn_layoff:'WARN layoff',warn_closure:'WARN closure',sec_restructuring:'SEC restructuring',sec_bankruptcy:'SEC bankruptcy',sec_acquisition:'SEC acquisition',news_layoff:'News: layoffs',news_closure:'News: closure',news_bankruptcy:'News: bankruptcy',news_acquisition:'News: deal',news_funding:'News: funding',news_leadership:'News: leadership',plan_shrink:'Plan shrank',plan_growth:'Plan grew'};
 const lbl=t=>LBL[t]||C.signal_labels[t]||String(t);
 const WEAK=['needs check','headline, verify','low'];
 const A=arr(D.accounts).map((a,i)=>{const ev=arr(a.events);return{...a,i,ein:String(a.ein??''),events:ev,firms:arr(a.firms).map(String),fit_reasons:arr(a.fit_reasons),
@@ -745,7 +746,7 @@ function facts(a){const F=[];
 /* who to reach: the client's target roles (from its config; roles, never people) and the firms paid on the plan */
 const tel=p=>{const d=String(p||'').replace(/\D/g,'');return d.length===10?`<a class="tel" href="tel:+1${d}">${esc(p)}</a>`:esc(p||'')};
 function person(k){const src=okUrl(k.url)?link(k.url,k.source||'Source'):esc(k.source||'');
- return`<li><div class="pp-n">${k.name?`<b>${esc(k.name)}</b>`:'<b>Main number</b>'}${k.phone?tel(k.phone):''}</div><div class="pp-r">${esc(k.role||'')}</div><div class="pp-s">${src}${k.date&&k.kind==='filing'?' · signed '+fd(k.date):''}</div></li>`}
+ return`<li><div class="pp-n">${k.name?`<b>${esc(k.name)}</b>`:'<b>Main number</b>'}${k.phone?tel(k.phone):''}</div><div class="pp-r">${esc(k.role||'')}</div>${/^[^@\s<>"']+@[^@\s<>"']+\.[a-z]{2,}$/i.test(k.email||'')?`<div class="pp-e"><a href="mailto:${esc(k.email)}">${esc(k.email)}</a></div>`:''}<div class="pp-s">${src}${k.date&&k.kind==='filing'?' · signed '+fd(k.date):''}</div></li>`}
 function whoTo(a){const T=C.targets||[],f=a.firms||[],P=arr(a.contacts).filter(k=>k&&(k.name||k.phone));if(!T.length&&!P.length)return'';
  return`<section class="dsec reach"><h3>Who to reach</h3>${P.length?`<p class="reach-l">Named in public records</p><ul class="pp">${P.map(person).join('')}</ul>`:''}
  ${T.length?`<p class="reach-l">Roles that usually decide</p><div class="tags">${T.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}${f.length?`<p class="reach-l">Or work through ${f.length>1?'the firms':'the firm'} paid on its plan: ${esc(f.join(', '))}.</p>`:''}<p class="reach-n">${P.length?'Names come from the filing or release shown, in a work role. Check the person is still there before you call.':'Find the people in your own contacts tool or CRM.'} The CSV export carries these.</p></section>`}
@@ -787,6 +788,7 @@ function deep(a){const P=a.profile;if(!P||typeof P!=='object')return'';const I=P
  ${K.length?grid(K):''}${tbl}
  ${P.kind==='private'?'<p class="reach-n">A private company files no financial statements. These figures come from its benefit plan filings.</p>':''}
  ${M.length?`<p class="reach-l">Money on its benefit plan</p>${grid(M)}`:''}
+ ${P.hiring&&arr(P.hiring.quarters).length?`<p class="reach-l">Hiring on work visas (Labor Department filings)</p><div class="fin"><table><thead><tr><th scope="col">Quarter</th>${arr(P.hiring.quarters).map(q=>`<th scope="col">${esc(q[0])}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">Certified filings</th>${arr(P.hiring.quarters).map(q=>`<td>${num(q[1])}</td>`).join('')}</tr><tr><th scope="row">New positions</th>${arr(P.hiring.quarters).map(q=>`<td>${num(q[2])}</td>`).join('')}</tr></tbody></table></div>${arr(P.hiring.roles).length?`<p class="reach-n">Mostly: ${esc(arr(P.hiring.roles).join(', '))}.</p>`:''}`:''}
  ${arr(P.holders).length?`<p class="reach-l">Shareholders with over 5% (SEC ownership filings)</p><ul class="hold">${arr(P.holders).map(h=>`<li><b>${esc(h.name)}</b>${h.active?'<span class="tag two">Active holder (13D)</span>':''}<span>filed ${fd(h.date)}</span></li>`).join('')}</ul>`:''}
  ${T.length>1?`<p class="reach-l">Health plan participants by plan year</p><div class="bars" role="img" aria-label="${esc(T.map(t=>t[0]+': '+num(t[1])).join(', '))}">${T.map(t=>`<div><i style="height:${Math.max(6,Math.round(56*t[1]/mx))}px"></i><b>${esc(String(t[1]>=1e4?Math.round(t[1]/1e3)+'K':num(t[1])))}</b><span>${esc(String(t[0]).slice(2))}</span></div>`).join('')}</div>`:''}
  ${act.length?`<p class="reach-l">Everything on file, last 18 months</p><ol class="tl acts">${act.map(e=>`<li><div class="d">${fd(e.date)}${e.effective?' · effective '+fd(e.effective):''} · ${esc(e.label)}</div><div class="t">${link(e.url,e.text)}${okUrl(e.url)?IC.ext:''}</div></li>`).join('')}</ol>`:''}
@@ -876,8 +878,8 @@ document.addEventListener('keydown',e=>{
   I[(k+(e.key==='ArrowDown'?1:-1)+I.length)%I.length].focus()}});
 const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r\n\uff1d\uff0b\uff0d\uff20]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
 $('csv').onclick=()=>{
- const kc=a=>{const L=arr(a.contacts),k=L.find(x=>x.name)||L[0]||{};return[k.name||'',k.role||'',k.phone||(L.find(x=>x.phone)||{}).phone||'',k.source||'']};
- const rows=[['EIN','Company name','Website','City','State/Region','Score','Fit','Status','New this week','Why now','Signals','Latest date','People leaving','Plan participants','Firms paid on plan','Sources','Needs check','Target roles','Contact name','Contact role','Contact phone','Contact source']].concat(list().map(a=>[a.ein,a.name,okUrl(a.website)||'',a.city,a.state,a.score,a.fit??'',stOf(a),a.delivery==='new'?'Yes':a.delivery==='updated'?'New signal':a.delivery?'No':'',a.sentence||'',a.types.map(lbl).join('; '),a.latest,a.leaving||'',a.unmatched?'':a.people??'',a.firms.join('; '),[...new Set(a.events.map(e=>okUrl(e.url)).filter(Boolean))].join(' | '),needs(a)?'Yes':'',(C.targets||[]).join('; '),...kc(a)]));
+ const kc=a=>{const L=arr(a.contacts),k=L.find(x=>x.name)||L[0]||{};return[k.name||'',k.role||'',k.phone||(L.find(x=>x.phone)||{}).phone||'',k.source||'',(L.find(x=>x.email)||{}).email||'']};
+ const rows=[['EIN','Company name','Website','City','State/Region','Score','Fit','Status','New this week','Why now','Signals','Latest date','People leaving','Plan participants','Firms paid on plan','Sources','Needs check','Target roles','Contact name','Contact role','Contact phone','Contact source','Contact email']].concat(list().map(a=>[a.ein,a.name,okUrl(a.website)||'',a.city,a.state,a.score,a.fit??'',stOf(a),a.delivery==='new'?'Yes':a.delivery==='updated'?'New signal':a.delivery?'No':'',a.sentence||'',a.types.map(lbl).join('; '),a.latest,a.leaving||'',a.unmatched?'':a.people??'',a.firms.join('; '),[...new Set(a.events.map(e=>okUrl(e.url)).filter(Boolean))].join(' | '),needs(a)?'Yes':'',(C.targets||[]).join('; '),...kc(a)]));
  const name=String(C.client||D.client).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'client';
  const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download=`${name}-accounts-${/^\d{4}-\d{2}-\d{2}$/.test(D.generated||'')?D.generated:'export'}.csv`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 

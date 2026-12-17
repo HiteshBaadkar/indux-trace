@@ -46,12 +46,14 @@ CREATE TABLE IF NOT EXISTS label(kind TEXT, key TEXT, verdict TEXT, reason TEXT,
 CREATE TABLE IF NOT EXISTS website(ein TEXT PRIMARY KEY, url TEXT, domain TEXT, source TEXT, item TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS profile(ein TEXT PRIMARY KEY, data TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS contact(ein TEXT, name TEXT, role TEXT, phone TEXT, source TEXT, url TEXT, date TEXT, kind TEXT,
-  UNIQUE(ein, name, kind));
+  email TEXT, UNIQUE(ein, name, kind));
 CREATE INDEX IF NOT EXISTS contact_ein ON contact(ein);
 '''
 
 def db():
-    c = sqlite3.connect(DB); c.executescript(SCHEMA); return c
+    c = sqlite3.connect(DB); c.executescript(SCHEMA)
+    if 'email' not in {r[1] for r in c.execute('pragma table_info(contact)')}: c.execute('ALTER TABLE contact ADD COLUMN email TEXT')   # added December 18, 2026
+    return c
 
 # ---- client state: statuses, deliveries, source runs. Kept apart from the graph so tracer.db can always be rebuilt.
 # Client-confidential: lives in tracer/private/ (never committed; the repo is public). Back it up.
@@ -113,6 +115,7 @@ SIGNAL_TYPES = {
     'news_acquisition': 'News: deal', 'news_funding': 'News: funding', 'news_leadership': 'News: leadership change',
     'plan_growth': 'Form 5500: plan grew 25% or more', 'plan_shrink': 'Form 5500: plan shrank 25% or more',
     'news_expansion': 'News: expansion', 'plan_renewal': 'Form 5500: plan year renews soon',
+    'visa_hiring': 'Visa labor filings: hiring',
     'funding_formd': 'SEC Form D: raised money privately', 'gov_award': 'Federal contract award', 'fda_recall': 'FDA recall',
 }
 US_STATES = {
