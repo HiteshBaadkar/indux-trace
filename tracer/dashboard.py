@@ -112,7 +112,7 @@ SIG_LABELS = {'warn_layoff': 'state WARN layoff notices', 'warn_closure': 'state
               'sec_restructuring': 'SEC 8-K restructuring filings (Item 2.05)', 'sec_bankruptcy': 'SEC 8-K bankruptcy filings (Item 1.03)',
               'sec_acquisition': 'SEC 8-K completed acquisitions (Item 2.01)', 'news_layoff': 'news of layoffs', 'news_closure': 'news of closures',
               'news_bankruptcy': 'news of bankruptcy', 'news_acquisition': 'news of deals', 'news_funding': 'news of funding rounds',
-              'news_leadership': 'news of leadership changes', 'news_expansion': 'news of expansion', 'plan_growth': 'health plans that grew 25% or more',
+              'news_leadership': 'news of leadership changes', 'news_expansion': 'news of expansion', 'plan_renewal': 'health plans with a renewal four to seven months out', 'plan_growth': 'health plans that grew 25% or more',
               'plan_shrink': 'health plans that shrank 25% or more'}
 SIG_SOURCES = {'warn': 'State labor departments', 'sec': 'SEC EDGAR', 'news': 'Trade press', 'plan': 'DOL Form 5500'}
 STATUS_HELP = {'New': 'Not worked yet.', 'Contacted': 'Someone on your team reached out.',
@@ -147,8 +147,9 @@ FAQ = [
      'A fact we could not fully confirm, for example a match by name only, or a date the state\'s own table disagrees on. '
      'The note on the account says what to look at before you call.'),
     ('How is the score worked out?',
-     'Signal counts for 45%: how strong the event is and how soon it lands. Scale counts for 35%: how many people it affects. '
-     'Fit counts for 20%: how close the company is to your best customers. Settings shows the full breakdown.'),
+     'Five parts add up to 100. Signal, 40: how strong the event is and how soon it lands. Scale, 20: how many people it '
+     'affects. Fit, 20: how close the company is to your best customers and your size range. Confirmed, 10: whether separate '
+     'sources agree. Reach, 10: whether a named person and a phone number are on file. Every account shows its own breakdown.'),
     ('Why do you show roles and firms, not names?',
      'We never collect or sell personal contact details. Each account names the roles that usually decide and the firms paid '
      'on its plan. Find the people in your own contacts tool or CRM.'),
@@ -394,7 +395,7 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
 .sg-b>.big-n{margin:0;color:var(--ink);font-size:34px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}.big-n small{margin-left:8px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--ink-3)}
 .bar3{display:flex;height:40px;border-radius:10px;overflow:hidden;gap:2px;margin-bottom:18px}
 .bar3 span{display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink)}
-.k1{background:var(--accent)}.k2{background:color-mix(in oklab,var(--accent) 55%,var(--surface))}.k3{background:color-mix(in oklab,var(--accent) 24%,var(--surface))}
+.k4{background:color-mix(in oklab,var(--ink) 22%,var(--surface))}.k5{background:color-mix(in oklab,var(--ink) 10%,var(--surface))}.bar3 span{min-width:0;padding:0 8px}.k1{background:var(--accent)}.k2{background:color-mix(in oklab,var(--accent) 55%,var(--surface))}.k3{background:color-mix(in oklab,var(--accent) 24%,var(--surface))}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bar3 .k1{color:#151920}}
 .legend{list-style:none;margin:0;padding:0;display:grid;gap:12px}.legend li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:4px 12px;font-size:14px}
 .legend i{width:12px;height:12px;border-radius:3px;margin-top:4px}.legend b{font-weight:600}.legend span{grid-column:2;color:var(--ink-3);font-size:13.5px}
@@ -599,8 +600,8 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
  <section class="sg" aria-labelledby="sr-h"><div class="sg-h"><h2 id="sr-h">Reference customers</h2><p>Your best customers teach the fit score.</p></div>
   <div class="card sg-b"><p class="big-n">__REFS_N__<small>on file</small></p><p>__REFS__</p></div></section>
  <section class="sg" aria-labelledby="ss-h"><div class="sg-h"><h2 id="ss-h">How scoring works</h2><p>Every account gets a score from 0 to 100.</p></div>
-  <div class="card sg-b"><div class="bar3" role="img" aria-label="Signal 45%, scale 35%, fit 20%"><span class="k1" style="flex:45">45%</span><span class="k2" style="flex:35">35%</span><span class="k3" style="flex:20">20%</span></div>
-   <ul class="legend"><li><i class="k1"></i><b>Signal, 45%</b><span>How strong the event is and how soon it lands.</span></li><li><i class="k2"></i><b>Scale, 35%</b><span>How many people it affects.</span></li><li><i class="k3"></i><b>Fit, 20%</b><span>How closely the company matches your reference customers.</span></li></ul>
+  <div class="card sg-b"><div class="bar3" role="img" aria-label="Signal 40, scale 20, fit 20, confirmed 10, reach 10"><span class="k1" style="flex:40">40</span><span class="k2" style="flex:20">20</span><span class="k3" style="flex:20">20</span><span class="k4" style="flex:10">10</span><span class="k5" style="flex:10">10</span></div>
+   <ul class="legend"><li><i class="k1"></i><b>Signal, 40</b><span>How strong the event is and how soon it lands.</span></li><li><i class="k2"></i><b>Scale, 20</b><span>How many people it affects.</span></li><li><i class="k3"></i><b>Fit, 20</b><span>How closely the company matches your reference customers and your size range.</span></li><li><i class="k4"></i><b>Confirmed, 10</b><span>Whether separate kinds of source agree: layoff notices, SEC filings, news, benefit filings.</span></li><li><i class="k5"></i><b>Reach, 10</b><span>Whether a named person, a phone number and a website are on file.</span></li></ul>
    <p class="note">__CHECKS__</p></div></section>
  <section class="sg" aria-labelledby="st-h"><div class="sg-h"><h2 id="st-h">Your team's statuses</h2><p>Mark where each account stands. It shapes what you see next.</p></div>
   <div class="card sg-b"><p id="smode"></p><ul class="stl">__STATUS_LIST__</ul><p>__SUPPRESS__</p>
@@ -650,7 +651,7 @@ const $=id=>document.getElementById(id);
 const IC={arrow:'__I_ARROW__',ext:'__I_EXT__',copy:'__I_COPY__',back:'__I_BACK__',alert:'__I_ALERT__',check:'__I_CHECK__',flag:'__I_FLAG__'};
 const nb=s=>String(s).replace(/\b8-K/g,'8\u2011K');
 const plural=(n,w,ws)=>`${num(n)} ${+n===1?w:(ws||w+'s')}`;
-const LBL={news_expansion:'News: expansion',warn_layoff:'WARN layoff',warn_closure:'WARN closure',sec_restructuring:'SEC restructuring',sec_bankruptcy:'SEC bankruptcy',sec_acquisition:'SEC acquisition',news_layoff:'News: layoffs',news_closure:'News: closure',news_bankruptcy:'News: bankruptcy',news_acquisition:'News: deal',news_funding:'News: funding',news_leadership:'News: leadership',plan_shrink:'Plan shrank',plan_growth:'Plan grew'};
+const LBL={plan_renewal:'Plan renewal',news_expansion:'News: expansion',warn_layoff:'WARN layoff',warn_closure:'WARN closure',sec_restructuring:'SEC restructuring',sec_bankruptcy:'SEC bankruptcy',sec_acquisition:'SEC acquisition',news_layoff:'News: layoffs',news_closure:'News: closure',news_bankruptcy:'News: bankruptcy',news_acquisition:'News: deal',news_funding:'News: funding',news_leadership:'News: leadership',plan_shrink:'Plan shrank',plan_growth:'Plan grew'};
 const lbl=t=>LBL[t]||C.signal_labels[t]||String(t);
 const WEAK=['needs check','headline, verify','low'];
 const A=arr(D.accounts).map((a,i)=>{const ev=arr(a.events);return{...a,i,ein:String(a.ein??''),events:ev,firms:arr(a.firms).map(String),fit_reasons:arr(a.fit_reasons),
@@ -775,7 +776,7 @@ function deep(a){const P=a.profile;if(!P||typeof P!=='object')return'';const I=P
  const quote=P.kind==='public'&&I.ticker&&/^[A-Z.\-]{1,8}$/.test(I.ticker)?link('https://www.google.com/finance?q='+encodeURIComponent(I.ticker),'Live share price'):'';
  const grid=L=>`<dl class="facts">${L.map(([k,v],i)=>`<div class="${L.length%2&&i===L.length-1?'w':''}"><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
  return`<section class="dsec deep"><h3>Company deep dive</h3><div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
- ${sp?`<p class="sp">Score ${esc(a.score)}: signal ${esc(sp.signal)} of 45, scale ${esc(sp.scale)} of 35, fit ${esc(sp.fit)} of 20.</p>`:''}
+ ${sp?`<p class="sp">Score ${esc(a.score)}: signal ${esc(sp.signal)} of 40, scale ${esc(sp.scale)} of 20, fit ${esc(sp.fit)} of 20${sp.confirmed!=null?`, confirmed ${esc(sp.confirmed)} of 10, reach ${esc(sp.reach)} of 10`:''}.</p>`:''}
  ${K.length?grid(K):''}${tbl}
  ${P.kind==='private'?'<p class="reach-n">A private company files no financial statements. These figures come from its benefit plan filings.</p>':''}
  ${M.length?`<p class="reach-l">Money on its benefit plan</p>${grid(M)}`:''}

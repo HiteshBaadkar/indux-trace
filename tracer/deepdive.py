@@ -40,7 +40,7 @@ ITEMS = {'1.01': 'Signed a material agreement', '1.02': 'Ended a material agreem
          '3.01': 'Delisting notice', '3.02': 'Sold shares privately', '3.03': 'Changed shareholder rights', '4.01': 'Changed its auditor',
          '4.02': 'Earlier financial statements withdrawn', '5.01': 'Change in control', '5.02': 'Director or officer change'}
 QUIET = {'5.03', '5.07', '7.01', '8.01', '9.01', '5.05', '5.08', '5.04', '1.04', '6.01', '6.02', '6.03', '6.04', '6.05'}
-EVENT_LABEL = {'warn_layoff': 'State layoff notice', 'warn_closure': 'State closure notice', 'plan_growth': 'Health plan grew',
+EVENT_LABEL = {'plan_renewal': 'Plan renewal', 'warn_layoff': 'State layoff notice', 'warn_closure': 'State closure notice', 'plan_growth': 'Health plan grew',
                'plan_shrink': 'Health plan shrank', 'news_layoff': 'News: layoffs', 'news_closure': 'News: closure',
                'news_bankruptcy': 'News: bankruptcy', 'news_acquisition': 'News: deal', 'news_funding': 'News: funding',
                'news_leadership': 'News: leadership', 'news_expansion': 'News: expansion'}
@@ -225,13 +225,18 @@ def main(argv):
             for e, v in json.load(open(wf)).items(): work[e] = dict(active=v[0], total=v[1], plan=nodash(' '.join(v[2].split()).title()), year=y)
     ev_since = (TODAY - datetime.timedelta(days=548)).isoformat()
     n = pub = nps = 0
+    budget = 300          # Form 990 lookups a run beyond the accounts already in out/: the rest are filled in over the next runs
+    newest = dict(c.execute("select ein, max(coalesce(effective, date)) from event group by ein"))
+    eins = sorted(eins, key=lambda e: (e not in first, -int((newest.get(e) or '0000')[:10].replace('-', '') or 0)))
     now = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     for ein in eins:
         name, city, st, naics, people, cik, ticker = c.execute('select name, city, state, naics, people, cik, ticker from company where ein=?', (ein,)).fetchone()
         plan = c.execute('select key, year, participants, active, plan_year_begin, fund, medical, stoploss from plan where ein=?', (ein,)).fetchone()
         sec = sec_profile(cik, fetch) if cik else None
         if sec and sec.get('ein') and sec['ein'] != ein: sec = None          # the SEC record is another entity's: show nothing from it
-        np = None if sec else nonprofit(ein, fetch and ein in first)
+        look = fetch and (ein in first or (budget > 0 and not (CACHE / f'np_{ein}.json').exists()))
+        if look and ein not in first: budget -= 1
+        np = None if sec else nonprofit(ein, look)
         P = dict(kind='public' if sec and (sec.get('exchange') or sec.get('tickers')) else ('sec' if sec else 'nonprofit' if np else 'private'),
                  identity=dict(sector=SECTORS.get((naics or '')[:2], ''), naics=naics or '', sic=(sec or {}).get('sic', ''),
                                exchange=(sec or {}).get('exchange', ''), ticker=((sec or {}).get('tickers') or [''])[0],

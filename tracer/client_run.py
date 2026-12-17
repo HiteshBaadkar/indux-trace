@@ -325,8 +325,19 @@ def shown_title(e):
         if any(place): t = t.rstrip() + ' ' + ', '.join(x for x in place if x)
     return t
 
+WEIGHTS = dict(signal=40, scale=20, fit=20, confirmed=10, reach=10)     # points of 100 (the dashboard's Settings shows them)
+
+def size_fit(people, cfg):
+    """1.0 at the middle of the client's size range (min_participants to max_participants, on a log scale), 0.5 at its
+    edges; None when the client gave no full range or the plan size is unknown"""
+    lo, hi = cfg.get('min_participants') or 0, cfg.get('max_participants') or 0
+    if not lo or not hi or hi <= lo or not people: return None
+    mid, half = (math.log(lo) + math.log(hi)) / 2, (math.log(hi) - math.log(lo)) / 2
+    return max(.5, 1 - .5 * abs(math.log(people) - mid) / half)
+
 def timing(e):
     today = TODAY.isoformat()
+    if e.type == 'plan_renewal': return 1.0                           # its strength already says how open the window is (build_graph.py)
     if e.effective and e.effective >= today:                         # effective date still ahead: the decision is open
         days = (datetime.date.fromisoformat(e.effective[:10]) - TODAY).days
         return 1.0 if days <= 90 else .7
@@ -486,6 +497,8 @@ def news_sentence(e):
     return f'{pub}, {day(e.date)}: "{head}"' if e.date else f'{pub}: "{head}"'
 
 def plan_sentence(E):
+    r = [e for e in E if e.type == 'plan_renewal']
+    if r: return f"Its health plan year renews on {day(r[0].effective)}."
     e = max(E, key=lambda e: e.date or '')
     return f'{nodash(e.title)} on its Form 5500 filings' + (f' (plan year starting {day(e.date)}).' if e.date else '.')
 
@@ -643,13 +656,24 @@ def build(slug, preview=False, cfg=None):
         if cfg['industries'] and not any(str(naics or '').startswith(x) for x in cfg['industries']): continue   # outside its industries
         ahead = [e for e in E if e.effective and e.effective >= today]
         leaving = tally([e for e in ahead if e.type.startswith('warn')])[1]       # each site and each layoff once
-        # score = signal (strength x timing, client weights) + scale (people affected) + fit, each 0..1
-        sig = min(1, max(e.strength * W.get(e.type, 1) * timing(e) for e in E) + .08 * (len({e.type for e in E}) - 1))
+        # score (rebuilt December 18, 2026), five parts, each 0..1 (WEIGHTS):
+        #   signal     the strongest event: strength x the client's weight x timing
+        #   scale      people affected (WARN people leaving, else a share of the plan), on a log scale up to scale_top
+        #   fit        likeness to the client's reference customers and to its size range, when it gave them; else neutral
+        #   confirmed  independent kinds of source that agree (layoff notices, SEC filings, news, Form 5500): two 0.6, three 1
+        #   reach      a way in: a named person on a public record 0.6, a phone 0.25, a website 0.15
+        sig = min(1, max(e.strength * W.get(e.type, 1) * timing(e) for e in E))
+        kinds = {e.type.split('_')[0] for e in E}
+        confirmed = min(1, {1: 0, 2: .6}.get(len(kinds), 1) + (.2 if len({e.type for e in E}) > len(kinds) else 0))
+        reach = 0 if unmatched else (.6 * any(r[0] for r in people_rows) + .25 * any(r[2] for r in people_rows) + .15 * bool(site))
         impact = leaving if leaving else (people or 0) * cfg['unknown_share']
         scale = min(1, math.log10(max(impact, 1)) / math.log10(cfg['scale_top']))
         fscore, why = fit([f for e, f in prof_ex] + [f for e, f in prof_learned if e != ein], features(c, ein))
-        f = .5 if fscore is None else fscore / 100
-        score = round(100 * (.45 * sig + .35 * scale + .20 * f))
+        sz = size_fit(people, cfg)
+        fparts = [x for x in (None if fscore is None else fscore / 100, sz) if x is not None]
+        f = sum(fparts) / len(fparts) if fparts else .5
+        parts = dict(signal=sig, scale=scale, fit=f, confirmed=confirmed, reach=reach)
+        score = round(sum(WEIGHTS[k] * v for k, v in parts.items()))
         Es = sorted(E, key=lambda e: e.date or '')
         a = dict(ein=ein, name=nodash(tidy(name)), city=nodash((city or '').title()), state=st, naics=naics, ticker=ticker, people=people, people_prev=pprev,
             website=site[0] if not unmatched and site else None, website_source=site[1] if not unmatched and site else None,
@@ -657,7 +681,7 @@ def build(slug, preview=False, cfg=None):
                       for n, r, ph, src, u, d, k in people_rows],
             source_kinds=sorted({KIND_LABEL.get(e.type.split('_')[0], e.type.split('_')[0]) for e in E}),
             profile=json.loads(prof[0]) if prof else None,
-            score_parts=dict(signal=round(45 * sig), scale=round(35 * scale), fit=round(20 * f)),
+            score_parts={k: round(WEIGHTS[k] * v) for k, v in parts.items()},
             budget=budget_for(cfg, people),
             plan_year=p[1] if p else None, plan_begins=(f"{MONTHS[int(p[3][5:7]) - 1]} {int(p[3][8:10])}" if p and p[3] and len(p[3]) >= 10 else ''),
             funding=p[4] if p else ('no Form 5500 health plan matched' if unmatched else ''), medical=[nodash(x) for x in json.loads(p[5] or '[]')] if p else [],
@@ -679,7 +703,8 @@ def build(slug, preview=False, cfg=None):
 
     for a in slate:
         # the review gate: every item needs `need` ok verdicts from different reviewers, and the plan facts no 'wrong'
-        keys = [e['key'] for e in a['events']] + ([a['plan_key']] if a['plan_key'] else [])
+        # a renewal date is the plan year start the plan item already covers (its key fingerprints that date): no item of its own
+        keys = [e['key'] for e in a['events'] if not (e['type'] == 'plan_renewal' and a['plan_key'])] + ([a['plan_key']] if a['plan_key'] else [])
         need = max(req, 2) if a['unmatched'] else req                   # an unmatched notice is never delivered unreviewed
         ok = {k: oks(k) for k in keys}
         a['_blocked'] = bool(a['plan_key'] and wrong(a['plan_key']))

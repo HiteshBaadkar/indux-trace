@@ -3,6 +3,7 @@
  "product": "AI platform for benefits teams",
  "money": null,
  "signals": [
+  "plan_renewal",
   "plan_growth",
   "sec_acquisition",
   "news_acquisition",

@@ -316,6 +316,22 @@ for ein, (k, y, p) in best.items():
         c.execute('INSERT OR REPLACE INTO contact(ein, name, role, phone, source, url, date, kind) VALUES (?,?,?,?,?,?,?,?)',
                   (ein, sg[0] if sg else '', role if sg else 'Main number on the Form 5500', ph, src,
                    'https://www.efast.dol.gov/5500Search/', sg[2] if sg else '', 'filing'))
+    # the renewal ahead (18 Dec 2026): a benefits seller's reason to call. Employers settle next year's vendors in the months
+    # before the plan year starts, so a renewal 120 to 210 days out is the open window (strength 0.9); 60 to 119 days is late
+    # and 211 to 240 early (0.6). The date is the plan year start on the latest filing, carried to its next anniversary; a
+    # plan whose latest filing is a short year has no start on file and gets none. Dated 180 days before the renewal, so the
+    # event (and its review key) is the same every week it is on the list.
+    if not sy and p.get('py') and y >= Y_LAST - 1:
+        try:
+            b0 = datetime.date.fromisoformat(p['py'][:10])
+            nxt = next(d for d in (datetime.date(TODAY.year + k, b0.month, min(b0.day, 28) if b0.month == 2 else b0.day) for k in (0, 1, 2)) if d >= TODAY)
+            ahead = (nxt - TODAY).days
+            if 60 <= ahead <= 240:
+                c.execute('INSERT OR IGNORE INTO event(ein,date,effective,type,strength,title,detail,source,confidence) VALUES (?,?,?,?,?,?,?,?,?)',
+                          (ein, (nxt - datetime.timedelta(days=180)).isoformat(), nxt.isoformat(), 'plan_renewal', .9 if 120 <= ahead <= 210 else .6,
+                           f"Health plan year renews {nxt:%B} {nxt.day}, {nxt.year}", 'The plan year start on its latest Form 5500, carried to the next anniversary',
+                           f'Form 5500 {y}', 'filing'))
+        except ValueError: pass
     # plan-change events from the previous year's filing to the latest
     if y == Y_LAST and prev.get(ein):
         a, b = prev[ein], p['l']

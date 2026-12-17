@@ -3,6 +3,7 @@
  "product": "Lower-cost outpatient imaging (MRI, CT) for self-funded employers",
  "money": null,
  "signals": [
+  "plan_renewal",
   "plan_growth",
   "sec_acquisition",
   "news_acquisition",

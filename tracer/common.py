@@ -112,7 +112,7 @@ SIGNAL_TYPES = {
     'news_layoff': 'News: layoffs', 'news_closure': 'News: closure', 'news_bankruptcy': 'News: bankruptcy',
     'news_acquisition': 'News: deal', 'news_funding': 'News: funding', 'news_leadership': 'News: leadership change',
     'plan_growth': 'Form 5500: plan grew 25% or more', 'plan_shrink': 'Form 5500: plan shrank 25% or more',
-    'news_expansion': 'News: expansion',
+    'news_expansion': 'News: expansion', 'plan_renewal': 'Form 5500: plan year renews soon',
 }
 US_STATES = {
     'AL': 'Alabama', 'AK': 'Alaska', 'AZ': 'Arizona', 'AR': 'Arkansas', 'CA': 'California', 'CO': 'Colorado', 'CT': 'Connecticut',

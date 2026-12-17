@@ -90,7 +90,7 @@ class Page(unittest.TestCase):
         self.assertIn('SEC 8-K bankruptcy filings (Item 1.03)', self.page)
         self.assertIn('Won and Not a fit take the account off your list until a newer signal brings it back.', self.page)
         self.assertIn('Anything marked &quot;needs check&quot; is still in review.', self.page)
-        self.assertIn('aria-label="Signal 45%, scale 35%, fit 20%"', self.page)
+        self.assertIn('aria-label="Signal 40, scale 20, fit 20, confirmed 10, reach 10"', self.page)
 
     def test_targets_and_tokens(self):
         """44px controls, OKLCH colours with hex fallbacks, both colour schemes, tabular numbers"""
@@ -193,7 +193,7 @@ class DigestEmail(unittest.TestCase):
         self.assertIn('>Est. cover value</div>', self.html)
         self.assertIn('>Score</div>', self.html)
         self.assertIn('Three months of cover for 400 people: about $', self.html)
-        self.assertIn('Score 85 · three months of cover for 400 people: about $', self.txt, 'the text keeps its meta line')
+        self.assertIn('Score 67 · three months of cover for 400 people: about $', self.txt, 'the text keeps its meta line')
 
     def test_no_button_without_an_address(self):
         self.assertNotIn('Open your dashboard', self.html)

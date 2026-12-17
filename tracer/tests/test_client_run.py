@@ -137,10 +137,10 @@ class Options(unittest.TestCase):
         self.assertEqual(eins(self.run_client('bk', signals=['sec_bankruptcy'])), [EPSILON])
 
     def test_weights(self):
-        """news_layoff weight 2: signal min(1, 0.7 x 2) = 1, so 100 x (0.45 + 0.35 x log10(30)/3 + 0.10) = 72"""
+        """news_layoff weight 2: signal min(1, 0.7 x 2) = 1, so 40 + 20 x log10(30)/3 + 10 = 60"""
         data = self.run_client('wt', weights={'news_layoff': 2.0})
         self.assertEqual(eins(data)[:3], [ALPHA, GAMMA, BETA])
-        self.assertEqual(by_ein(data['accounts'])[GAMMA]['score'], 72)
+        self.assertEqual(by_ein(data['accounts'])[GAMMA]['score'], 60)
 
     def test_max_accounts(self):
         self.assertEqual(eins(self.run_client('two', max_accounts=2)), [ALPHA, BETA])
@@ -438,15 +438,15 @@ class Statuses(unittest.TestCase):
     def test_meeting_and_won_are_learned(self):
         """EPSILON (Meeting) and DELTA (Won, so hidden) become reference customers. ALPHA shares its industry (NAICS 3329)
         with EPSILON, and its funding label and insurer with both: fit 0.30 x 1/2 + 0.10 + 0.15 = 40, so
-        score 100 x (0.45 + 0.35 x log10(400)/3 + 0.20 x 0.40) = 83. EPSILON is compared with DELTA only (not itself):
+        score 40 + 20 x log10(400)/3 + 20 x 0.40 = 65. EPSILON is compared with DELTA only (not itself):
         funding 0.10 + size band 0.20 + insurer 0.15 = 45, score 100 x (0.405 + 0.35 x log10(24)/3 + 0.09) = 66"""
         self.assertEqual(self.data['learned_customers'], 2)
         self.assertEqual(self.data['reference_customers'], 0)
         a = self.A[ALPHA]
-        self.assertEqual((a['fit'], a['score']), (40, 83))
+        self.assertEqual((a['fit'], a['score']), (40, 65))
         self.assertEqual(a['fit_reasons'], ['same industry as 1 of your 2 reference customers', 'same plan funding as 2 of your 2 reference customers',
                                             'shares an insurer with 2 of your 2 reference customers'])
-        self.assertEqual((self.A[EPSILON]['fit'], self.A[EPSILON]['score']), (45, 66))
+        self.assertEqual((self.A[EPSILON]['fit'], self.A[EPSILON]['score']), (45, 54))   # 40 x 0.9 + 20 x log10(24)/3 + 20 x 0.45
         self.assertEqual(self.A[GAMMA]['fit'], 45)
 
     def test_meeting_alone(self):
@@ -456,7 +456,7 @@ class Statuses(unittest.TestCase):
         box.set_status(EPSILON, 'Meeting', '2026-12-12T10:00:00Z')
         box.run('client_run.py', 'testco')
         A = by_ein(box.accounts()['accounts'])
-        self.assertEqual((A[ALPHA]['fit'], A[ALPHA]['score']), (55, 86))
+        self.assertEqual((A[ALPHA]['fit'], A[ALPHA]['score']), (55, 68))   # 40 + 20 x log10(400)/3 + 20 x 0.55
         self.assertIsNone(A[EPSILON]['fit'])
         self.assertEqual(A[EPSILON]['score'], EXPECTED_SCORES[EPSILON])
 

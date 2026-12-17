@@ -3,6 +3,7 @@
  "product": "Pass-through pharmacy benefits (PBM) for self-funded employers",
  "money": null,
  "signals": [
+  "plan_renewal",
   "plan_growth",
   "sec_acquisition",
   "news_acquisition",

@@ -113,15 +113,17 @@ PERSON_FIRM = 'JOHN Q PUBLIC'          # an individual broker on ALPHA's plan: c
 TX_WARN = 'Texas Workforce Commission WARN notices (Texas Open Data Portal)'
 
 # expected scores on TODAY with no reference customers (fit neutral 0.5), weights from client_config():
-#   100 x (0.45 signal + 0.35 scale + 0.20 x 0.5); scale = log10(leaving, or plan size x 0.03) / log10(1000)
+#   the five parts since December 18, 2026 (client_run.WEIGHTS): 40 signal + 20 scale + 20 fit (0.5) + 10 confirmed + 10 reach.
+#   scale = log10(leaving, or plan size x 0.03) / log10(1000). One kind of source each (confirmed 0); the fixture's filings
+#   name no signer and give no phone (reach 0).
 EXPECTED_SCORES = {
-    ALPHA: 85,      # 0.45 x 1.0 (closure, effective in 30 days) + 0.35 x log10(400)/3 + 0.10
-    BETA: 71,       # 0.45 x 0.9 (8-K 2.05, 20 days ago) + 0.35 x log10(2000 x 0.03)/3 + 0.10
-    DELTA: 70,      # 0.45 x 0.8 (layoff, effective in 49 days) + 0.35 x log10(120)/3 + 0.10
-    UNMATCHED: 68,  # 0.45 x 0.8 + 0.35 x log10(75)/3 + 0.10 (only with include_unmatched)
-    EPSILON: 67,    # 0.45 x 0.9 (8-K 1.03, 6 days ago) + 0.35 x log10(800 x 0.03)/3 + 0.10
-    GAMMA: 52,      # 0.45 x 0.7 x 0.8 (news weight) + 0.35 x log10(1000 x 0.03)/3 + 0.10
-    FORMULA: 35,    # 0.45 x 0.6 x 0.5 (acquisition weight) + 0.35 x log10(300 x 0.03)/3 + 0.10
+    ALPHA: 67,      # 40 x 1.0 (closure, effective in 30 days) + 20 x log10(400)/3 + 10
+    BETA: 58,       # 40 x 0.9 (8-K 2.05, 20 days ago) + 20 x log10(2000 x 0.03)/3 + 10
+    DELTA: 56,      # 40 x 0.8 (layoff, effective in 49 days) + 20 x log10(120)/3 + 10
+    UNMATCHED: 55,  # 40 x 0.8 + 20 x log10(75)/3 + 10 = 54.5 (only with include_unmatched)
+    EPSILON: 55,    # 40 x 0.9 (8-K 1.03, 6 days ago) + 20 x log10(800 x 0.03)/3 + 10
+    GAMMA: 42,      # 40 x 0.7 x 0.8 (news weight) + 20 x log10(1000 x 0.03)/3 + 10
+    FORMULA: 28,    # 40 x 0.6 x 0.5 (acquisition weight) + 20 x log10(300 x 0.03)/3 + 10
 }
 ORDER = [ALPHA, BETA, DELTA, EPSILON, GAMMA, FORMULA]           # include_unmatched false
 ORDER_WITH_UNMATCHED = [ALPHA, BETA, DELTA, UNMATCHED, EPSILON, GAMMA, FORMULA]

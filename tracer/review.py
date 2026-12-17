@@ -62,7 +62,7 @@ FORM5500_SOURCE = ('EFAST2 filing search https://www.efast.dol.gov/5500Search/ (
 
 
 def keys_of(a):
-    return [e['key'] for e in a['events']] + ([a['plan_key']] if a.get('plan_key') else [])
+    return [e['key'] for e in a['events'] if not (e['type'] == 'plan_renewal' and a.get('plan_key'))] + ([a['plan_key']] if a.get('plan_key') else [])
 
 
 def _md(s):
@@ -150,7 +150,8 @@ def _plan_lines(a, p):
     if p:
         L += [f"  - Plan {p['key']} (EIN {p['ein']}), filing year {p['year']}",
               f"  - Participants shown: {a['people'] if a['people'] is not None else 'none'} (plan row: {p['participants']}, active {p['active']})",
-              f"  - Plan year starts: {p['plan_year_begin'] or 'not on file'} (shown as '{a.get('plan_begins') or ''}')",
+              f"  - Plan year starts: {p['plan_year_begin'] or 'not on file'} (shown as '{a.get('plan_begins') or ''}')"
+              + ''.join(f"; the client is told: {e['title']} (check the month and day against the filing's plan year start)" for e in a['events'] if e['type'] == 'plan_renewal'),
               f"  - Funding label shown: {a.get('funding') or 'none'}",
               f"  - Medical contracts on Schedule A: {', '.join(json.loads(p['medical'] or '[]')) or 'none'}",
               f"  - Stop-loss on Schedule A (carrier, from, to, premium, persons covered, claims, also-health): {p['stoploss'] or 'none'}"]

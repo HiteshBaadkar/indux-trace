@@ -558,7 +558,7 @@ class GraphBuild(unittest.TestCase):
         # CVS: the welfare plan (2024 filing) is shown; the retiree plan is never compared with it
         p = self.plan(CVS)
         self.assertEqual((p['key'], p['participants']), (f'{CVS}-510', 298847))
-        self.assertEqual(self.c.execute("select count(*) from event where ein=? and type like 'plan%'", (CVS,)).fetchone()[0], 0)
+        self.assertEqual(self.c.execute("select count(*) from event where ein=? and type in ('plan_growth', 'plan_shrink')", (CVS,)).fetchone()[0], 0)
         # the same plan grew from 400 to 600
         self.assertEqual(self.c.execute("select type, title from event where ein=? and type like 'plan%'", (GROW,)).fetchall(),
                          [('plan_growth', 'Plan grew from 400 to 600 participants')])
@@ -685,3 +685,23 @@ class NamedContacts(unittest.TestCase):
         self.assertEqual(f('John Q. Smith Joins Atlas Group as Head of People'), ('John Q. Smith', 'Head of People'))
         for no in ('Acme Names New Chief Executive', 'Company Adds Three Board Members', 'Industry Veteran Joins Acme as CEO'):
             self.assertIsNone(f(no), no)
+
+
+class RenewalSignal(unittest.TestCase):
+    """18 Dec 2026: a plan whose next anniversary is 60 to 240 days out gets a plan_renewal event; the open window (120 to 210
+    days) is the strong one; the account's plan item covers its date, so it has no review item of its own"""
+    def test_renewal_needs_no_item_of_its_own(self):
+        import client_run, review
+        a = dict(events=[dict(key='E:aaaaaaaaaaaa', type='plan_renewal'), dict(key='E:bbbbbbbbbbbb', type='sec_acquisition')], plan_key='P:900000001-501:2025:abcdef')
+        self.assertEqual(review.keys_of(a), ['E:bbbbbbbbbbbb', 'P:900000001-501:2025:abcdef'])
+        self.assertEqual(review.keys_of(dict(a, plan_key=None)), ['E:aaaaaaaaaaaa', 'E:bbbbbbbbbbbb'], 'with no plan item, the event is reviewed itself')
+        e = client_run.Ev('900000001', '2026-12-03', '2027-06-01', 'plan_renewal', .9, 'Health plan year renews June 1, 2027', None, 'Form 5500 2025', None, 'filing', '')
+        self.assertEqual(client_run.timing(e), 1.0)
+        self.assertEqual(client_run.plan_sentence([e]), 'Its health plan year renews on June 1, 2027.')
+
+    def test_size_fit(self):
+        import client_run
+        cfg = dict(min_participants=500, max_participants=5000)
+        self.assertAlmostEqual(client_run.size_fit(1581, cfg), 1.0, places=2)
+        self.assertAlmostEqual(client_run.size_fit(500, cfg), .5, places=2)
+        self.assertIsNone(client_run.size_fit(1581, dict(min_participants=500, max_participants=0)))
