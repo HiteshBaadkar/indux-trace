@@ -93,6 +93,12 @@ def first_date(text):
     return low if gap <= 120 else ds[0]
 
 
+def last_date(text):
+    """the latest date in a free-text date field ("12/31/26-2/19/27": the range's end), or None when it holds one date"""
+    ds = sorted(d for d in (iso(m.group()) for m in _DATE.finditer(str(text or ''))) if d)
+    return ds[-1] if len(ds) > 1 and ds[-1] != ds[0] else None
+
+
 def _top_split(s):
     out, depth, cur = [], 0, ''
     for i, ch in enumerate(s):
@@ -143,7 +149,7 @@ def _sites(company, paras, notice_month=None):
 
     def emit():
         a, city = _address(addr)
-        out.append(row(state=STATE, company=company, notice_date=None, effective_date=first_date(f.get('EFFECTIVE')),
+        out.append(row(state=STATE, company=company, notice_date=None, effective_date=first_date(f.get('EFFECTIVE')), effective_through=last_date(f.get('EFFECTIVE')),
                        count=count(f.get('AFFECTED')), kind=_kind(f.get('CLOSURE', '')), address=a, city=city,
                        county=' '.join(f.get('COUNT', '').split()), url=PAGE, notice_month=notice_month))
     for ln in lines:
@@ -174,7 +180,7 @@ def _free_text(company, paras, notice_month=None):
             elif re.fullmatch(r'(permanent\s+|temporary\s+)?(closure|closing|layoff|shutdown)(\s+(permanent|temporary))?', ln, re.I): kind = _kind(ln)
             elif not county and not re.search(r'\d{1,2}/\d{1,2}/\d{2}', ln): addr.append(ln)
         a, city = _address(addr)
-        out.append(row(state=STATE, company=name, notice_date=None, effective_date=first_date(p), count=n, kind=kind,
+        out.append(row(state=STATE, company=name, notice_date=None, effective_date=first_date(p), effective_through=last_date(p), count=n, kind=kind,
                        address=a, city=city, county=county, url=PAGE, notice_month=notice_month))
     return out
 

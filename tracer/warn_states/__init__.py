@@ -72,7 +72,7 @@ for p in (HERE.parent, HERE.parent.parent / 'engine'):          # tracer/ (commo
 from common import UA, CACHE   # noqa: E402
 
 KEYS = ('state', 'company', 'notice_date', 'effective_date', 'count', 'kind', 'address', 'city', 'county', 'url')
-OPTIONAL = ('notice_month',)          # given only by readers of states that publish the month alone (NJ, PA)
+OPTIONAL = ('notice_month', 'effective_through')   # effective_through: the last day when the state gives a range (PA)          # given only by readers of states that publish the month alone (NJ, PA)
 MONTHS = ('january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december')
 
 
@@ -91,6 +91,8 @@ def row(**kw):
     r['count'] = to_int(r['count'])
     nm = month_iso(kw.get('notice_month'))
     if nm: r['notice_month'] = nm                                   # only when the state gave a month: other rows stay as they were
+    et = iso(kw.get('effective_through'))
+    if et and r['effective_date'] and et > r['effective_date']: r['effective_through'] = et
     return r
 
 

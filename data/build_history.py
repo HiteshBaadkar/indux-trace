@@ -99,7 +99,7 @@ def contract_kind(r):
     persons, prem = int(num(r.get('INS_PRSN_COVERED_EOY_CNT'))), premium(r)[0]
     if persons <= 0 and prem <= 0: return 'empty'
     # a Medicare Advantage contract number (H or R and four digits: Albemarle's Sierra Health 'H2001') is retiree cover
-    if re.fullmatch(r'[HR]\d{4}', re.sub(r'[^A-Z0-9]', '', g(r, 'INS_CONTRACT_NUM').upper())): return 'limited'
+    if re.fullmatch(r'[HR]\d{4}', re.sub(r'[^A-Z0-9]', '', g(r, 'INS_CONTRACT_NUM').upper())): return 'retiree'
     if LIMITED_NAME.search(name): return 'limited'
     cheap = not (persons > 0 and prem > 0) or annual(prem, g(r, 'INS_POLICY_FROM_DATE'), g(r, 'INS_POLICY_TO_DATE')) / persons < MEDICAL_MIN
     if cheap and (LIMITED_TEXT.search(g(r, 'WLFR_TYPE_BNFT_OTH_TEXT').upper()) or SUPPLEMENTAL.search(name)): return 'limited'
@@ -113,6 +113,7 @@ def contract_id(r):
 def build(year):
     OUT.mkdir(parents=True, exist_ok=True)
     plans, ack, shorts = {}, {}, {}
+    no4a = set()   # welfare plans whose filing this year no longer ticks health (4A): an older health filing of theirs is stale
     work = {}      # EIN -> [active participants, all participants, plan name] of its largest retirement plan: the closest public count
                    # of its employees (a health plan counts only those enrolled). For the company deep dive (18 Dec 2026)
     signers = {}   # EIN -> [name, 's' sponsor or 'a' administrator, signed date, plan name, sponsor phone]: the newest signature on any
@@ -131,7 +132,9 @@ def build(year):
             cur_s = signers.get(g(r, 'SPONS_DFE_EIN'))
             if not cur_s or sd > cur_s[2]:
                 signers[g(r, 'SPONS_DFE_EIN')] = [sn, 's' if g(r, 'SPONS_SIGNED_NAME', 'SPONS_MANUAL_SIGNED_NAME') else 'a', sd, g(r, 'PLAN_NAME')[:80], re.sub(r'\D', '', g(r, 'SPONS_DFE_PHONE_NUM'))]
-        if '4A' not in (r.get('TYPE_WELFARE_BNFT_CODE') or ''): continue
+        if '4A' not in (r.get('TYPE_WELFARE_BNFT_CODE') or ''):
+            if (r.get('TYPE_WELFARE_BNFT_CODE') or '').strip(): no4a.add(g(r, 'SPONS_DFE_EIN') + '-' + g(r, 'SPONS_DFE_PN'))
+            continue
         if r.get('TYPE_PLAN_ENTITY_CD') == '1': continue                 # multiemployer funds
         n = int(num(r.get('TOT_PARTCP_BOY_CNT')) or num(r.get('TOT_ACTIVE_PARTCP_CNT')))
         if n < 100: continue
@@ -220,7 +223,9 @@ def build(year):
         prov[k].append((g(r, 'PROVIDER_OTHER_NAME'), g(r, 'PROVIDER_OTHER_SRVC_CODES'),
                         round(num(r.get('PROVIDER_OTHER_DIRECT_COMP_AMT')) + num(r.get('PROV_OTHER_TOT_IND_COMP_AMT'))), g(r, 'PROVIDER_OTHER_RELATION')[:40]))
     for k, p in plans.items():
-        s = sorted(sl.get(k, []), key=lambda x: -x[3])
+        # the stop-loss contract in force at the end of the plan year, then the largest: a contract that ended mid-year is not
+        # the one to show (Nysarc: Anthem to April 30, another carrier from May 1; reviews of December 18)
+        s = sorted(sl.get(k, []), key=lambda x: (x[2] or '', x[3]), reverse=True)
         # [carrier, from, to, premium, persons covered, claims paid, 1 if the row also covers health/PPO/HMO,
         #  1 if it also carries a 9a whole-plan report, contract number]
         p['sl'] = list(s[0][:3]) + [round(s[0][3]), s[0][4], round(s[0][5]), s[0][6], s[0][7], s[0][8]] if s else None
@@ -240,6 +245,8 @@ def build(year):
         counts = list(pk.values())
         p['mp'] = None if (not counts or None in counts) else sum(counts)
         p['dv'] = 1 if kinds.get(k) and all(x == 'dv' for x in kinds[k]) else 0
+        p['ma'] = 1 if 'retiree' in (kinds.get(k) or []) else 0       # an insured Medicare Advantage contract: retiree cover
+        p['lim'] = sum(1 for x in (kinds.get(k) or []) if x == 'limited')   # contracts ticked health that are limited cover
         oc = sorted(old_car.get(k, []))[:4]
         p['dvn'] = 1 if oc and all('DENTAL' in x.upper() or 'VISION' in x.upper() for x in oc) else 0
         p['bc'] = round(bcomm.get(k, 0))
@@ -250,6 +257,7 @@ def build(year):
     with open(OUT / f'{year}.json', 'w') as f: json.dump(plans, f, separators=(',', ':'))
     with open(OUT / f'refiled_{year}.json', 'w') as f: json.dump(refiled, f, separators=(',', ':'))
     keep = {p['ein'] for p in plans.values()}
+    with open(OUT / f'no4a_{year}.json', 'w') as f: json.dump(sorted(no4a), f, separators=(',', ':'))
     with open(OUT / f'workforce_{year}.json', 'w') as f: json.dump({e: v for e, v in work.items() if e in keep}, f, separators=(',', ':'))
     for k, p in plans.items(): p['pa'], p['pm'] = round(prem_all.get(k, 0)), round(prem_med.get(k, 0))   # premiums on every Schedule A contract; on insured medical ones
     with open(OUT / f'{year}.json', 'w') as f: json.dump(plans, f, separators=(',', ':'))

@@ -74,7 +74,8 @@ class Served(unittest.TestCase):
         for st, h, body in pages:
             self.assertIn(st, (200, 401))
             csp = h['Content-Security-Policy']
-            self.assertNotRegex(csp, r'https?:|//|\*', csp)
+            named = re.sub(r"'sha256-[A-Za-z0-9+/=]+'", '', csp)       # a script hash is base64 and can hold '//' by chance (it did on December 18)
+            self.assertNotRegex(named, r'https?:|//|\*', csp)
             self.assertIn("font-src 'none'", csp)
             low = body.lower()
             for bad in (b'fonts.googleapis', b'fonts.gstatic', b'rel="stylesheet"', b'@import', b'url(http', b'url(//'):

@@ -55,6 +55,10 @@ LABELS = [
     ('company', '440324630', 'merged', 'Leggett & Platt became a Somnigroup subsidiary on 26 Aug 2026 (its own 8-K, Items 2.01 and 5.01), then was delisted', 'review A+B 17 Dec 2026'),
     ('company', '113723753', 'review', 'AES was taken private by a group led by Global Infrastructure Partners and EQT on 2 Dec 2026 (8-K Items 2.01 and 5.01); the new owners may change who decides on benefits', 'review A+B 17 Dec 2026'),
     ('company', '710581897', 'review', "Acxiom's owner IPG was bought by Omnicom on 26 Nov 2025 and Acxiom is being folded in; check the plan carries on for 2026 and who decides", 'review A+B 17 Dec 2026'),
+    # blind reviews of December 18, 2026 (third round)
+    ('company', '854254017', 'merged', 'The Pep Boys: Mavis Tire bought the company on 20 Aug 2026 and filed its WARN notice; the plan facts are from before the sale', 'review A+B 18 Dec 2026'),
+    ('company', '351781118', 'review', 'Corteva spun off its seed business as Vylor Inc. on 1 Oct 2026: the plan count is from before the split; check which company the plan stays with', 'review A+B 18 Dec 2026'),
+    ('company', '381300597', 'review', 'Alro Steel: Lindsay Goldberg announced a majority investment on 10 Aug 2026; check who decides on benefits now', 'review A+B 18 Dec 2026'),
     # blind reviews of December 18, 2026
     ('company', '263744114', 'merged', 'Crinetics Pharmaceuticals: Vertex closed its acquisition on 1 Sep 2026 (Vertex 8-K); the plan facts are from before the sale', 'review A+B 18 Dec 2026'),
     ('company', '462070030', 'merged', 'Formagrid (Airtable): Bending Spoons closed its acquisition on 4 Sep 2026', 'review B 18 Dec 2026'),
@@ -98,7 +102,12 @@ def fund(p, k=None, most=.8):
         shared = (len(sl) > 6 and sl[6]) or (len(sl) > 8 and sl[8] and sl[8] in (p.get('hc') or ()))
         return 'stop-loss on file (self-funded, verify contract)' + ('; shares a contract with health cover' if shared else '')
     if sl: return 'stop-loss line on an insurance-only plan (likely insured)'
-    if not p.get('car'): return 'no insured medical contract on file'
+    if not p.get('car'):
+        # contracts ticked health that are not cover for active staff are named, never passed over (reviews of December 14 and
+        # 18: Albemarle's only health contract is retiree Medicare Advantage; Eclipse Advantage's four are limited benefits)
+        if p.get('ma'): return 'no insured medical contract for active staff on file (its insured health contract is retiree Medicare cover)'
+        if p.get('lim'): return 'no insured medical contract on file (only limited-benefit health contracts)'
+        return 'no insured medical contract on file'
     # Insured medical on a plan that also pays benefits from general assets or a trust (When reviews, 13 Dec 2026): it reads
     # as insured only when the medical contracts cover at least `most` (80%) of the active participants: persons covered at
     # the end of the year (p['mp'], insured medical contracts only) against active participants at the end of the year
@@ -168,6 +177,17 @@ def paid_broker(name):
 # signal (Maine Automobile Dealers Association Insurance Trust, AGC of North Dakota, Construction Industry Health and Welfare Trust)
 GROUP_PLAN = re.compile(r'\b(TRUST|ASSOCIATION|ASSN|WELFARE (FUND|PLAN|TRUST)|BENEFIT (FUND|TRUST)|TRUSTEES|MULTIPLE EMPLOYER|MEWA)\b')
 
+def year_drifted(p):
+    """the filing's plan year start when year_start() moved it a day (the account then says so), else None"""
+    a, b = (p.get('py') or '')[:10], year_start(p)
+    return a if a and b and a != b else None
+
+def typo_phone(a, b):
+    """two ten-digit numbers on one employer's filings that differ in exactly one digit: one of them is mis-keyed (Advisors
+    Excel: 816 on the health filing, 866 on its 401(k) and its website), so neither is shown"""
+    a, b = re.sub(r'[^0-9]', '', a or ''), re.sub(r'[^0-9]', '', b or '')
+    return len(a) == len(b) == 10 and sum(x != y for x, y in zip(a, b)) == 1
+
 def year_start(p):
     """the plan year start, corrected when the filing's own dates drifted a day: a 'year' that starts on the same month and day
     it ends on (Rentech Boiler: February 28 to February 28, with every contract from March 1) really starts the next day"""
@@ -192,6 +212,8 @@ def signer(p):
     name = re.sub(r"\b(Mc|O')([a-z])", lambda m: m.group(1) + m.group(2).upper(), ' '.join(cap(w) for w in n.split()))
     return name, 'plan sponsor' if p.get('sgr') == 's' else 'plan administrator', (p.get('sgd') or '')[:10]
 
+nf = HIST / f'no4a_{Y_LAST}.json'
+no4a_last = set(json.load(open(nf))) if nf.exists() else set()    # plans whose newest filing no longer ticks health (4A)
 other_signers = {}   # EIN -> the newest signature on any of its Form 5500 filings (data/hist/signers_<year>.json)
 for yy in YEARS:
     f = HIST / f'signers_{yy}.json'
@@ -326,7 +348,8 @@ for ein, (k, y, p) in best.items():
     # Schedule A, Marsh & McLennan Agency and Benecon on Schedule C; 17 Dec 2026). Never the employer itself (Franklin Electric
     # was paid service fees on its own plan's contract), matched by first name word.
     own = w1(p['n'])
-    paid = [(n, comp, city, st) for n, comp, city, st in (p.get('brk') or []) if comp and paid_broker(n)] or \
+    # a firm paid a few dollars (Albemarle: $32) is not one to work through: under $500 is left out
+    paid = [(n, comp, city, st) for n, comp, city, st in (p.get('brk') or []) if comp and comp >= 500 and paid_broker(n)] or \
            [(x[0], x[2], '', '') for x in (p.get('pv') or []) if x[2] and broker_like(x[0], x[3] if len(x) > 3 else '')]
     for name, comp, city, st in [f for f in paid if w1(f[0]) != own][:5]:
         c.execute('INSERT INTO firm VALUES (?,?,?,?,?)', (k, name, comp, city, st))
@@ -337,6 +360,7 @@ for ein, (k, y, p) in best.items():
         sg = signer(dict(sg=v[0], sgr=v[1], sgd=v[2]))
         if sg: role, src = f"Signed the employer's {yy} Form 5500 for another plan ({nodash(' '.join(v[3].split()).title())})", f'Form 5500, {yy} filings'
         if sg: ph = phone(dict(ph=v[4])) or ph          # the number on the filing that person signed
+    if ph and ein in other_signers and typo_phone(p.get('ph'), other_signers[ein][0][4]): ph = None   # one of the two is mis-keyed
     if sg or ph:
         c.execute('INSERT OR REPLACE INTO contact(ein, name, role, phone, source, url, date, kind) VALUES (?,?,?,?,?,?,?,?)',
                   (ein, sg[0] if sg else '', role if sg else 'Main number on the Form 5500', ph, src,
@@ -346,10 +370,21 @@ for ein, (k, y, p) in best.items():
     # and 211 to 240 early (0.6). The date is the plan year start on the latest filing, carried to its next anniversary; a
     # plan whose latest filing is a short year has no start on file and gets none. Dated 180 days before the renewal, so the
     # event (and its review key) is the same every week it is on the list.
+    notes = []
+    if y < Y_LAST and k in no4a_last:
+        notes.append(f"Its {Y_LAST} filing no longer ticks health cover: these facts are from its {y} filing; read the newer one before you call")
+    if year_drifted(p):
+        d0, d1 = datetime.date.fromisoformat(year_drifted(p)), datetime.date.fromisoformat(year_start(p))
+        notes.append(f"The filing gives the plan year start as {d0:%B} {d0.day}; its dates overlap the year before, so {d1:%B} {d1.day} is shown")
+    others = [t for t in plans_of[ein] if t[0] != k and not side_plan(t[2]) and t[2]['l'] >= 500 and (t[2].get('py') or '')[:4] == (p.get('py') or '')[:4]]
+    if others:
+        notes.append(f"This employer files {len(others) + 1} medical plans for different groups of staff; the one shown is {plan_name(p) or 'its largest'} "
+                     f"({p['l']:,} people)")
+    if notes: odd[ein] = ((odd[ein] + '. ') if odd.get(ein) else '') + '. '.join(notes)
     winding = bool(p.get('act') is not None and p['l'] >= 100 and p['act'] < .25 * p['l'] and not why)   # most of its people gone within the year
     if winding and ein not in odd:
         odd[ein] = f"Active participants fell from {p['l']:,} to {p['act']:,} during the plan year: check the employer is still operating"
-    if not sy and p.get('py') and y >= Y_LAST - 1 and not winding and not GROUP_PLAN.search(p['n'].upper()):
+    if not sy and p.get('py') and y >= Y_LAST - 1 and not winding and not GROUP_PLAN.search(p['n'].upper()) and not (y < Y_LAST and k in no4a_last):
         try:
             # the insurance renews when its largest medical or stop-loss contract does; on most plans that is the plan year
             # start, but not all (Nyx: plan year May 1, every contract from October 1)
@@ -358,7 +393,12 @@ for ein, (k, y, p) in best.items():
             by_policy = False
             if pol:
                 p0 = datetime.date.fromisoformat(pol)
-                if (p0.month, p0.day) != (b0.month, b0.day): b0, by_policy = p0, True
+                if (p0.month, p0.day) != (b0.month, b0.day):
+                    # a contract cycle counts only when last year's filing shows the same one; a contract that began mid-year
+                    # may renew with the plan year instead (Nysarc Nassau), so that account gets no renewal date at all
+                    q_pol = ((years.get(y - 1) or {}).get(k) or {}).get('pol') or ''
+                    if q_pol[5:10] != pol[5:10]: raise ValueError('contract cycle not confirmed')
+                    b0, by_policy = p0, True
             nxt = next(d for d in (datetime.date(TODAY.year + k, b0.month, min(b0.day, 28) if b0.month == 2 else b0.day) for k in (0, 1, 2)) if d >= TODAY)
             ahead = (nxt - TODAY).days
             if 60 <= ahead <= 240:
@@ -528,6 +568,7 @@ for st, mod in readers.items():
         strength = 0 if flags and flags[0].startswith('wrong') else (.3 if temporary else (1.0 if closure else .8))
         detail = dict(count=cnt, kind=kind, address=address, county=d['county'], filer=company, state=st, city=d['city'])
         if not notice: detail['date_is'] = 'effective'          # no notice date published: the event is dated by the layoff
+        if d.get('effective_through'): detail['effective_through'] = d['effective_through']   # PA gives ranges: the first day is 'effective'
         if d.get('notice_month'): detail['notice_month'] = d['notice_month']   # NJ and PA: the month the state published
         ev = (ein, notice or eff, eff, 'warn_' + ('closure' if closure else 'layoff'), strength,
               f"WARN: {cnt} {kind.lower()} at {address.strip()[:60]}", json.dumps(detail), source, url, conf, '; '.join(flags))

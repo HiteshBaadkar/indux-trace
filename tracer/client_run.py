@@ -460,7 +460,8 @@ def warn_sentence(E):
     kind = 'closure' if all(closing) else ('layoff' if not any(closing) else 'mixed')
     effs = sorted({e.effective[:10] for e in use if e.effective})
     if effs:
-        if ahead: when = f'on {day(effs[0])}' if len(effs) == 1 else f'from {day(effs[0])}'
+        ranged = any(detail_of(e).get('effective_through') for e in use)      # the state gave a range: 'from', never 'on'
+        if ahead: when = f'on {day(effs[0])}' if len(effs) == 1 and not ranged else f'from {day(effs[0])}'
         else: when = f'on {day(effs[0])}' if len(effs) == 1 else f'between {day(effs[0])} and {day(effs[-1])}'
     else:
         notices = sorted({e.date[:10] for e in use if e.date and not month_only(e)})

@@ -10,7 +10,8 @@
   "city": "Westfield",
   "county": "Tioga",
   "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html",
-  "notice_month": "2026-12"
+  "notice_month": "2026-12",
+  "effective_through": "2027-02-06"
  },
  {
   "state": "PA",
@@ -49,7 +50,8 @@
   "city": "Philadelphia",
   "county": "Philadelphia",
   "url": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices.html",
-  "notice_month": "2026-12"
+  "notice_month": "2026-12",
+  "effective_through": "2027-03-31"
  },
  {
   "state": "PA",

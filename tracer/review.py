@@ -135,6 +135,7 @@ def _event_lines(e, ein=None):
         bits = [f"{k}: {_md(d[k])}" for k in ('filer', 'count', 'kind', 'address', 'city', 'county', 'state', 'notice_month',
                                                'effective_as_published') if d.get(k) not in (None, '')]
         if bits: L.append('  - WARN record: ' + '; '.join(bits))
+        if d.get('effective_through'): L.append(f"  - The state gives a range of dates: {e.get('effective')} to {d['effective_through']}; the client reads 'from' the first day.")
         if d.get('effective_note'):
             L.append(f"  - Check the date: {_md(d['effective_note'])}. Open the notice itself and say which date it gives.")
     gap = short_notice(e)

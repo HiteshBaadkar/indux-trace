@@ -649,7 +649,7 @@ const moneyShort=n=>{n=+n||0;return n>=1e6?'$'+(n/1e6).toFixed(1).replace(/\.0$/
    ordering) and shows 'notice posted November 2026', never a day. A date the engine changed shows what the state lists. */
 const monthOnly=e=>e.date_is==='effective'||!!(e.detail&&e.detail.date_is==='effective');
 const noticeOf=e=>monthOnly(e)?esc(e.notice||'notice date not published'):fd(e.date);
-const listed=e=>{const p=e.detail&&e.detail.effective_as_published;return p&&String(p).slice(0,10)!==String(e.effective||'').slice(0,10)?' · the state lists '+fd(String(p))+' for this site':''};
+const listed=e=>{const t=e.detail&&e.detail.effective_through;if(t)return' to '+fd(String(t));const p=e.detail&&e.detail.effective_as_published;return p&&String(p).slice(0,10)!==String(e.effective||'').slice(0,10)?' · the state lists '+fd(String(p))+' for this site':''};
 const arr=v=>Array.isArray(v)?v:[];
 const $=id=>document.getElementById(id);
 const IC={arrow:'__I_ARROW__',ext:'__I_EXT__',copy:'__I_COPY__',back:'__I_BACK__',alert:'__I_ALERT__',check:'__I_CHECK__',flag:'__I_FLAG__'};
