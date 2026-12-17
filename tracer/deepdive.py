@@ -20,15 +20,18 @@ What a profile holds, and where each part comes from (every figure is a filed nu
               single and family cover times the participants)
   activity    every dated event on file in the last 18 months, whatever the client watches: 8-K filings by item (from the SEC
               filing index, in plain words), layoff notices, plan changes, the company's own press releases
-No stock price: no free source allows automated quotes without an account; the page links to a live quote instead.
+  stock       listed companies, when a Finnhub key is on file (tracer/private/api_keys.json {"finnhub": "..."}, or
+              TRACER_FINNHUB_KEY): the last price, the day's change, and the 52-week high, low and return, with the day they
+              are as of. The key travels in a header, never in an address. No market value from it: its two figures for one
+              company disagreed, so the SEC's public float stays the only value shown. Cached a day in cache/px_<ticker>.json.
 
 Run: python3 deepdive.py            every employer with an event in the last 800 days, and every account in out/
      python3 deepdive.py --no-fetch  local data only (keeps the SEC figures fetched before)
 In the weekly run after build_graph.py, before the clients. Polite to the SEC: under 8 requests a second, the shared user
 agent, and distilled results cached for a week in cache/fin_<cik>.json.
 """
-import datetime, gzip, json, re, sys, time, urllib.error, urllib.parse, urllib.request
-from common import HIST, CACHE, OUT, UA, TODAY, db, norm, nodash, log_source
+import datetime, gzip, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+from common import HIST, CACHE, OUT, UA, SEC_UA, USERS, TODAY, db, norm, nodash, log_source
 
 KFF = dict(year=2024, single=8951, family=25572)      # KFF Employer Health Benefits Survey 2024: average annual premiums
 SECTORS = {'11': 'Agriculture', '21': 'Mining and oil', '22': 'Utilities', '23': 'Construction', '31': 'Manufacturing', '32': 'Manufacturing',
@@ -54,7 +57,8 @@ FAILED = []
 def get(url, tries=2):
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Encoding': 'gzip'}), timeout=60) as r:
+            ua = SEC_UA if 'sec.gov' in url else UA
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': ua, 'Accept-Encoding': 'gzip'}), timeout=60) as r:
                 raw = r.read()
                 if r.headers.get('Content-Encoding') == 'gzip': raw = gzip.decompress(raw)   # company facts shrink about tenfold
                 time.sleep(.13); return json.loads(raw)
@@ -88,6 +92,47 @@ def latest(facts, names, unit='USD'):
     if not pts: return None
     e, _, v = max(pts)
     return [v, e]
+
+
+def api_key(name):
+    """a key for an outside service: TRACER_<NAME>_KEY, else tracer/private/api_keys.json. Never printed or logged."""
+    v = os.environ.get(f'TRACER_{name.upper()}_KEY')
+    if v: return v.strip()
+    try: return (json.loads((USERS.parent / 'api_keys.json').read_text()).get(name) or '').strip() or None
+    except (OSError, ValueError): return None
+
+
+def shape_stock(ticker, q, m):
+    """the stock part of a profile from Finnhub's quote and metric answers, or None when there is no real price"""
+    if not isinstance(q, dict) or not q.get('c') or not q.get('t'): return None
+    mm = (m or {}).get('metric') or {}
+    num = lambda v: round(float(v), 2) if isinstance(v, (int, float)) and v == v else None
+    return dict(ticker=ticker, price=num(q['c']), change_pct=num(q.get('dp')), prev_close=num(q.get('pc')),
+                as_of=datetime.datetime.fromtimestamp(q['t'], datetime.timezone.utc).date().isoformat(),
+                high52=num(mm.get('52WeekHigh')), low52=num(mm.get('52WeekLow')), return52=num(mm.get('52WeekPriceReturnDaily')), source='Finnhub')
+
+
+def stock(ticker, fetch=True):
+    """the cached stock figures for one US ticker; fetched again when over a day old and a key is on file"""
+    if not re.fullmatch(r'[A-Z]{1,5}([.-][A-Z]{1,2})?', ticker or ''): return None
+    f = CACHE / f'px_{ticker}.json'
+    try:
+        old = json.loads(f.read_text())
+        if (TODAY - datetime.date.fromisoformat(old['fetched'])).days < 1: return old.get('stock')
+    except (OSError, ValueError, KeyError): old = None
+    key = api_key('finnhub') if fetch else None
+    if not key: return (old or {}).get('stock')
+    out = []
+    for path in (f'quote?symbol={ticker}', f'stock/metric?symbol={ticker}&metric=all'):
+        try:
+            with urllib.request.urlopen(urllib.request.Request('https://finnhub.io/api/v1/' + path, headers={'User-Agent': UA, 'X-Finnhub-Token': key}), timeout=30) as r:
+                out.append(json.loads(r.read()))
+        except Exception as e:
+            FAILED.append(f'finnhub {ticker} ({type(e).__name__})'); out.append(None)
+        time.sleep(1.05)                                          # the free plan allows 60 calls a minute
+    st = shape_stock(ticker, out[0], out[1])
+    f.write_text(json.dumps(dict(fetched=TODAY.isoformat(), stock=st)))
+    return st
 
 
 GIVEN_NAMES = None
@@ -268,7 +313,7 @@ def main(argv):
         if wf.exists():
             for e, v in json.load(open(wf)).items(): work[e] = dict(active=v[0], total=v[1], plan=nodash(' '.join(v[2].split()).title()), year=y)
     ev_since = (TODAY - datetime.timedelta(days=548)).isoformat()
-    n = pub = nps = 0
+    n = pub = nps = priced = 0
     budget = 300          # Form 990 lookups a run beyond the accounts already in out/: the rest are filled in over the next runs
     newest = dict(c.execute("select ein, max(coalesce(effective, date)) from event group by ein"))
     eins = sorted(eins, key=lambda e: (e not in first, -int((newest.get(e) or '0000')[:10].replace('-', '') or 0)))
@@ -289,6 +334,8 @@ def main(argv):
             pub += 1
             P['financials'] = {k: sec.get(k) for k in ('years', 'cash', 'assets', 'liabilities', 'debt', 'equity', 'shares', 'public_float', 'reports')}
             if sec.get('holders'): P['holders'] = sec['holders']
+            st = stock(P['identity']['ticker'], fetch) if P['kind'] == 'public' else None
+            if st: P['stock'] = st; priced += 1
             P['financials']['source'] = f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={sec['cik']}&type=10-K"
         if np:
             nps += 1
@@ -319,7 +366,7 @@ def main(argv):
     c.commit()
     ok = len(FAILED) < 20
     log_source('Company deep dive', ok, n, TODAY.isoformat(), f'{pub} SEC registrants, {linked} newly linked by EIN' + (f'; {len(FAILED)} fetches failed' if FAILED else ''))
-    print(f'deepdive: {n} profiles | {pub} with SEC financials ({linked} newly linked by EIN) | {nps} nonprofits with Form 990 figures | fetches failed {len(FAILED)}')
+    print(f'deepdive: {n} profiles | {pub} with SEC financials ({linked} newly linked by EIN) | {nps} nonprofits with Form 990 figures | {priced} with a share price | fetches failed {len(FAILED)}')
     return 0
 
 

@@ -55,3 +55,19 @@ class Holders(unittest.TestCase):
             self.assertTrue(deepdive.organisation(firm), firm)
         for person in ('Radcliffe Amanda Westphal', 'Smith John', 'Doe Jane Q'):
             self.assertFalse(deepdive.organisation(person), person)
+
+
+class Stock(unittest.TestCase):
+    def test_shape(self):
+        q = {'c': 17.365, 'd': 0.365, 'dp': 2.1471, 'pc': 17, 't': 1797541200}
+        m = {'metric': {'52WeekHigh': 20.82, '52WeekLow': 10.21, '52WeekPriceReturnDaily': -14.5427, 'marketCapitalization': 2915.4}}
+        s = deepdive.shape_stock('VERX', q, m)
+        self.assertEqual((s['price'], s['change_pct'], s['high52'], s['low52'], s['return52'], s['as_of']), (17.36, 2.15, 20.82, 10.21, -14.54, '2026-12-17'))   # 21:00 UTC: the New York close on December 17
+        self.assertNotIn('market_cap', s, 'no market value: the service gave two different ones')
+        self.assertIsNone(deepdive.shape_stock('NOPE', {'c': 0, 't': 0}, None), 'an unknown ticker answers zeros')
+        self.assertEqual(deepdive.shape_stock('VERX', q, None)['high52'], None)
+
+    def test_only_plain_us_tickers_and_no_key_no_fetch(self):
+        os.environ.pop('TRACER_FINNHUB_KEY', None)
+        self.assertIsNone(deepdive.stock('not a ticker'))
+        self.assertIsNone(deepdive.stock('ZZZZ'), 'no key in the test sandbox: nothing is fetched')

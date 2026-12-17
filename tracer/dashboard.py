@@ -764,6 +764,9 @@ function deep(a){const P=a.profile;if(!P||typeof P!=='object')return'';const I=P
   if(L.net_income!=null)K.push([(NP?'Revenue less expenses, ':'Net income, ')+fyl(L.end),big(L.net_income)+(NP?'':chg(pct(L.net_income,Pv.net_income)))]);
   if(L.wages!=null)K.push(['Salaries and wages, '+fyl(L.end),big(L.wages)]);
   if(L.operating_income!=null)K.push(['Operating income, '+fyl(L.end),big(L.operating_income)])}
+ const S=P.stock;
+ if(S&&S.price!=null){K.push(['Share price'+(S.ticker?', '+esc(S.ticker):''),'$'+(+S.price).toFixed(2)+(S.change_pct!=null?chg(+S.change_pct):'')+`<small>as of ${fd(S.as_of)}, ${esc(S.source||'')}</small>`]);
+  if(S.low52!=null&&S.high52!=null)K.push(['52-week range','$'+(+S.low52).toFixed(2)+' to $'+(+S.high52).toFixed(2)+(S.return52!=null?`<small>${S.return52>=0?'up':'down'} ${Math.abs(+S.return52).toFixed(1)}% over 52 weeks</small>`:'')])}
  if(F){[['Cash','cash'],['Total assets',NP?'assets':'_'],['Total liabilities',NP?'liabilities':'_'],['Long-term debt','debt'],['Public float','public_float']].forEach(([l,k])=>{const v=F[k];if(Array.isArray(v)&&v[0]!=null)K.push([l,big(v[0])+`<small>as of ${fd(v[1])}</small>`])})}
  if(W&&+W.active>0)K.push(['Employees in its retirement plan',num(W.active)+`<small>${esc(W.year)} filing</small>`]);
  if(B&&+B.participants>0)K.push(['Health plan participants',num(B.participants)+`<small>plan year ${esc(B.plan_year)}</small>`]);
