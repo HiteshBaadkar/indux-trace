@@ -32,11 +32,15 @@ CREATE TABLE IF NOT EXISTS company(ein TEXT PRIMARY KEY, name TEXT, norm TEXT, c
 CREATE INDEX IF NOT EXISTS company_norm ON company(norm);
 CREATE TABLE IF NOT EXISTS plan(key TEXT PRIMARY KEY, ein TEXT, year INTEGER, participants INTEGER, active INTEGER, plan_year_begin TEXT,
   fund TEXT, medical TEXT, stoploss TEXT, final INTEGER, union_flag INTEGER);
+CREATE INDEX IF NOT EXISTS plan_ein ON plan(ein);
 CREATE TABLE IF NOT EXISTS firm(plan_key TEXT, name TEXT, comp INTEGER, city TEXT, state TEXT);
+CREATE INDEX IF NOT EXISTS firm_plan ON firm(plan_key);
 CREATE TABLE IF NOT EXISTS site(ein TEXT, address TEXT, county TEXT, source TEXT);
 CREATE TABLE IF NOT EXISTS event(id INTEGER PRIMARY KEY AUTOINCREMENT, ein TEXT, date TEXT, effective TEXT, type TEXT, strength REAL,
   title TEXT, detail TEXT, source TEXT, url TEXT, confidence TEXT, flags TEXT, UNIQUE(ein, type, date, title));
 CREATE INDEX IF NOT EXISTS event_ein ON event(ein);
+CREATE INDEX IF NOT EXISTS event_type_date ON event(type, date);
+CREATE INDEX IF NOT EXISTS site_ein ON site(ein);
 CREATE TABLE IF NOT EXISTS edge(src TEXT, dst TEXT, type TEXT, detail TEXT, UNIQUE(src, dst, type));
 CREATE TABLE IF NOT EXISTS label(kind TEXT, key TEXT, verdict TEXT, reason TEXT, source TEXT, UNIQUE(kind, key));
 '''
