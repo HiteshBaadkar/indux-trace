@@ -61,6 +61,17 @@ class Firms(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertFalse(client_run.is_firm(name))
 
+    def test_a_person_with_a_suffix_is_not_a_firm(self):
+        for name in ('JASON PERKINS LLC', 'Jason Perkins, LLC', 'Jennifer N Buck, Inc', 'MARY ANN SMITH PLLC', 'David Lee PC'):
+            with self.subTest(name=name):
+                self.assertFalse(client_run.is_firm(name))
+                self.assertIsNone(client_run.firm_name(name))
+        for name in ('Reuben Warner Associates, Inc', 'John Smith Insurance Agency LLC', 'Emerson Rogers LLC', 'Acrisure LLC',
+                     'Buck Global LLC', 'Brown & Brown, Inc', 'Conner Strong & Buckelew Companies LLC', 'Gregory and Appel Inc',
+                     'James B Oswald Co', 'William A Graham Co'):
+            with self.subTest(name=name):
+                self.assertTrue(client_run.is_firm(name))
+
     def test_firm_family_first_word(self):
         self.assertEqual(client_run.firm_family('LOCKTON COMPANIES'), client_run.firm_family('Lockton Compnaies LLC'))
         self.assertEqual(client_run.firm_family('The Hilb Group'), 'HILB')

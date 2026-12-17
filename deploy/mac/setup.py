@@ -1,5 +1,5 @@
-"""Host Indux Pipeline on this Mac: serve.py, a public HTTPS address through a Cloudflare quick tunnel, and the timers the
-server kit has (the Monday run, the daily news fetch, the daily backup), as launchd agents for this user.
+"""Host Indux Pipeline on this Mac: serve.py, a public HTTPS address (Tailscale Funnel, or a Cloudflare quick tunnel until
+Funnel is set up), and the timers the server kit has (the Monday run, the daily news fetch, the daily backup), as launchd agents for this user.
 
     python3 deploy/mac/setup.py install     write and start the agents (safe to run again; restarts them)
     python3 deploy/mac/setup.py status      what is running, and the public address
@@ -8,7 +8,10 @@ server kit has (the Monday run, the daily news fetch, the daily backup), as laun
 Agents (in ~/Library/LaunchAgents, logs in ~/Library/Logs/indux-pipeline/):
     studio.indux.pipeline.serve     tracer/serve.py on 127.0.0.1:8095, restarted if it stops
     studio.indux.pipeline.tunnel    cloudflared quick tunnel to it: https://<random>.trycloudflare.com (no account needed;
-                                    the address changes when the tunnel restarts: bash deploy/mac/address.sh)
+                                    the address changes when the tunnel restarts: bash deploy/mac/address.sh). Only until
+                                    Funnel is set up (deploy/mac/frontdoor.py funnel): Tailscale then serves the same port at
+                                    https://<this Mac>.<tailnet>.ts.net, the same address after every restart and sleep, and
+                                    install stops this agent (its file goes to the Trash)
     studio.indux.pipeline.awake     caffeinate -i: the Mac does not doze while it serves (lid closed still sleeps it)
     studio.indux.pipeline.week      run_week.py --dry-run, Mondays 15:00 Dubai (06:00 New York in winter); a missed time
                                     runs when the Mac wakes. --dry-run records no delivery until a client really gets one
@@ -34,9 +37,16 @@ ENV = {'PATH': '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin',
        'PYTHONDONTWRITEBYTECODE': '1', 'LANG': 'en_US.UTF-8'}
 
 
+def funnel_origin():
+    """the Tailscale Funnel address stored by frontdoor.py funnel, or None"""
+    try: o = json.loads((TRACER / 'private' / 'public.json').read_text()).get('origin')
+    except (OSError, ValueError): return None
+    return o if o and re.fullmatch(r'https://[a-z0-9.-]+\.ts\.net', o) else None
+
+
 def agents():
     locked = [PY, str(REPO / 'deploy' / 'mac' / 'locked.py')]
-    return {
+    a = {
         'serve': dict(args=[PY, 'serve.py', '--host', '127.0.0.1', '--port', '8095'], keep=True),
         'tunnel': dict(args=[CLOUDFLARED, 'tunnel', '--no-autoupdate', '--url', 'http://127.0.0.1:8095'], keep=True),
         'awake': dict(args=['/usr/bin/caffeinate', '-i'], keep=True),
@@ -47,6 +57,8 @@ def agents():
                              str(REPO / 'deploy' / 'backup.sh')], when=[{'Hour': 8, 'Minute': 30}],
                        env={'PIPELINE_BACKUPS': str(BACKUPS)}),
     }
+    if funnel_origin(): del a['tunnel']
+    return a
 
 
 def plist(name, a):
@@ -76,6 +88,7 @@ def sign_in_is_on():
 
 
 def address():
+    if funnel_origin(): return funnel_origin()
     try: text = (LOGS / 'tunnel.log').read_text(errors='replace')
     except OSError: return None
     found = re.findall(r'https://[a-z0-9-]+\.trycloudflare\.com', text)
@@ -85,7 +98,7 @@ def address():
 def install():
     problems = sign_in_is_on()
     if problems: sys.exit('setup: not putting the dashboards online: ' + '; '.join(problems))
-    if not Path(CLOUDFLARED).exists(): sys.exit('setup: cloudflared is missing: brew install cloudflared')
+    if not funnel_origin() and not Path(CLOUDFLARED).exists(): sys.exit('setup: cloudflared is missing: brew install cloudflared')
     AGENTS.mkdir(parents=True, exist_ok=True); LOGS.mkdir(parents=True, exist_ok=True); BACKUPS.mkdir(exist_ok=True)
     os.chmod(BACKUPS, 0o700)
     busy = subprocess.run(['lsof', '-nP', '-t', '-iTCP:8095', '-sTCP:LISTEN'], capture_output=True, text=True).stdout.split()
@@ -93,6 +106,9 @@ def install():
         print(f'setup: stopping the serve.py already on port 8095 (pid {" ".join(busy)}) so the agent can take over')
         for pid in busy: subprocess.run(['kill', pid])
         time.sleep(1)
+    if funnel_origin() and (loaded('tunnel') or (AGENTS / f'{P}tunnel.plist').exists()):
+        retire('tunnel')
+        print(f'  {P}tunnel: stopped (Tailscale Funnel serves {funnel_origin()})')
     for name, a in agents().items():
         path = AGENTS / f'{P}{name}.plist'
         if loaded(name): launchctl('bootout', f'gui/{UID}/{P}{name}')
@@ -115,7 +131,7 @@ def status():
         print(f'  {name:7} {kind:10} {state.group(1).strip() if state else "?"}' + (f', pid {pid.group(1)}' if pid else '')
               + (f', last exit {last.group(1)}' if last else ', not run yet' if not agents()[name].get('keep') else ''))
     url = address()
-    print(f'\nPublic address: {url}\n  Client sign-in: {url}/login\n  Team console:   {url}/console/' if url
+    print(f'\nPublic address{" (Tailscale Funnel)" if funnel_origin() else ""}: {url}\n  Client sign-in: {url}/login\n  Team console:   {url}/console/' if url
           else '\nNo public address yet (tunnel starting, or no network). Check again: bash deploy/mac/address.sh')
     fd = TRACER / 'private' / 'netlify' / 'site.json'
     if fd.exists():
@@ -124,15 +140,18 @@ def status():
     print(f'Logs: {LOGS}')
 
 
+def retire(name):
+    """stop an agent and move its file to the Trash (nothing is deleted)"""
+    if loaded(name): launchctl('bootout', f'gui/{UID}/{P}{name}')
+    path = AGENTS / f'{P}{name}.plist'
+    if path.exists(): shutil.move(str(path), Path.home() / '.Trash' / f'{path.name}.{time.strftime("%Y%m%d-%H%M%S")}')
+
+
 def stop():
-    trash = Path.home() / '.Trash'
-    for name in agents():
-        if loaded(name): launchctl('bootout', f'gui/{UID}/{P}{name}')
-        path = AGENTS / f'{P}{name}.plist'
-        if path.exists():
-            dest = trash / f'{path.name}.{time.strftime("%Y%m%d-%H%M%S")}'
-            shutil.move(str(path), dest)
+    for name in {**agents(), 'tunnel': None}:
+        retire(name)
         print(f'  {P}{name}: stopped')
+    if funnel_origin(): print('Tailscale Funnel still points at port 8095, which is closed now. Turn it off: tailscale funnel reset')
     print('The dashboards are offline. Start again: python3 deploy/mac/setup.py install')
 
 

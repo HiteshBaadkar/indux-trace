@@ -40,6 +40,12 @@ OK_MEANS = {
             '(2.05 restructuring, 1.03 bankruptcy, 2.01 completed acquisition or disposition).'),
     'news': ('ok = the article at the link is real, dated as shown, the headline says this, and it is about THIS company '
              '(not a namesake, not a roundup that only mentions it).'),
+    # plan_growth / plan_shrink: two filings of the same plan compared (build_graph.py); they carry no web link of their own
+    'plan_change': ('ok = this plan\'s Form 5500 filings for the earlier plan year and for the latest, same EIN and plan number '
+                    '(or the earlier EIN-PN the plan was refiled from), show these participant counts (TOT_PARTCP_BOY_CNT, '
+                    'participants at the start of the plan year) and the latest plan year start shown. If the jump comes from a '
+                    'merger, a sister plan folded in, a refiling or a change in how participants are counted, say so in the note '
+                    '(still ok when the counts are right; wrong when the counts are not on the filings).'),
     'plan': ('ok = the Form 5500 filing for this EIN and plan number shows these participants, this plan year start and these '
              'firms paid, the funding label follows the strict rule in verify/REVIEW_GUIDE.md, and this plan is the right '
              "medical plan for the company (not an FSA, dental-only or ended plan, not a sister company's plan, company not sold)."),
@@ -47,6 +53,12 @@ OK_MEANS = {
 
 
 def family(t): return (t or '').split('_')[0]
+
+
+PLAN_CHANGE = ('plan_growth', 'plan_shrink')
+FORM5500_SOURCE = ('EFAST2 filing search https://www.efast.dol.gov/5500Search/ (search EIN {ein}), or the DOL Form 5500 datasets '
+                   'https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets '
+                   '(F_5500, F_SCH_A, F_SCH_A_PART1 and F_SCH_C_PART1_ITEM2 for each year)')
 
 
 def keys_of(a):
@@ -105,7 +117,7 @@ def short_notice(e):
     return gap if gap < SHORT_NOTICE else None
 
 
-def _event_lines(e):
+def _event_lines(e, ein=None):
     fam = family(e['type'])
     L = [f"- **{e['key']}**  {SIGNAL_TYPES.get(e['type'], e['type'])}",
          f"  - Says: {_md(e['title'])}"]
@@ -114,7 +126,9 @@ def _event_lines(e):
                  + (f"; effective {e['effective']}" if e.get('effective') else ''))
     else:
         L.append(f"  - Date: {e['date'] or 'none'}" + (f"; effective {e['effective']}" if e.get('effective') else ''))
-    L += [f"  - Source: {_md(e.get('source'))}: {_url(e.get('url'))}",
+    src = (f"{_md(e.get('source'))}, both filings: " + FORM5500_SOURCE.format(ein=ein or e.get('ein') or 'of this account')
+           if e['type'] in PLAN_CHANGE and not e.get('url') else f"{_md(e.get('source'))}: {_url(e.get('url'))}")
+    L += [f"  - Source: {src}",
           f"  - Match confidence: {_md(e.get('confidence')) or 'none given'}"]
     d = e.get('detail') or {}
     if fam == 'warn' and d:
@@ -127,7 +141,7 @@ def _event_lines(e):
     if gap is not None:
         L.append(f"  - Check the date: the effective date is {abs(gap)} days {'after' if gap >= 0 else 'before'} the notice date "
                  f"(the WARN Act asks for {SHORT_NOTICE}). Open the notice document itself, not only the state's table, and compare its dates.")
-    L.append(f"  - {OK_MEANS.get(fam, OK_MEANS['news'])}")
+    L.append(f"  - {OK_MEANS['plan_change'] if e['type'] in PLAN_CHANGE else OK_MEANS.get(fam, OK_MEANS['news'])}")
     return L
 
 
@@ -143,8 +157,7 @@ def _plan_lines(a, p):
     else:
         L.append('  - The plan row is no longer in the graph DB: mark unsure and say so.')
     L += [f"  - Firms shown (firms only, never people): {'; '.join(a.get('firms') or []) or 'none'}",
-          f"  - Source: EFAST2 filing search https://www.efast.dol.gov/5500Search/ (search EIN {a['ein']}), or the DOL Form 5500 "
-          "datasets https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets",
+          f"  - Source: {FORM5500_SOURCE.format(ein=a['ein'])}",
           f"  - {OK_MEANS['plan']}"]
     return L
 
@@ -181,7 +194,7 @@ def packet(slug, all_items=False):
         for k in ks:
             if k in evs:
                 e = evs[k]
-                md += _event_lines(e)
+                md += _event_lines(e, a['ein'])
                 item = f"{e['type']} {when(e)}: {_md(e['title'])[:120]}"
             elif k == a.get('plan_key'):
                 md += _plan_lines(a, plan_row(c, k))

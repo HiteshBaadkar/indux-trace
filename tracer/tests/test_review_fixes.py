@@ -322,6 +322,21 @@ def qualcomm(ein='900000201', typo='2026-01-12'):
     return rows
 
 
+class PlanChangeItems(unittest.TestCase):
+    """a 'plan grew' item has no web link of its own: the packet names both filings and says what ok means, instead of
+    'NO LINK (mark unsure)', which left every such item unsure (Green Imaging packet, December 17)"""
+    def test_plan_growth_names_its_filings(self):
+        import review
+        e = {'key': 'E:0123456789ab', 'type': 'plan_growth', 'title': 'Plan grew from 400 to 900 participants',
+             'date': '2025-01-01', 'source': 'Form 5500 2024 vs 2025', 'url': None, 'confidence': 'filing'}
+        text = '\n'.join(review._event_lines(e, '900000001'))
+        self.assertNotIn('NO LINK', text)
+        self.assertIn('search EIN 900000001', text)
+        self.assertIn('TOT_PARTCP_BOY_CNT', text)
+        news = dict(e, type='news_layoff', url=None)
+        self.assertIn('NO LINK', '\n'.join(review._event_lines(news, '900000001')), 'other items without a link still say so')
+
+
 class SiblingDates(unittest.TestCase):
     def settle(self, rows):
         return client_run.settle([client_run.Ev._make(r) for r in rows])

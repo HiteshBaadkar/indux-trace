@@ -63,6 +63,14 @@ Open the article at the link.
 - **About this company.** The company is the subject of the headline, not a namesake and not one name in a roundup. Matches are on the headline only, and every one is stored as "headline, verify", so this check matters most here.
 - **Paywalled or blocked:** mark `unsure` with the note. Never get around a paywall, login or bot check.
 
+### Plan grew or shrank (`plan_growth`, `plan_shrink`)
+
+The engine compares two filings of the same plan: the earlier plan year and the latest. These items have no web link; the packet names both filings (EFAST2 by EIN, or the DOL datasets for each year).
+
+- **Same plan.** Both counts come from this EIN and plan number, or from the EIN-PN the plan was refiled from. Never a sister plan or another plan of the same company (CVS once "shrank" from its welfare plan to its retiree plan).
+- **The counts.** "Participants" is `TOT_PARTCP_BOY_CNT`, at the start of each plan year. Both numbers must be on the filings.
+- **Why it moved.** If the jump comes from a merger, a sister plan folded in, a refiling or a counting change, the item is still `ok` when the counts are right, but say so in the note: the play reads differently.
+
 ### Plan facts (`P:` items)
 
 Use the public Form 5500 filing: EFAST2 search (https://www.efast.dol.gov/5500Search/) by EIN, or the DOL Form 5500 datasets. `data/hist/<year>.json` is our extract; check it against the filing, not the other way round.

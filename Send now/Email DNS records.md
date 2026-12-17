@@ -1,4 +1,4 @@
-# Email records for indux.studio (checked December 10, 2026)
+# Email records for indux.studio (checked December 10, 2026; again December 17: SPF and DMARC still missing, MX and the Google verification record unchanged)
 
 Without these, Microsoft 365 and Proofpoint (used by many US companies) tend to junk or quarantine our cold emails.
 

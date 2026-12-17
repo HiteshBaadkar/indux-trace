@@ -113,14 +113,30 @@ def partnership(raw):
     if re.search(FIRM_PHRASE, ' '.join(s.split())): return True
     return not all(2 <= len(w) <= 3 and not set(w) & NOT_PERSON for w in words)
 
+# legal-form words only: 'JASON PERKINS LLC' is a person's name with a suffix, not a firm a client can call (policy, December 17)
+LEGAL = r'\b(INC|INCORPORATED|LLC|L L C|LLP|LP|PLLC|P L L C|PC|P C|PA|P A|LTD|LIMITED|CORP|CORPORATION)\b'
+
+def person_llc(raw):
+    """a person's name plus only a legal suffix ('JASON PERKINS LLC', 'Jennifer N Buck, Inc', 'MARY ANN SMITH PLLC'): two to
+    four words led by a common given name (GIVEN), with no business word left once the suffix is taken off.
+    A firm named after a founder that says what it is stays a firm ('Reuben Warner Associates, Inc', 'John Smith Insurance
+    Agency', 'James B Oswald Co'), and so does a partnership ('Gregory and Appel Inc') or one whose first word isn't on the
+    given-name list ('Emerson Rogers LLC'), since that list is kept short."""
+    u = re.sub(r'[^A-Z ]', ' ', re.sub(r'&\s*AMP\b;?', '&', (raw or '').upper()))
+    if '&' in (raw or '') or re.search(r'\bAND\b', u) or not re.search(LEGAL, u): return False      # partnerships: partnership()
+    rest = re.sub(LEGAL, ' ', u).split()
+    if not 2 <= len(rest) <= 4 or re.search(GENERIC, ' '.join(rest)): return False                  # brands that are surnames count as names here ('BUCK')
+    return rest[0] in GIVEN
+
 def is_firm(name):
     """firms only: never show an individual broker's name (house rule). A name counts as a firm when it has a business word
     (INC, AGENCY, INSURANCE, BENEFITS, LIMITED...), ends '& SON' or '& SONS', is a partnership of surnames (partnership()),
     or has a broker brand that leads it or sits in a firm phrase and it is not shaped like a person ('LAST, FIRST M', or an
-    initial: 'JENNIFER N BUCK', 'WATSON JAMES W')"""
+    initial: 'JENNIFER N BUCK', 'WATSON JAMES W'), and not a person's name with only a legal suffix (person_llc())"""
     raw = (name or '').upper()
     u = re.sub(r'[^A-Z ]', ' ', raw)
     if u.strip() in ('', 'N A', 'NA', 'NONE'): return False
+    if person_llc(raw): return False                                                              # 'JASON PERKINS LLC'
     if re.search(GENERIC, u) or re.search(r'(&|\bAND\b)\s*SONS?\b', raw): return True
     if partnership(raw): return True
     if not re.search(BRANDS, u): return False

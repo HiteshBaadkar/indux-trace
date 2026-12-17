@@ -313,6 +313,10 @@ class Sandbox:
             for k, v in verdicts.items():
                 v, note = v if isinstance(v, tuple) else (v, '')
                 w.writerow([k, '', '', '', v, note])
+        return self.record(path, reviewer)
+
+    def record(self, path, reviewer):
+        """review.py record on a filled verdicts file, with the new rows pinned to REVIEWED_AT"""
         before = len(common.read_ledger(self.ledger))
         p = self.run('review.py', 'record', path, '--reviewer', reviewer)
         # review.py stamps each verdict with the wall clock, and a run replaying TODAY ignores verdicts stamped after

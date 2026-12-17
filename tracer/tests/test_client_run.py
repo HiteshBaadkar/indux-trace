@@ -316,7 +316,7 @@ class ReviewGate(unittest.TestCase):
             w = csv.DictWriter(f, list(rows[0]))
             w.writeheader()
             w.writerows(dict(r, verdict='ok') for r in rows)
-        self.box.run('review.py', 'record', filled, '--reviewer', 'Reviewer B')
+        self.box.record(filled, 'Reviewer B')      # pinned to REVIEWED_AT: the run replays TODAY (failed from December 17 on)
         _, data, _ = self.run_gate()
         self.assertEqual(eins(data), ORDER)
 

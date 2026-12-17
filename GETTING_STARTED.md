@@ -18,7 +18,7 @@ The console is the control panel. Everything is hosted on your Mac (since Decemb
 
 **It is online only while the Mac is open, awake and on the internet.** Closing the lid takes it offline; it comes back when you open it. Keep it plugged in while you host.
 
-If the link stops working after a restart, check it: `python3 deploy/mac/frontdoor.py check`. The Mac's tunnel gets a new address when it restarts, and the Netlify link then needs one redeploy (`python3 deploy/mac/frontdoor.py relink`, a deploy, so it gets your yes first). Stop hosting: `python3 deploy/mac/setup.py stop`. Start again: `python3 deploy/mac/setup.py install`.
+If the link stops working, check it: `python3 deploy/mac/frontdoor.py check`. With Tailscale Funnel on (`frontdoor.py funnel`, December 17) the Mac keeps one address, so the link comes back by itself when the Mac wakes. Before Funnel, the Mac's tunnel got a new address on every restart and the Netlify link needed a redeploy each time (`python3 deploy/mac/frontdoor.py relink`, a deploy, so it gets your yes first). Stop hosting: `python3 deploy/mac/setup.py stop`. Start again: `python3 deploy/mac/setup.py install`.
 
 Another person on the Indux team gets their own admin login: `python3 tracer/users.py add console <their email> --name "<name>"` (it prints their password once). The admin key still works, at `/console/key`, as a fallback.
 
