@@ -29,6 +29,7 @@ Settings (common.py) pass through to every step: TRACER_DB, TRACER_OUT, TRACER_S
 import sys, os, re, json, time, datetime, sqlite3, subprocess
 from pathlib import Path
 from common import ROOT, OUT, DB, CLIENTS, TODAY, state
+import common, integrations
 
 PY = sys.executable or 'python3'
 FETCH = ['rss_events.py', 'sec_events.py', 'warn_fetch.py']
@@ -45,6 +46,15 @@ STALE_RULES = {
 }
 FORM5500_STALE_DAYS = 450
 
+
+def dashboard_link(slug):
+    """the client's dashboard address for the Slack summary: TRACER_DASHBOARD_URL, else the front door in public.json"""
+    base = os.environ.get('TRACER_DASHBOARD_URL') or os.environ.get('PIPELINE_DOMAIN') or ''
+    if not base:
+        try: base = sorted(json.loads((common.USERS.parent / 'public.json').read_text()).get('hosts') or [''])[0]
+        except (OSError, ValueError): base = ''
+    if not base: return ''
+    return (base if base.startswith('http') else 'https://' + base).rstrip('/') + f'/{slug}/'
 
 def stale_rule(source, default_days):
     """(what is judged, days) for one source_run name: STALE_RULES, else the newest record against its SOURCES limit"""
@@ -229,6 +239,7 @@ def main(argv):
     else:
         for s in FETCH: step(log, f'fetch {s}', [s], results)
     built = step(log, 'build_graph.py', ['build_graph.py'], results) == 0
+    if built and not no_fetch: step(log, 'websites.py', ['websites.py'], results)   # Wikidata, by exact ID; a failure keeps last week's
     if not built and not dry:
         log('  build_graph.py failed: clients run on the last good graph WITHOUT --deliver, so nothing is recorded as delivered')
     slugs = clients(only)
@@ -239,6 +250,9 @@ def main(argv):
             log(f'  ({slug}: dashboard and review packet still run, on whatever out/{slug}/ holds)')
         step(log, f'{slug}: dashboard', ['dashboard.py', slug], results)
         step(log, f'{slug}: review packet', ['review.py', 'packet', slug], results)
+        if code == 0 and not dry and built:                  # a real delivery: the client's own Slack, when it connected one
+            sent = integrations.post_week(slug, dashboard_link(slug))
+            if sent is not None: log(f'  {slug}: Slack summary {"posted" if sent else "NOT posted (Slack refused it)"}')
     srcs = source_health()
     cls = [client_health(s) for s in slugs]
     md, bad = report(results, srcs, cls, argv)

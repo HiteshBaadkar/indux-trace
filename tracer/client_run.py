@@ -621,6 +621,7 @@ def build(slug, preview=False, cfg=None):
             fin = c.execute('select final from plan where ein=?', (ein,)).fetchone()
             if fin and fin[0]: continue                                  # plan has ended
             p = c.execute('select key, year, participants, plan_year_begin, fund, medical from plan where ein=?', (ein,)).fetchone()
+            site = c.execute('select url, source from website where ein=?', (ein,)).fetchone()   # websites.py: by exact ID only
             raw = [f[0] for f in c.execute('select name from firm where plan_key=? order by comp desc', (p[0],))] if p else []
             firms, seenf = [], set()
             for f in raw:
@@ -645,6 +646,7 @@ def build(slug, preview=False, cfg=None):
         score = round(100 * (.45 * sig + .35 * scale + .20 * f))
         Es = sorted(E, key=lambda e: e.date or '')
         a = dict(ein=ein, name=nodash(tidy(name)), city=nodash((city or '').title()), state=st, naics=naics, ticker=ticker, people=people, people_prev=pprev,
+            website=site[0] if not unmatched and site else None, website_source=site[1] if not unmatched and site else None,
             plan_year=p[1] if p else None, plan_begins=(f"{MONTHS[int(p[3][5:7]) - 1]} {int(p[3][8:10])}" if p and p[3] and len(p[3]) >= 10 else ''),
             funding=p[4] if p else ('no Form 5500 health plan matched' if unmatched else ''), medical=[nodash(x) for x in json.loads(p[5] or '[]')] if p else [],
             firms=[nodash(x) for x in firms], leaving=leaving, review=nodash(lab.get('review')), cover=leaving * PER if cfg['money'] == 'cobra' else None,
@@ -725,7 +727,7 @@ def top_level(run, accounts):
                 learned_customers=run['learned_customers'], require_reviews=cfg['require_reviews'], data_as_of=run['data_as_of'], targets=cfg['targets'],
                 counts=run['counts'], files=file_names(run), accounts=accounts)
 
-CSV_COLS = ['EIN', 'Company name', 'City', 'State/Region', 'Industry code', 'Score', 'Fit score', 'Status', 'New this week', 'Why now',
+CSV_COLS = ['EIN', 'Company name', 'Website', 'City', 'State/Region', 'Industry code', 'Score', 'Fit score', 'Status', 'New this week', 'Why now',
             'Key date', 'People leaving', 'Plan participants', 'Firms paid on plan', 'Sources', 'Needs check', 'Target roles']
 NEWNESS = {'new': 'Yes', 'updated': 'New signal', 'repeat': 'No'}
 def web_url(u):
@@ -740,7 +742,7 @@ def crm_csv(run):
     rows = [CSV_COLS]
     for a in run['shown']:
         e = a['events'][-1]
-        rows.append([a['ein'], a['name'], a['city'], a['state'], a['naics'], a['score'], a['fit'] if a['fit'] is not None else '', a['status'],
+        rows.append([a['ein'], a['name'], a.get('website') or '', a['city'], a['state'], a['naics'], a['score'], a['fit'] if a['fit'] is not None else '', a['status'],
                      NEWNESS[a['delivery']], a['sentence'].replace('‑', '-'), e['effective'] or e.get('notice') or e['date'], a['leaving'] or '', a['people'],
                      '; '.join(a['firms']), ' | '.join(sorted({x['url'] for x in a['events'] if web_url(x['url'])})),
                      'Yes' if a.get('needs_check') else '', '; '.join(run['cfg']['targets'])])

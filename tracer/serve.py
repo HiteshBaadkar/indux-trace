@@ -79,7 +79,7 @@ import argparse, base64, contextlib, csv, datetime, hashlib, hmac, html, http.se
 import sqlite3, subprocess, sys, tempfile, threading, time, urllib.parse
 from pathlib import Path
 from common import ROOT, OUT, STATUSES, STATE_DB, state
-import common, dashboard, feedback, messages, review, run_week, users
+import common, dashboard, feedback, integrations, messages, review, run_week, users
 
 try: import fcntl                     # the job lock file; Unix only (elsewhere the lock inside this server still holds)
 except ImportError: fcntl = None
@@ -984,6 +984,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def log_request(self, code='-', size='-'):
         path = urllib.parse.urlsplit(getattr(self, 'path', '') or '').path       # never the query: it may hold a key
+        path = re.sub(r'^/feed/[^/]*', '/feed/***', path)                          # nor a feed link's token
         code = getattr(code, 'value', code)
         self.log_message('%s %s %s', getattr(self, 'command', '-'), path, code)
 
@@ -1150,6 +1151,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.is_console(): return self.console()
         if self.plain_path() in ACCOUNT_PATHS: return self.account()
+        if self.plain_path().startswith('/feed/'): return self.feed()
         r = self.route()
         if not r: return
         slug, rest, _, who = r
@@ -1163,6 +1165,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if rest == 'api/messages':                           # the Help tab: this client's thread with the Indux team
             return self.api(200, dict(messages=messages.thread(slug), unread=messages.unread(slug, 'client'),
                                       kinds=messages.KINDS, email=common.SUPPORT_EMAIL))
+        if rest == 'api/integrations':                       # Settings, Connect your tools: only for a signed-in login
+            if not isinstance(who, dict): return self.api(401, {'error': 'Sign in to connect your tools.'})
+            return self.api(200, self.integrations_state(slug))
         if rest == 'api/team':                               # the Help tab: who on this client's team has a login
             try: rows, _ = users.list_users(slug)
             except users.UserError: rows = []
@@ -1186,12 +1191,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         r = self.route()
         if not r: return
         slug, rest, _, who = r
-        if rest not in ('api/status', 'api/password', 'api/messages', 'api/messages/read'):
+        if rest not in ('api/status', 'api/password', 'api/messages', 'api/messages/read', 'api/integrations'):
             return self.api(405 if not rest.startswith('api/') else 404, {'error': 'not allowed'})
         if self.same_site_post(): return self.api(403, {'error': 'cross-site request'})   # Origin and Sec-Fetch-Site, as every POST
         if rest == 'api/password': return self.password_post(who)
         if rest == 'api/messages': return self.message_post(slug, who)
         if rest == 'api/messages/read': return self.api(200, {'ok': True, 'seen': messages.mark_seen(slug, 'client')})
+        if rest == 'api/integrations': return self.integrations_post(slug, who)
         return self.status_post(slug, 'dashboard', who if isinstance(who, dict) else None)
 
     def read_json_body(self, limit=MAX_BODY):
@@ -1207,6 +1213,56 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError): self.api(400, {'error': 'not JSON'}); return None, True
         if not isinstance(body, dict): self.api(400, {'error': 'send a JSON object'}); return None, True
         return body, None
+
+    def public_base(self):
+        """https://<the name clients use>: the front door's name when there is one, else this request's own host"""
+        if self.public_hosts: return 'https://' + sorted(self.public_hosts)[0]
+        host = (self.headers.get('Host') or '127.0.0.1').strip()
+        return ('https://' if self.secure() else 'http://') + host
+
+    def integrations_state(self, slug):
+        c = integrations.of(slug)
+        url = c.get('slack_webhook') or ''
+        return {'feed': {'on': bool(c.get('feed_token')), 'since': c.get('feed_at'),
+                         'csv': f"{self.public_base()}/feed/{c['feed_token']}.csv" if c.get('feed_token') else None,
+                         'json': f"{self.public_base()}/feed/{c['feed_token']}.json" if c.get('feed_token') else None},
+                'slack': {'on': bool(url), 'since': c.get('slack_at'), 'hint': ('hooks.slack.com/services/' + url.split('/services/')[1][:4] + '...') if url else ''}}
+
+    def integrations_post(self, slug, who):
+        """Settings, Connect your tools: {action: feed_on | feed_new | feed_off | slack_save (url) | slack_test | slack_off}"""
+        if not isinstance(who, dict): return self.api(401, {'error': 'Sign in to connect your tools.'})
+        body, sent = self.read_json_body()
+        if sent: return
+        act, by = body.get('action'), who['email']
+        try:
+            if act in ('feed_on', 'feed_new'): integrations.feed_on(slug)
+            elif act == 'feed_off': integrations.feed_off(slug)
+            elif act == 'slack_save': integrations.slack_save(slug, body.get('url'))
+            elif act == 'slack_off': integrations.slack_off(slug)
+            elif act == 'slack_test':
+                if not integrations.slack_send(slug, f'{dashboard.PRODUCT_NAME} is connected. Your accounts for the week will post here after each Monday run.'):
+                    return self.api(502, {'error': 'Slack did not take the test message. Check the webhook address, or make a new one in Slack.'})
+            else: return self.api(422, {'error': 'Unknown action.'})
+        except ValueError as e: return self.api(422, {'error': str(e)})
+        except OSError: return self.api(500, {'error': 'Could not save. Please try again.'})
+        self.log_message('integrations %s for client %s', act, slug)
+        return self.api(200, dict(ok=True, **self.integrations_state(slug)))
+
+    def feed(self):
+        """GET /feed/<token>.csv or .json: the client's cleared accounts with their statuses (integrations.py). The token
+        is the key: no cookie, so Google Sheets, Clay or Zapier can read it. A wrong token waits like a wrong key."""
+        if not self.site_ok(): return
+        if self.command not in ('GET', 'HEAD'): return self.text(405, 'Method not allowed')
+        m = re.fullmatch(r'/feed/([A-Za-z0-9_-]{32,64})\.(csv|json)', self.plain_path())
+        slug = integrations.feed_client(m.group(1)) if m else None
+        if not slug or not (OUT / slug / 'accounts.json').is_file():
+            time.sleep(LOGIN_PAUSE); return self.text(404, 'This feed link is not valid. Make a new one in your dashboard, under Settings.')
+        if run_kind(slug) == 'preview': return self.text(503, 'Being updated. Please try again later.', extra=(('Retry-After', '3600'),))
+        data, rows = integrations.feed_rows(slug, latest_statuses(slug))
+        hdr = (('Cache-Control', 'no-store'), ('X-Robots-Tag', 'noindex, nofollow'))
+        if m.group(2) == 'csv':
+            return self.reply(200, integrations.feed_csv(rows).encode('utf-8'), 'text/csv; charset=utf-8', extra=hdr)
+        return self.reply(200, integrations.feed_json(data, rows).encode('utf-8'), 'application/json; charset=utf-8', extra=hdr)
 
     def message_post(self, slug, who):
         """POST /<slug>/api/messages {kind, body, ein?}: one message from the client's team to ours (messages.py).
@@ -1231,6 +1287,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except sqlite3.Error:
             return self.api(500, {'error': 'Could not send. Please try again.'})
         self.log_message('support message from client %s (%s)', slug, kind)
+        try: client_name = common.load_client(slug)['name']
+        except common.ConfigError: client_name = slug
+        integrations.notify_team(f'{client_name}: {messages.KINDS[kind]}', (f'{account}: ' if account else '') + ' '.join(text.split())[:200])
         return self.api(200, {'ok': True, 'message': m})
 
     def password_post(self, who):

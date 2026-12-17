@@ -482,6 +482,16 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
 .team li:first-child{border-top:0}.team span{color:var(--ink-3);overflow-wrap:anywhere;text-align:right}.team .muted{color:var(--ink-3)}
 .mailto{margin:16px 0 0!important;font-size:13.5px!important;color:var(--ink-3)!important}.mailto a{color:var(--accent-ink);font-weight:600}
 .report{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-3)}
+.int{padding:0}.int-r{padding:20px 24px;border-top:1px solid var(--line)}.int-r:first-child{border-top:0}
+.int-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}.int-h b{font-size:15.5px}
+.int-r>p,.int-r .hint{margin:4px 0 12px;color:var(--ink-2);font-size:14.5px;max-width:64ch}.int-r .hint{font-size:13.5px;color:var(--ink-3)}
+.int-r .hint a{color:var(--accent-ink);font-weight:600}
+.dh-m .site{display:inline-flex;align-items:center;gap:4px;color:var(--accent-ink);font-weight:600}.dh-m .site:hover{text-decoration:underline;text-underline-offset:3px}.dh-m .site .i{width:12px;height:12px}
+.pill{font-size:12px;font-weight:650;padding:2px 9px;border-radius:999px;background:var(--sunk);color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line)}
+.pill.on{background:var(--good-soft);color:var(--good);box-shadow:none}
+.int input[type=url],.copyrow input{width:100%;min-height:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface);font-size:13.5px;font-family:var(--mono)}
+.copyrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}.copyrow label{font-size:13px;font-weight:650;color:var(--ink-3)}
+.row-b{display:flex;flex-wrap:wrap;gap:8px}
 /* pulse to confirm: a saved status rings once */
 .pulse{animation:pulse .65s var(--ease)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 10px color-mix(in oklab,var(--accent) 0%,transparent)}}
@@ -549,6 +559,27 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
     <button type="submit" class="btn" id="pw-go">Update password</button>
    </form>
    <div class="sg-foot"><div><b>Sign out</b><p>Ends your session in this browser.</p></div><button type="button" class="btn ghost" id="so2">__I_OUT__Sign out</button></div>
+  </div></section>
+ <section class="sg" id="s-int" aria-labelledby="si-h" hidden><div class="sg-h"><h2 id="si-h">Connect your tools</h2><p>Send your accounts to Slack, a spreadsheet or another tool your team already uses.</p></div>
+  <div class="card int">
+   <div class="int-r"><div class="int-h"><b>Slack</b><span class="pill" id="sl-st">Off</span></div>
+    <p>After each Monday run, a short summary of your new accounts posts to a channel you pick, with a link back here.</p>
+    <div id="sl-off"><p class="hint">In Slack, make an incoming webhook for the channel (search Slack's help for "incoming webhooks"), then paste its address here.</p>
+     <div class="fld wide"><label for="sl-url">Webhook address</label><input id="sl-url" type="url" inputmode="url" placeholder="https://hooks.slack.com/services/..." autocomplete="off" spellcheck="false"></div>
+     <p class="msg" id="sl-m" role="alert"></p><button class="btn" id="sl-save" type="button">Connect Slack</button></div>
+    <div id="sl-on" hidden><p class="hint" id="sl-hint"></p><p class="msg" id="sl-m2" role="status"></p><div class="row-b"><button class="btn ghost" id="sl-test" type="button">Send a test</button><button class="btn quiet" id="sl-x" type="button">Disconnect</button></div></div>
+   </div>
+   <div class="int-r"><div class="int-h"><b>Data feed</b><span class="pill" id="fd-st">Off</span></div>
+    <p>A private link to your accounts as CSV or JSON, for Google Sheets, Clay, Zapier, Make or a BI tool. Anyone with the link can read it, so keep it inside your team.</p>
+    <div id="fd-off"><button class="btn" id="fd-on" type="button">Make a feed link</button></div>
+    <div id="fd-yes" hidden>
+     <div class="copyrow"><label for="fd-csv">CSV</label><input id="fd-csv" readonly><button class="btn ghost" data-copy="fd-csv" type="button">Copy</button></div>
+     <div class="copyrow"><label for="fd-json">JSON</label><input id="fd-json" readonly><button class="btn ghost" data-copy="fd-json" type="button">Copy</button></div>
+     <p class="hint">Google Sheets: type =IMPORTDATA("your CSV link") in a cell. Sheets refreshes it about once an hour.</p>
+     <div class="row-b"><button class="btn ghost" id="fd-new" type="button">Make a new link</button><button class="btn quiet" id="fd-x" type="button">Turn off</button></div></div>
+   </div>
+   <div class="int-r"><div class="int-h"><b>HubSpot and Salesforce</b><span class="pill">On request</span></div>
+    <p>Export CSV on the Accounts tab imports into both today. Want accounts to land in your CRM on their own? <button type="button" class="linkbtn" id="crm-ask">Tell us which CRM</button></p></div>
   </div></section>
  <section class="sg" aria-labelledby="sw-h"><div class="sg-h"><h2 id="sw-h">What we watch for you</h2><p>The public signals we track for __CLIENT__. Every fact links to its source.</p></div>
   <div class="card sg-b"><ul class="watch">__WATCH__</ul><div class="asof2" id="asof2"></div></div></section>
@@ -700,7 +731,7 @@ function stNote(a){const s=ST[a.ein];return(s&&s.at?'Status set '+fd(s.at)+(s.by
 function det(a){const el=$('det');
  if(!a){el.innerHTML=A.length?'<div class="placeholder">Pick an account to see its sources, plan facts and play.</div>':'';return}
  const ein=/^\d{9}$/.test(a.ein)?a.ein.slice(0,2)+'-'+a.ein.slice(2):'';
- const meta=[where(a),a.ticker?esc(a.ticker):'',ein?`<span class="ein" title="Employer Identification Number">EIN ${esc(ein)}</span>`:''].filter(Boolean);
+ const site=okUrl(a.website),meta=[where(a),site?`<a class="site" href="${esc(site)}" target="_blank" rel="noopener noreferrer" title="Website, from ${esc(a.website_source||'Wikidata')}">${esc(site.replace(/^https?:\/\//,'').replace(/\/$/,''))}${IC.ext}</a>`:'',a.ticker?esc(a.ticker):'',ein?`<span class="ein" title="Employer Identification Number">EIN ${esc(ein)}</span>`:''].filter(Boolean);
  el.innerHTML=`<div class="sh-bar"><button type="button" class="back" id="back">${IC.back}Accounts</button><span class="sh-t" aria-hidden="true">${esc(a.name)}</span></div><div class="det-in">
  <div class="dh">${ring(a,'lg')}<div class="dh-t"><h2 id="det-h">${esc(a.name)}</h2><div class="dh-m">${meta.join('<i></i>')}</div>
  <div class="dh-b">${badge(a,true)}${a.fit!=null?`<span class="tag">Fit ${esc(a.fit)}</span>`:''}${needs(a)?'<span class="nc">Needs check</span>':''}</div></div></div>
@@ -780,7 +811,7 @@ document.addEventListener('keydown',e=>{
   I[(k+(e.key==='ArrowDown'?1:-1)+I.length)%I.length].focus()}});
 const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r\n\uff1d\uff0b\uff0d\uff20]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
 $('csv').onclick=()=>{
- const rows=[['EIN','Company name','City','State/Region','Score','Fit','Status','New this week','Why now','Signals','Latest date','People leaving','Plan participants','Firms paid on plan','Sources','Needs check','Target roles']].concat(list().map(a=>[a.ein,a.name,a.city,a.state,a.score,a.fit??'',stOf(a),a.delivery==='new'?'Yes':a.delivery==='updated'?'New signal':a.delivery?'No':'',a.sentence||'',a.types.map(lbl).join('; '),a.latest,a.leaving||'',a.unmatched?'':a.people??'',a.firms.join('; '),[...new Set(a.events.map(e=>okUrl(e.url)).filter(Boolean))].join(' | '),needs(a)?'Yes':'',(C.targets||[]).join('; ')]));
+ const rows=[['EIN','Company name','Website','City','State/Region','Score','Fit','Status','New this week','Why now','Signals','Latest date','People leaving','Plan participants','Firms paid on plan','Sources','Needs check','Target roles']].concat(list().map(a=>[a.ein,a.name,okUrl(a.website)||'',a.city,a.state,a.score,a.fit??'',stOf(a),a.delivery==='new'?'Yes':a.delivery==='updated'?'New signal':a.delivery?'No':'',a.sentence||'',a.types.map(lbl).join('; '),a.latest,a.leaving||'',a.unmatched?'':a.people??'',a.firms.join('; '),[...new Set(a.events.map(e=>okUrl(e.url)).filter(Boolean))].join(' | '),needs(a)?'Yes':'',(C.targets||[]).join('; ')]));
  const name=String(C.client||D.client).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'client';
  const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download=`${name}-accounts-${/^\d{4}-\d{2}-\d{2}$/.test(D.generated||'')?D.generated:'export'}.csv`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
@@ -893,6 +924,35 @@ $('add-col').onclick=()=>{if(!served){if(EMAIL)location.href='mailto:'+EMAIL;ret
 async function loadTeam(){try{const r=await fetch('api/team',{credentials:'same-origin',headers:{Accept:'application/json'}});if(!r.ok)return;const j=await r.json();const T=arr(j&&j.team);
  $('team').innerHTML=T.length?T.map(u=>`<li><b>${esc(u.name||u.email)}</b><span>${u.name?esc(u.email):''}</span></li>`).join(''):'<li class="muted">No logins yet.</li>'}catch(e){}}
 
+/* ---- settings: connect your tools (Slack, the data feed). Signed-in logins only (api/integrations). ---- */
+const INT_ERR='Could not save. Check your connection and try again.';
+function paintInt(j){if(!j)return;const sl=j.slack||{},fd=j.feed||{};
+ $('sl-st').textContent=sl.on?'Connected':'Off';$('sl-st').classList.toggle('on',!!sl.on);$('sl-off').hidden=!!sl.on;$('sl-on').hidden=!sl.on;
+ $('sl-hint').textContent=sl.on?`Posting to ${sl.hint}${sl.since?' since '+fd_(sl.since):''}.`:'';
+ $('fd-st').textContent=fd.on?'On':'Off';$('fd-st').classList.toggle('on',!!fd.on);$('fd-off').hidden=!!fd.on;$('fd-yes').hidden=!fd.on;
+ if(fd.on){$('fd-csv').value=fd.csv||'';$('fd-json').value=fd.json||''}}
+const fd_=s=>fd(String(s||'').slice(0,10));
+async function intCall(body,btn){if(btn)btn.disabled=true;
+ try{const r=await fetch('api/integrations',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});
+  const j=(r.headers.get('content-type')||'').includes('application/json')?await r.json().catch(()=>null):null;
+  if(r.status===401){signInAgain();throw new Error('You are signed out. Taking you to the sign-in page.')}
+  if(!r.ok)throw new Error(j&&typeof j.error==='string'&&j.error.length<300?j.error:INT_ERR);
+  paintInt(j);return j}
+ finally{if(btn)btn.disabled=false}}
+function intMsg(id,m,ok){const el=$(id);el.className='msg'+(m?(ok?' ok':' err'):'');el.innerHTML=m?(ok?IC.check:IC.alert)+'<span>'+esc(m)+'</span>':''}
+async function loadInt(){try{const r=await fetch('api/integrations',{credentials:'same-origin',headers:{Accept:'application/json'}});if(!r.ok)return;paintInt(await r.json());$('s-int').hidden=false}catch(e){}}
+$('sl-save').onclick=async()=>{const u=$('sl-url').value.trim();intMsg('#sl-m'.slice(1),'');
+ if(!/^https:\/\/hooks\.slack\.com\/services\//.test(u)){intMsg('sl-m','Paste a Slack incoming webhook address: it starts with https://hooks.slack.com/services/');$('sl-url').focus();return}
+ try{await intCall({action:'slack_save',url:u},$('sl-save'));$('sl-url').value='';toast('Slack connected.');pulse($('sl-st'))}catch(e){intMsg('sl-m',e.message)}};
+$('sl-test').onclick=async()=>{intMsg('sl-m2','');try{await intCall({action:'slack_test'},$('sl-test'));intMsg('sl-m2','Test sent. Check your Slack channel.',true)}catch(e){intMsg('sl-m2',e.message)}};
+$('sl-x').onclick=async()=>{try{await intCall({action:'slack_off'},$('sl-x'));toast('Slack disconnected.')}catch(e){toast(e.message,true)}};
+$('fd-on').onclick=async()=>{try{await intCall({action:'feed_on'},$('fd-on'));toast('Feed link made.');pulse($('fd-st'))}catch(e){toast(e.message,true)}};
+$('fd-new').onclick=async()=>{try{await intCall({action:'feed_new'},$('fd-new'));toast('New link made. The old one no longer works.');pulse($('fd-csv'))}catch(e){toast(e.message,true)}};
+$('fd-x').onclick=async()=>{try{await intCall({action:'feed_off'},$('fd-x'));toast('Feed turned off. Its link no longer works.')}catch(e){toast(e.message,true)}};
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const v=$(b.dataset.copy).value;if(!v)return;
+ (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{toast('Link copied.');pulse(b)}).catch(()=>{$(b.dataset.copy).select();toast('Select the link and copy it by hand.',true)})});
+$('crm-ask').onclick=()=>{show('help');setKind('change');$('m-body').value='We use this CRM: ';$('compose').scrollIntoView({block:'center'});$('m-body').focus()};
+
 /* ---- header, numbers and footers ---- */
 (function header(){const n=A.length,st=statsHTML(weekStats(A));
  if(D.generated)$('upd').textContent='Updated '+fd(D.generated);
@@ -909,7 +969,7 @@ if(served){fetch('api/status',{credentials:'same-origin',headers:{Accept:'applic
  Object.entries(j).forEach(([k,v])=>{if(v&&valid(v.status))ST[k]={status:v.status,at:String(v.at||''),by:v.by?String(v.by).slice(0,60):null}});
  Object.entries(S).forEach(([k,v])=>{const l=ST[k];if(!l||(v.at&&(!l.at||v.at>l.at)))ST[k]=v});smode();A.forEach(paint)}).catch(()=>{});
  fetch('api/me',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(r=>r.ok&&(r.headers.get('content-type')||'').includes('application/json')?r.json():null).then(j=>{
- if(!j||typeof j!=='object'||typeof j.email!=='string'||!j.email)return;ME={email:j.email.slice(0,254),name:typeof j.name==='string'?j.name.slice(0,80):''};showAccount();loadTeam()}).catch(()=>{});
+ if(!j||typeof j!=='object'||typeof j.email!=='string'||!j.email)return;ME={email:j.email.slice(0,254),name:typeof j.name==='string'?j.name.slice(0,80):''};showAccount();loadTeam();loadInt()}).catch(()=>{});
  loadMessages();setInterval(()=>{if(document.visibilityState==='visible')loadMessages()},60000)}
 </script></body></html>'''
 

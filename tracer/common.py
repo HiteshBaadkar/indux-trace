@@ -43,6 +43,7 @@ CREATE INDEX IF NOT EXISTS event_type_date ON event(type, date);
 CREATE INDEX IF NOT EXISTS site_ein ON site(ein);
 CREATE TABLE IF NOT EXISTS edge(src TEXT, dst TEXT, type TEXT, detail TEXT, UNIQUE(src, dst, type));
 CREATE TABLE IF NOT EXISTS label(kind TEXT, key TEXT, verdict TEXT, reason TEXT, source TEXT, UNIQUE(kind, key));
+CREATE TABLE IF NOT EXISTS website(ein TEXT PRIMARY KEY, url TEXT, domain TEXT, source TEXT, item TEXT, at TEXT);
 '''
 
 def db():

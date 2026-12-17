@@ -538,8 +538,9 @@ class ClientText(unittest.TestCase):
                 self.assertFalse(v.startswith(FORMULA_START), f'cell {v!r} would run as a formula')
         f = {r[0]: r for r in rows[1:]}[FORMULA]
         self.assertEqual(f[1], "'=1+2 Corp")
-        self.assertTrue(f[13].startswith("'@"), f[13])
-        self.assertEqual(f[9], 'Filed an SEC 8-K on December 7 reporting a completed acquisition or disposition of assets (Item 2.01).',
+        col = {k: i for i, k in enumerate(client_run.CSV_COLS)}
+        self.assertTrue(f[col['Firms paid on plan']].startswith("'@"), f[col['Firms paid on plan']])
+        self.assertEqual(f[col['Why now']], 'Filed an SEC 8-K on December 7 reporting a completed acquisition or disposition of assets (Item 2.01).',
                          'the CSV uses a plain hyphen in 8-K')
 
     def test_cell(self):

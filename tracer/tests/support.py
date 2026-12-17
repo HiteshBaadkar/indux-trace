@@ -80,6 +80,7 @@ def settings(base, today=TODAY):
 
 
 for _k in SETTINGS: os.environ.pop(_k, None)          # nothing from the developer's shell leaks in
+os.environ['TRACER_NO_NOTIFY'] = '1'                 # tests never pop a notification on the Mac or post to Slack
 os.environ.update(settings(SESSION / 'session'))
 for _p in (PIPE / 'engine', TRACER):                  # tracer/ first: common, client_run, warn_states...
     if str(_p) not in sys.path: sys.path.insert(0, str(_p))
