@@ -55,6 +55,12 @@
  "_targets": "The job titles the client's sellers usually reach (roles, never people; up to 8). Shown on each account under Who to reach, next to the firms paid on its plan, and in the CSV exports. Default [].",
  "targets": [],
 
+ "_plan": "What the client has with us, shown in its dashboard's Help tab (never a price): sample, pilot or monthly. Default sample.",
+ "plan": "sample",
+
+ "_plan_started": "The day the plan started, YYYY-MM-DD, shown in the Help tab. Default empty (Not started yet).",
+ "plan_started": "",
+
  "_include_unmatched": "true also builds accounts from WARN notices no Form 5500 employer matched (no plan facts, marked unmatched). They always need two reviewers, whatever require_reviews says. Default false.",
  "include_unmatched": false
 }

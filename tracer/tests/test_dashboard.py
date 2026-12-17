@@ -56,7 +56,7 @@ class Dashboard(unittest.TestCase):
         for attr in re.findall(r'\b(?:href|src|action|formaction)\s*=\s*["\']([^"\']*)["\']', outside, re.I):
             if '${' in attr: continue                             # a template filled in by the page's link() (okUrl)
             with self.subTest(attr=attr):
-                self.assertRegex(attr, r'^(https://|[A-Za-z0-9_.-]+\.(svg|png|ico)$)')
+                self.assertRegex(attr, r'^(https://|mailto:([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,})?$|[A-Za-z0-9_.-]+\.(svg|png|ico)$)')
         self.assertNotIn('javascript:', outside.lower())
         self.assertIn('const link=(u,t)=>{const h=okUrl(u);', self.page)
 

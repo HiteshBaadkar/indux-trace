@@ -7,8 +7,13 @@ moved to out/<slug>/preview/) stops the build. Run client_run.py <slug> first.
 Open the file directly and statuses live in that browser (localStorage). Serve it with serve.py and statuses are shared
 by the client's team (GET and POST api/status, stored in the client state DB).
 
-The page (redesigned December 14, 2026): a top bar (logo, client, "Updated", and an account menu when signed in), three
-views (Accounts, Monday digest, Settings).
+The page (redesigned December 14, 2026): a top bar (logo, client, "Updated", and an account menu when signed in), four
+views (Accounts, Monday digest, Settings, Help).
+  - Help (December 17): messages with the Indux team (api/messages; a message shows at once, "Sending", and stays marked
+    "Not sent" with Try again if the server refuses it; a dot on the tab for an unread reply, checked every minute),
+    common questions (FAQ below), the plan (config 'plan', 'plan_started') and who on the team has a login (api/team).
+    Every account has Report a problem, which opens the message box about that account. Opened as a file, the Help tab
+    shows the support email instead of the message box.
   - Accounts: the week in numbers, a toolbar (search, a Signals filter with counts, New this week, sort, CSV), the ranked
     list, and the account's detail: a sticky pane on wide screens, a full-screen sheet with a Back button on phones.
     Up and Down move the selection; Escape closes the sheet and any open menu.
@@ -31,9 +36,9 @@ Works with the older accounts.json too (before December 11, 2026), where the new
 Timeline dates: an NJ or PA notice (date_is 'effective') shows its published month ('notice posted November 2026'), never
 its stored layoff day; an effective date the engine replaced or dropped also shows what the state lists.
 """
-import sys, json, re, html, base64, hashlib
+import sys, json, re, html, base64, hashlib, datetime
 from html.parser import HTMLParser
-from common import ROOT, OUT, PRODUCT_NAME, STATUSES, SIGNAL_TYPES, load_client, ConfigError
+from common import ROOT, OUT, PRODUCT_NAME, STATUSES, SIGNAL_TYPES, PLANS, SUPPORT_EMAIL, load_client, ConfigError
 
 BRAND = ROOT.parent / 'brand'
 
@@ -127,7 +132,41 @@ ICONS = {
     '__I_OUT__': '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 13.25h-3a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1h3M10.25 11l3-3-3-3M13.25 8h-7"/></svg>',
     '__I_GEAR__': '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h6.25M12.75 4.5h.75M2.5 11.5h.75M7.25 11.5h6.25"/><circle cx="10.75" cy="4.5" r="1.75"/><circle cx="5.25" cy="11.5" r="1.75"/></svg>',
     '__I_CHECK__': '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>',
+    '__I_SEND__': '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 8h7.5M13.25 8 2.75 2.75l2.5 5.25-2.5 5.25L13.25 8Z"/></svg>',
+    '__I_HELP__': '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path d="M6.35 6.4a1.75 1.75 0 1 1 2.4 1.62c-.48.2-.75.6-.75 1.1v.38M8 11.4v.1"/></svg>',
+    '__I_FLAG__': '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 13.75V2.75M3.5 3.25h8l-1.75 3 1.75 3h-8"/></svg>',
 }
+
+# the Help tab's common questions: plain words, no dashes, 'we' (never a person). {checks} is filled per client.
+FAQ = [
+    ('Where do these accounts come from?',
+     'From public records: state WARN layoff notices, SEC 8-K filings, Form 5500 health plan filings with the Department of Labor, '
+     'and trade news. Every fact on an account links to its source, so you can open it yourself.'),
+    ('Who checks the facts?', '{checks} An account reaches your list only when every fact behind it has passed.'),
+    ('What does "Needs check" mean?',
+     'A fact we could not fully confirm, for example a match by name only, or a date the state\'s own table disagrees on. '
+     'The note on the account says what to look at before you call.'),
+    ('How is the score worked out?',
+     'Signal counts for 45%: how strong the event is and how soon it lands. Scale counts for 35%: how many people it affects. '
+     'Fit counts for 20%: how close the company is to your best customers. Settings shows the full breakdown.'),
+    ('Why do you show roles and firms, not names?',
+     'We never collect or sell personal contact details. Each account names the roles that usually decide and the firms paid '
+     'on its plan. Find the people in your own contacts tool or CRM.'),
+    ('How do I get these accounts into my CRM?',
+     'Use Export CSV on the Accounts tab. The file has every account shown, with the reason to call, the sources, the firms and '
+     'your target roles, and it imports into HubSpot, Salesforce and most other CRMs.'),
+    ('When do new accounts arrive?',
+     'Every Monday. Accounts that are new to you are marked New, and accounts with a fresh signal are marked New signal. The '
+     'Monday digest tab sums up the week.'),
+    ('What do the statuses do?',
+     'They are shared with everyone on your team. Meeting and Won teach the ranking which companies to put higher next week. '
+     'Won and Not a fit take an account off your list until a newer signal brings it back.'),
+    ('Something on an account is wrong. What happens?',
+     'Open the account and choose Report a problem, or write to us here. We recheck the fact against its source, fix it, and '
+     'tell you here what changed.'),
+    ('Who can see this dashboard?',
+     'Only the people on your team with a login. Your statuses and messages stay between your team and ours.'),
+]
 
 HTML = r'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="__CSP__">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -399,6 +438,58 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
  .facts>div{padding:11px 12px 12px}
 }
 .dg-sc{display:none;flex:none;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;padding:2px 8px;border-radius:8px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+/* ---- help: messages, questions, plan and team (December 17, 2026) ---- */
+.tabs .sm{display:none}.tabs-in{overflow-x:auto;scrollbar-width:none}.tabs-in::-webkit-scrollbar{display:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.chat{padding:0;overflow:hidden}
+.thread{display:flex;flex-direction:column;gap:12px;max-height:min(60vh,520px);overflow-y:auto;overscroll-behavior:contain;padding:22px 24px;background:var(--sunk);border-bottom:1px solid var(--line)}
+.thread .empty-t{margin:auto;max-width:44ch;text-align:center;color:var(--ink-3);font-size:14px;padding:18px 0}
+.mb{max-width:min(78%,560px);padding:11px 14px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-1);transform-origin:bottom left}
+.mb.me{align-self:flex-end;background:var(--ink);color:var(--surface);border-color:transparent;transform-origin:bottom right;border-bottom-right-radius:5px}
+.mb.them{align-self:flex-start;border-bottom-left-radius:5px}
+.mb-h{display:flex;gap:10px;align-items:baseline;justify-content:space-between;font-size:12.5px;margin-bottom:3px}
+.mb-h b{font-weight:650}.mb-h time{opacity:.7;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mb p{margin:0;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.mb .mb-a{display:inline-flex;gap:6px;align-items:center;margin:2px 0 6px;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:7px;background:var(--accent-soft);color:var(--accent-ink)}
+.mb.me .mb-a{background:rgb(255 255 255/.14);color:inherit}
+.mb.sending{opacity:.72}.mb .mb-s{display:block;margin-top:6px;font-size:12px;opacity:.8}
+.mb.failed{background:var(--bad-soft);color:var(--bad);border-color:color-mix(in oklab,var(--bad) 30%,transparent)}
+.mb.failed .linkbtn{min-height:32px;color:inherit;padding:0}
+.mb.in{animation:mb-in .28s var(--ease)}
+@keyframes mb-in{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+.compose{padding:18px 24px 20px}
+.kinds{border:0;margin:0 0 14px;padding:0}.kinds legend{padding:0;margin-bottom:8px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);font-size:14px;font-weight:500;cursor:pointer;background:var(--surface);transition:background-color .15s,border-color .15s,color .15s}
+.chips label:hover{background:var(--hover)}.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips label:has(input:checked){background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:600}
+.chips label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.fld.wide{max-width:none}.fld textarea{width:100%;min-height:104px;resize:vertical;font:inherit;line-height:1.5;padding:11px 13px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink)}
+.fld select{width:100%;min-height:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface)}
+.compose-f{display:flex;align-items:center;justify-content:space-between;gap:12px}.cc{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.offline{margin:0;padding:18px 24px;color:var(--ink-2);font-size:14px}
+.faq details{border-top:1px solid var(--line)}.faq details:first-child{border-top:0}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:12px 24px;cursor:pointer;list-style:none;font-weight:600;font-size:15px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:8px;height:8px;border-right:1.6px solid var(--ink-3);border-bottom:1.6px solid var(--ink-3);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s var(--ease)}
+.faq details[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.faq summary:hover{background:var(--hover)}.faq summary:focus-visible{outline-offset:-3px}
+.faq details p{margin:0;padding:0 24px 18px;color:var(--ink-2);font-size:14.5px;max-width:68ch}
+.faq details[open] p{animation:faq-in .22s var(--ease)}
+@keyframes faq-in{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.sub-h{margin:20px 0 8px;font-size:14px;font-weight:650}
+.team{list-style:none;margin:0;padding:0;display:grid;gap:2px}.team li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.team li:first-child{border-top:0}.team span{color:var(--ink-3);overflow-wrap:anywhere;text-align:right}.team .muted{color:var(--ink-3)}
+.mailto{margin:16px 0 0!important;font-size:13.5px!important;color:var(--ink-3)!important}.mailto a{color:var(--accent-ink);font-weight:600}
+.report{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-3)}
+/* pulse to confirm: a saved status rings once */
+.pulse{animation:pulse .65s var(--ease)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 10px color-mix(in oklab,var(--accent) 0%,transparent)}}
+/* the Copy play icon turns into a check with a blurred crossfade */
+.ix{position:relative;display:inline-grid;width:16px;height:16px}.ix .i{grid-area:1/1;transition:opacity .2s var(--ease),filter .2s var(--ease),transform .2s var(--ease)}
+.ix .ck{opacity:0;filter:blur(3px);transform:scale(.6)}.done .ix .cp{opacity:0;filter:blur(3px);transform:scale(.6)}.done .ix .ck{opacity:1;filter:none;transform:none}
+@media (max-width:640px){.tabs .lg{display:none}.tabs .sm{display:inline}.tabs button{padding:0 10px}
+ .thread{padding:16px;max-height:55vh}.mb{max-width:88%}.compose{padding:16px}.faq summary{padding:12px 16px}.faq details p{padding:0 16px 16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style></head><body>
 <header class="bar" data-bg><div class="wrap bar-in">
@@ -408,6 +499,7 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
    <button type="button" class="acct-b" id="acct-b" aria-haspopup="menu" aria-expanded="false" aria-controls="acct-m"><span class="av" id="av" aria-hidden="true"></span><span class="acct-n" id="acct-n"></span>__I_CHEV__</button>
    <div class="menu" id="acct-m" role="menu" aria-label="Account" hidden>
     <div class="menu-h"><b id="m-n"></b><span id="m-e"></span></div>
+    <button type="button" role="menuitem" id="m-help">__I_HELP__Help and support</button>
     <button type="button" role="menuitem" id="m-set">__I_GEAR__Settings</button>
     <button type="button" role="menuitem" id="m-out">__I_OUT__Sign out</button>
    </div>
@@ -416,8 +508,9 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
 </div></header>
 <nav class="tabs" aria-label="__PRODUCT_NAME__ dashboard" data-bg><div class="wrap tabs-in">
  <button type="button" data-v="acc" aria-current="page">Accounts<span class="tab-n" id="tab-n" hidden></span></button>
- <button type="button" data-v="dig">Monday digest</button>
+ <button type="button" data-v="dig"><span class="lg">Monday digest</span><span class="sm">Digest</span></button>
  <button type="button" data-v="set">Settings</button>
+ <button type="button" data-v="help">Help<span class="dot" id="help-dot" hidden><span class="vh">: new reply</span></span></button>
 </div></nav>
 <main class="wrap" id="main">
 <div class="banner" id="banner" role="note" hidden data-bg></div>
@@ -469,6 +562,28 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
   <div class="card sg-b"><p id="smode"></p><ul class="stl">__STATUS_LIST__</ul><p>__SUPPRESS__</p>
    <div class="byf" id="byf" hidden><label class="fld" for="by"><span>Your name or initials</span></label><p>Shown to your team next to a status you set.</p><div class="fld"><input id="by" type="text" maxlength="40" autocomplete="off"></div></div></div></section>
 </div></section>
+<section class="view" id="v-help" aria-labelledby="help-h" hidden><div class="set">
+ <div class="page-h"><p class="eyebrow">__CLIENT__</p><h1 id="help-h">Help</h1><p>Ask us anything, tell us when an account looks wrong, or read how __PRODUCT_NAME__ works.</p></div>
+ <section class="sg" aria-labelledby="hm-h"><div class="sg-h"><h2 id="hm-h">Message us</h2><p>Questions, a fact that looks wrong, a login for a colleague. The Indux Studio team answers here.</p></div>
+  <div class="card sg-b chat">
+   <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Messages with Indux Studio"></div>
+   <form class="compose" id="compose" novalidate>
+    <fieldset class="kinds"><legend>What is it about?</legend><div class="chips" id="kinds"></div></fieldset>
+    <div class="fld acc-pick" id="acc-pick" hidden><label for="m-acc">Which account?</label><select id="m-acc"></select></div>
+    <div class="fld wide"><label for="m-body">Your message</label><textarea id="m-body" rows="4" maxlength="2000" placeholder="Write your message"></textarea></div>
+    <p class="msg" id="m-err" role="alert"></p>
+    <div class="compose-f"><span class="cc" id="m-cc"></span><button type="submit" class="btn" id="m-go">__I_SEND__Send</button></div>
+   </form>
+   <p class="offline" id="m-off" hidden></p>
+  </div></section>
+ <section class="sg" aria-labelledby="hf-h"><div class="sg-h"><h2 id="hf-h">Common questions</h2><p>How the accounts are found, checked and ranked.</p></div>
+  <div class="card faq">__FAQ__</div></section>
+ <section class="sg" aria-labelledby="hp-h"><div class="sg-h"><h2 id="hp-h">Your plan and team</h2><p>What you have with us, and who can open this dashboard.</p></div>
+  <div class="card sg-b"><dl class="who"><div><dt>Plan</dt><dd>__PLAN__</dd></div><div><dt>Started</dt><dd>__PLAN_START__</dd></div></dl>
+   <h3 class="sub-h">People with a login</h3><ul class="team" id="team"><li class="muted">Shown when you are signed in.</li></ul>
+   <div class="sg-foot"><div><b>Add a colleague</b><p>We set up their sign-in and send it to them directly.</p></div><button type="button" class="btn ghost" id="add-col">Ask for a login</button></div>
+   <p class="mailto">Prefer email? Write to <a href="mailto:__EMAIL__">__EMAIL__</a>.</p></div></section>
+</div></section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -488,7 +603,7 @@ const noticeOf=e=>monthOnly(e)?esc(e.notice||'notice date not published'):fd(e.d
 const listed=e=>{const p=e.detail&&e.detail.effective_as_published;return p&&String(p).slice(0,10)!==String(e.effective||'').slice(0,10)?' · the state lists '+fd(String(p))+' for this site':''};
 const arr=v=>Array.isArray(v)?v:[];
 const $=id=>document.getElementById(id);
-const IC={arrow:'__I_ARROW__',ext:'__I_EXT__',copy:'__I_COPY__',back:'__I_BACK__',alert:'__I_ALERT__',check:'__I_CHECK__'};
+const IC={arrow:'__I_ARROW__',ext:'__I_EXT__',copy:'__I_COPY__',back:'__I_BACK__',alert:'__I_ALERT__',check:'__I_CHECK__',flag:'__I_FLAG__'};
 const nb=s=>String(s).replace(/\b8-K/g,'8\u2011K');
 const plural=(n,w,ws)=>`${num(n)} ${+n===1?w:(ws||w+'s')}`;
 const LBL={warn_layoff:'WARN layoff',warn_closure:'WARN closure',sec_restructuring:'SEC restructuring',sec_bankruptcy:'SEC bankruptcy',sec_acquisition:'SEC acquisition',news_layoff:'News: layoffs',news_closure:'News: closure',news_bankruptcy:'News: bankruptcy',news_acquisition:'News: deal',news_funding:'News: funding',news_leadership:'News: leadership',plan_shrink:'Plan shrank',plan_growth:'Plan grew'};
@@ -598,11 +713,14 @@ function det(a){const el=$('det');
  ${whoTo(a)}
  <section class="dsec"><h3>Timeline</h3><ol class="tl">${a.events.map(e=>`<li><div class="d">${noticeOf(e)}${e.effective?' · effective '+fd(e.effective):''}${listed(e)}</div><div class="t">${link(e.url,e.title)}${okUrl(e.url)?IC.ext:''}</div><div class="s">${esc(e.source)}${e.confidence?' · '+esc(e.confidence):''}</div></li>`).join('')}</ol></section>
  ${a.fit_reasons.length?`<section class="dsec"><h3>Why it fits you</h3><ul class="fit">${a.fit_reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></section>`:''}
- <section class="dsec play"><div class="play-h"><h3>Play</h3><button type="button" class="btn quiet" id="cp">${IC.copy}Copy play</button></div><p class="play-b">${esc(play(a))}</p></section>
- ${a.first_seen?`<p class="d-foot">First delivered ${fd(a.first_seen)}</p>`:''}</div>`;
+ <section class="dsec play"><div class="play-h"><h3>Play</h3><button type="button" class="btn quiet" id="cp"><span class="ix">${IC.copy.replace('class="i"','class="i cp"')}${IC.check.replace('class="i"','class="i ck"')}</span><span id="cp-t">Copy play</span></button></div><p class="play-b">${esc(play(a))}</p></section>
+ ${a.first_seen?`<p class="d-foot">First delivered ${fd(a.first_seen)}</p>`:''}
+ ${served?`<div class="report"><span>Something look wrong here?</span><button type="button" class="linkbtn" id="rep">${IC.flag}Report a problem</button></div>`:''}</div>`;
  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setStatus(a,b.dataset.s));
  $('back').onclick=()=>closeSheet();
- $('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(play(a)).then(()=>toast('Play copied.')).catch(()=>toast('Could not copy. Select the play and copy it by hand.',true))};
+ $('cp').onclick=()=>{const b=$('cp');if(!navigator.clipboard){toast('Could not copy. Select the play and copy it by hand.',true);return}
+  navigator.clipboard.writeText(play(a)).then(()=>{b.classList.add('done');$('cp-t').textContent='Copied';toast('Play copied.');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('done');const t=$('cp-t');if(t)t.textContent='Copy play'},1600)}).catch(()=>toast('Could not copy. Select the play and copy it by hand.',true))};
+ const rp=$('rep');if(rp)rp.onclick=()=>{if(sheet)closeSheet();report(a)};
  if(sheet)el.setAttribute('aria-labelledby','det-h');}
 const BG=()=>document.querySelectorAll('[data-bg]');
 function openSheet(){if(!mq.matches||sel<0)return;const el=$('det');sheet=true;$('rows').classList.add('picked');el.classList.add('open');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','det-h');
@@ -624,10 +742,13 @@ async function setStatus(a,s){if(!valid(s)||stOf(a)===s)return;const prev=ST[a.e
  if(mode==='team'){try{const r=await fetch('api/status',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({ein:a.ein,name:String(a.name||'').slice(0,200),status:s,by:ME?undefined:(me||undefined)})});
    if(!r.ok){if(ME&&r.status===401){undo('Not saved: you are signed out. Taking you to the sign-in page.');signInAgain();return}
     undo(r.status===401||r.status===403?(ME?'Not saved: your sign-in has expired. Sign in again, then retry.':'Not saved: your sign-in has expired. Open your dashboard link again, then retry.'):'Not saved: the server refused the change, so it was undone. Try again, or tell us if it keeps happening.');return}
-   const j=await r.json();if(j&&j.at&&ST[a.ein])ST[a.ein].at=j.at;if(j&&j.by&&ST[a.ein])ST[a.ein].by=String(j.by).slice(0,60);paint(a);toast('Saved for your team.')}
+   const j=await r.json();if(j&&j.at&&ST[a.ein])ST[a.ein].at=j.at;if(j&&j.by&&ST[a.ein])ST[a.ein].by=String(j.by).slice(0,60);paint(a);toast('Saved for your team.');pulseStatus(a)}
   catch(e){undo('Not saved: the change could not reach the server, so it was undone. Check your connection and try again.')}}
- else{if(writeLocal())toast('Saved in this browser.');else undo('Not saved: this browser is blocking storage, so the change was undone.')}
+ else{if(writeLocal()){toast('Saved in this browser.');pulseStatus(a)}else undo('Not saved: this browser is blocking storage, so the change was undone.')}
  if(!$('v-dig').hidden)renderDigest()}
+
+function pulse(el){if(!el)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');clearTimeout(el._p);el._p=setTimeout(()=>el.classList.remove('pulse'),700)}
+function pulseStatus(a){if(sel===a.i)pulse($('det').querySelector('[data-s][aria-pressed="true"]'))}
 
 /* ---- toolbar ---- */
 function syncFilters(){$('new-t').setAttribute('aria-pressed',fNew);const c=$('sig-c');c.hidden=!fT.size;c.textContent=fT.size;$('sig-l').querySelectorAll('input').forEach(x=>x.checked=fT.has(x.value))}
@@ -665,7 +786,7 @@ $('csv').onclick=()=>{
 
 /* ---- views ---- */
 function show(v){document.querySelectorAll('.tabs [data-v]').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='v-'+v);closePops(false);if(sheet)closeSheet();if(v==='dig')renderDigest();scrollTo(0,0)}
+ document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='v-'+v);closePops(false);if(sheet)closeSheet();if(v==='dig')renderDigest();if(v==='help')renderHelp();scrollTo(0,0)}
 document.querySelectorAll('.tabs [data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 function openAccount(i){show('acc');if(!VIS.find(a=>a.i===i))clearAll();select(i,{focus:true,scroll:true});openSheet()}
 
@@ -700,6 +821,7 @@ function showAccount(){const nm=ME.name||ME.email;$('acct').hidden=false;$('av')
  $('s-acct').hidden=false;$('me-n').textContent=ME.name||'Not set';$('me-e').textContent=ME.email;$('pw-u').value=ME.email;smode()}
 $('acct-b').onclick=()=>setPop($('acct-b'),$('acct-m'),$('acct-m').hidden);
 $('m-set').onclick=()=>{closePops(false);show('set');$('sa-h').scrollIntoView({block:'start'})};
+$('m-help').onclick=()=>{closePops(false);show('help')};
 async function signOut(){try{const r=await fetch('/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',Accept:'application/json'},body:'{}'});
   if(r.ok||r.redirected){let next='/login?out=1';if((r.headers.get('content-type')||'').includes('application/json')){const j=await r.json().catch(()=>null);if(j&&typeof j.next==='string'&&/^\/[^/\\]/.test(j.next))next=j.next}
    else if(r.redirected){try{const u=new URL(r.url);if(u.origin===location.origin)next=u.pathname+u.search}catch(e){}}location.assign(next);return}}catch(e){}
@@ -718,6 +840,59 @@ $('pwf').addEventListener('submit',async e=>{e.preventDefault();if(!ME)return;co
  catch(err){pwMsg('Not changed: the request could not reach the server. Check your connection and try again.')}
  go.disabled=false;go.textContent='Update password'});
 
+/* ---- help: messages with the Indux team (served only), common questions, plan and team ----
+   A message shows at once and says "Sending"; if the server refuses it, it stays in the thread marked "Not sent" with
+   Try again, and the text goes back into the box. Team replies are signed "Indux Studio", never a person. */
+const KN={question:'A question',account:'An account looks wrong',login:'Add a colleague',change:'Change what we watch',billing:'Plan or billing'};
+let MSG=[],kind='question',tmpN=0,EMAIL=C.support_email||'';
+const stamp=s=>{const d=new Date(s);if(isNaN(d))return'';const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ return d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+t};
+function bubble(m){const st=m.failed?' failed':m.pending?' sending':'';
+ return`<div class="mb ${m.from_team?'them':'me'}${st}${m.fresh?' in':''}"><div class="mb-h"><b>${m.from_team?'Indux Studio':esc(m.by||'You')}</b><time datetime="${esc(m.at||'')}">${m.pending||m.failed?'':esc(stamp(m.at))}</time></div>
+ ${m.account?`<span class="mb-a">${IC.flag}${esc(m.account)}</span>`:''}<p>${esc(m.body)}</p>${m.pending?'<span class="mb-s">Sending</span>':''}
+ ${m.failed?`<span class="mb-s">Not sent. <button type="button" class="linkbtn" data-retry="${esc(m.id)}">Try again</button></span>`:''}</div>`}
+function renderThread(){const T=$('thread');
+ T.innerHTML=MSG.length?MSG.map(bubble).join(''):'<p class="empty-t">No messages yet. Ask us anything: a question about an account, a login for a colleague, or a change to what we watch. We answer here.</p>';
+ MSG.forEach(m=>{delete m.fresh});T.scrollTop=T.scrollHeight}
+const HOLD={account:'What looks wrong? For example, the company was sold, or a date is off.',login:'Their name and work email.',change:'What should we watch, or stop watching?',billing:'Your question about your plan.'};
+function setKind(k){kind=KN[k]?k:'question';$('kinds').querySelectorAll('input').forEach(x=>x.checked=x.value===kind);$('acc-pick').hidden=kind!=='account';$('m-body').placeholder=HOLD[kind]||'Write your message'}
+$('kinds').innerHTML=Object.entries(KN).map(([k,v])=>`<label><input type="radio" name="kind" value="${k}"${k==='question'?' checked':''}>${esc(v)}</label>`).join('');
+$('kinds').addEventListener('change',e=>{if(e.target.name==='kind')setKind(e.target.value)});
+$('m-acc').innerHTML='<option value="">Pick an account</option>'+A.slice().sort((x,y)=>String(x.name).localeCompare(String(y.name))).map(a=>`<option value="${esc(a.ein)}">${esc(a.name)}</option>`).join('');
+function errM(m){const el=$('m-err');el.className='msg'+(m?' err':'');el.innerHTML=m?IC.alert+'<span>'+esc(m)+'</span>':''}
+const cc=()=>{const n=$('m-body').value.length;$('m-cc').textContent=n>1700?`${2000-n} characters left`:''};
+$('m-body').addEventListener('input',()=>{cc();errM('')});
+async function loadMessages(){if(!served)return;
+ try{const r=await fetch('api/messages',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+  if(r.status===401){if(ME)signInAgain();return}
+  if(!r.ok||!(r.headers.get('content-type')||'').includes('application/json'))return;const j=await r.json();if(!j||!Array.isArray(j.messages))return;
+  if(typeof j.email==='string')EMAIL=j.email;
+  MSG=j.messages.concat(MSG.filter(m=>m.pending||m.failed));
+  if(!$('v-help').hidden){renderThread();if(j.unread)markRead()}else $('help-dot').hidden=!j.unread}catch(e){}}
+function markRead(){$('help-dot').hidden=true;fetch('api/messages/read',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',Accept:'application/json'},body:'{}'}).catch(()=>{})}
+async function send(m){m.pending=true;m.failed=false;renderThread();
+ try{const r=await fetch('api/messages',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({kind:m.kind,body:m.body,ein:m.ein||undefined})});
+  const j=(r.headers.get('content-type')||'').includes('application/json')?await r.json().catch(()=>null):null;
+  if(r.ok&&j&&j.message){const k=MSG.indexOf(m);if(k>=0)MSG[k]=Object.assign(j.message,{fresh:true});renderThread();pulse($('thread').lastElementChild);return true}
+  m.pending=false;m.failed=true;renderThread();
+  if(r.status===401&&ME){errM('You are signed out. Taking you to the sign-in page.');signInAgain();return false}
+  errM(j&&typeof j.error==='string'&&j.error.length<300?j.error:'Not sent: the server refused it. Try again.');return false}
+ catch(e){m.pending=false;m.failed=true;renderThread();errM('Not sent: the message could not reach us. Check your connection, then try again.');return false}}
+$('compose').addEventListener('submit',async e=>{e.preventDefault();const body=$('m-body').value.trim(),ein=kind==='account'?$('m-acc').value:'';
+ if(kind==='account'&&!ein){errM('Pick the account the message is about.');$('m-acc').focus();return}
+ if(!body){errM('Write your message first.');$('m-body').focus();return}
+ const a=ein?BY.get(ein):null,m={id:'tmp'+(++tmpN),kind,body,ein,account:a?a.name:null,from_team:false,by:ME?(ME.name||ME.email):'You',at:new Date().toISOString(),fresh:true};
+ MSG.push(m);$('m-body').value='';cc();errM('');
+ if(await send(m)){if(kind!=='question')setKind('question')}else if(!$('m-body').value){$('m-body').value=body;cc()}});
+$('thread').addEventListener('click',e=>{const b=e.target.closest('[data-retry]');if(!b)return;const m=MSG.find(x=>String(x.id)===b.dataset.retry);if(m)send(m)});
+function renderHelp(){if(!served){$('compose').hidden=true;$('thread').hidden=true;const o=$('m-off');o.hidden=false;
+  o.innerHTML='Messages work in your online dashboard.'+(EMAIL?` You can also email us at <a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>.`:'');return}
+ renderThread();if(!$('help-dot').hidden)markRead();loadMessages()}
+function report(a){show('help');setKind('account');$('m-acc').value=a.ein;$('compose').scrollIntoView({block:'center'});$('m-body').focus({preventScroll:true});pulse($('m-body'))}
+$('add-col').onclick=()=>{if(!served){if(EMAIL)location.href='mailto:'+EMAIL;return}setKind('login');$('compose').scrollIntoView({block:'center'});$('m-body').focus({preventScroll:true});pulse($('m-body'))};
+async function loadTeam(){try{const r=await fetch('api/team',{credentials:'same-origin',headers:{Accept:'application/json'}});if(!r.ok)return;const j=await r.json();const T=arr(j&&j.team);
+ $('team').innerHTML=T.length?T.map(u=>`<li><b>${esc(u.name||u.email)}</b><span>${u.name?esc(u.email):''}</span></li>`).join(''):'<li class="muted">No logins yet.</li>'}catch(e){}}
+
 /* ---- header, numbers and footers ---- */
 (function header(){const n=A.length,st=statsHTML(weekStats(A));
  if(D.generated)$('upd').textContent='Updated '+fd(D.generated);
@@ -734,7 +909,8 @@ if(served){fetch('api/status',{credentials:'same-origin',headers:{Accept:'applic
  Object.entries(j).forEach(([k,v])=>{if(v&&valid(v.status))ST[k]={status:v.status,at:String(v.at||''),by:v.by?String(v.by).slice(0,60):null}});
  Object.entries(S).forEach(([k,v])=>{const l=ST[k];if(!l||(v.at&&(!l.at||v.at>l.at)))ST[k]=v});smode();A.forEach(paint)}).catch(()=>{});
  fetch('api/me',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(r=>r.ok&&(r.headers.get('content-type')||'').includes('application/json')?r.json():null).then(j=>{
- if(!j||typeof j!=='object'||typeof j.email!=='string'||!j.email)return;ME={email:j.email.slice(0,254),name:typeof j.name==='string'?j.name.slice(0,80):''};showAccount()}).catch(()=>{})}
+ if(!j||typeof j!=='object'||typeof j.email!=='string'||!j.email)return;ME={email:j.email.slice(0,254),name:typeof j.name==='string'?j.name.slice(0,80):''};showAccount();loadTeam()}).catch(()=>{});
+ loadMessages();setInterval(()=>{if(document.visibilityState==='visible')loadMessages()},60000)}
 </script></body></html>'''
 
 
@@ -772,7 +948,12 @@ def build(slug, preview=False):
     sup = [s for s in STATUSES if s in cfg['suppress']]
     suppress = (f'{" and ".join(sup)} take the account off your list until a newer signal brings it back.' if sup else
                 'Every account stays on your list whatever its status.')
+    faq = ''.join(f'<details><summary>{html.escape(q)}</summary><p>{html.escape(a.replace("{checks}", checks))}</p></details>' for q, a in FAQ)
+    started = cfg.get('plan_started') or ''
+    try: started_txt = datetime.date.fromisoformat(started).strftime('%B %-d, %Y') if started else 'Not started yet'
+    except ValueError: started_txt = 'Not started yet'
     conf = dict(product_name=PRODUCT_NAME, client=cfg['name'], slug=slug, statuses=STATUSES, play=cfg['play'], signal_labels=SIGNAL_TYPES,
+                support_email=SUPPORT_EMAIL,
                 warn=any(t.startswith('warn') for t in cfg['signals']), targets=cfg['targets'],
                 digest=digest_model(digest))
     subs = {
@@ -780,6 +961,8 @@ def build(slug, preview=False):
         '__PRODUCT_NAME__': html.escape(PRODUCT_NAME), '__CLIENT__': html.escape(cfg['name']), '__PRODUCT__': html.escape(cfg.get('product') or ''),
         '__WATCH__': watch, '__STATUS_LIST__': statuses, '__SUPPRESS__': html.escape(suppress), '__REFS_N__': str(refs + learned),
         '__REFS__': html.escape(ref_txt), '__CHECKS__': html.escape(checks), '__RUN__': 'preview' if preview else 'client', **ICONS,
+        '__FAQ__': faq, '__PLAN__': html.escape(PLANS.get(cfg.get('plan'), 'Sample')), '__PLAN_START__': html.escape(started_txt),
+        '__EMAIL__': html.escape(SUPPORT_EMAIL),
     }
     # The page's own policy (it holds when the file is opened directly, too): only its one inline script runs, by hash, so
     # markup that ever slipped past esc() could not run code (no inline event handlers, no javascript: URLs, no new scripts).

@@ -66,8 +66,8 @@ function fillSelect(sel, key) {
 }
 
 /* ---- router ---- */
-const VIEWS = {overview: loadOverview, review: initReview, clients: loadClients, statuses: loadStatuses, runs: loadRuns};
-const TITLES = {overview: 'Overview', review: 'Review', clients: 'Clients', statuses: 'Statuses', runs: 'Runs'};
+const VIEWS = {overview: loadOverview, review: initReview, support: loadSupport, clients: loadClients, statuses: loadStatuses, runs: loadRuns};
+const TITLES = {overview: 'Overview', review: 'Review', support: 'Support', clients: 'Clients', statuses: 'Statuses', runs: 'Runs'};
 const BASE_TITLE = document.title;
 let first = true;
 function go() {
@@ -518,6 +518,45 @@ $('#rn-stop').addEventListener('click', async () => {
   try { await api('jobs/stop', {method: 'POST', body: {id: JOB.id}}); toast('Stopping the job.') } catch (e) { toast(e.message, true) }
 });
 
+/* ---- support: client messages and our replies (signed Indux Studio for the client) ---- */
+let SP = null, SPC = '';
+const when = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) };
+function navBadge(n) { const b = $('#nav-sup'); b.hidden = !n; b.textContent = n || '' }
+async function pollSupport() { try { const d = await api('support'); navBadge(d.unread); return d } catch (e) { return null } }
+async function loadSupport() {
+  SP = await api('support'); navBadge(SP.unread);
+  const L = SP.threads;
+  $('#sp-list').innerHTML = L.length ? L.map(t => `<button type="button" class="sp-item" data-c="${esc(t.client)}" aria-current="${t.client === SPC}">
+    <b>${esc(t.name)}</b><time>${esc(when(t.last.at))}</time>${t.unread ? `<span class="nbadge" aria-label="${t.unread} unread">${t.unread}</span>` : ''}
+    <span>${t.last.from_team ? 'You: ' : ''}${esc(t.last.body)}</span></button>`).join('')
+    : '<p class="muted pad">No messages yet. When a client writes from their dashboard, it shows here.</p>';
+  if (SPC && L.some(t => t.client === SPC)) await openThread(SPC);
+}
+async function openThread(slug) {
+  SPC = slug; $$('#sp-list .sp-item').forEach(b => b.setAttribute('aria-current', b.dataset.c === slug));
+  const d = await api('support?client=' + encodeURIComponent(slug)), K = d.kinds || {};
+  const T = $('#sp-thread');
+  T.innerHTML = d.messages.map(m => `<article class="sp-m${m.from_team ? ' team' : ''}"><header><b>${m.from_team ? 'Indux Studio' : esc(m.by || 'Client')}${m.from_team && m.by ? ` <span class="muted">(${esc(m.by)})</span>` : ''}</b><time>${esc(when(m.at))}</time></header>
+    ${!m.from_team ? `<span class="kind">${esc(K[m.kind] || m.kind)}${m.account ? ': ' + esc(m.account) : ''}</span>` : ''}<p>${esc(m.body)}</p></article>`).join('') || '<p class="muted">No messages.</p>';
+  T.scrollTop = T.scrollHeight;
+  $('#sp-form').hidden = false;
+  const t = SP && SP.threads.find(x => x.client === slug);
+  if (t && t.unread) { await api('support', {method: 'POST', body: {client: slug, action: 'read'}}).catch(() => {}); pollSupport(); t.unread = 0;
+    const b = $(`#sp-list .sp-item[data-c="${CSS.escape(slug)}"] .nbadge`); if (b) b.remove() }
+}
+$('#sp-list').addEventListener('click', e => { const b = e.target.closest('.sp-item'); if (b) openThread(b.dataset.c).catch(err => toast(err.message, true)) });
+$('#sp-reload').addEventListener('click', () => loadSupport().catch(e => toast(e.message, true)));
+$('#sp-open').addEventListener('click', () => { if (SPC) window.open(`out/${encodeURIComponent(SPC)}/dashboard/`, '_blank', 'noopener') });
+$('#sp-form').addEventListener('submit', async e => {
+  e.preventDefault(); const body = $('#sp-body').value.trim(), go = $('#sp-go');
+  if (!SPC || !body) { toast('Write the reply first.', true); return }
+  if (/[\u2012-\u2015\u2E3A\u2E3B]/.test(body)) { toast('No em or en dashes in client messages: use a comma, a colon or "to".', true); return }
+  go.disabled = true;
+  try { await api('support', {method: 'POST', body: {client: SPC, body}}); $('#sp-body').value = ''; toast('Reply sent. The client sees it in their Help tab.'); await loadSupport() }
+  catch (err) { toast(err.message, true) }
+  go.disabled = false;
+});
+
 /* ---- start ---- */
 $('#who-mode').textContent = MODE === 'key' ? 'Indux team' : 'This machine only';
 if (MODE === 'key') {
@@ -533,5 +572,6 @@ if (MODE === 'key') {
 }
 $('#who-day').textContent = 'Today ' + new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
 go();
+pollSupport(); setInterval(() => { if (document.visibilityState === 'visible') pollSupport() }, 60000);
 api('jobs').then(d => { if (d.running) watch(d.running, true) }).catch(() => {});
 })();

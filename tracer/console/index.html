@@ -14,6 +14,7 @@
 <nav aria-label="Console">
  <a href="#overview" data-v="overview">Overview</a>
  <a href="#review" data-v="review">Review</a>
+ <a href="#support" data-v="support">Support <span class="nbadge" id="nav-sup" hidden></span></a>
  <a href="#clients" data-v="clients">Clients</a>
  <a href="#statuses" data-v="statuses">Statuses</a>
  <a href="#runs" data-v="runs">Runs <span class="live" id="nav-live" hidden>running</span></a>
@@ -46,6 +47,21 @@
   <div class="row"><button class="btn" type="button" id="rv-rebuild-btn">Rebuild this client</button><span id="rv-rebuild-status" class="muted" role="status"></span></div>
  </div>
  <div id="rv-items"></div>
+</section>
+
+<section class="view" id="v-support" hidden aria-labelledby="h-support">
+ <div class="head"><h1 id="h-support" tabindex="-1">Support</h1><button class="btn ghost" type="button" id="sp-reload">Reload</button></div>
+ <p class="muted small">Messages from clients' dashboards (their Help tab, and Report a problem on an account). Your reply shows in their Help tab, signed Indux Studio, never your name.</p>
+ <div class="cols sup">
+  <section class="card" aria-labelledby="h-threads"><h2 id="h-threads" class="pad-h">Clients</h2><div id="sp-list" class="sp-list"><p class="muted pad">Loading.</p></div></section>
+  <section class="card pad" aria-labelledby="h-thread"><h2 id="h-thread">Thread</h2>
+   <div id="sp-thread" class="sp-thread" role="log" aria-live="polite"><p class="muted">Pick a client on the left.</p></div>
+   <form id="sp-form" class="sp-form" hidden novalidate>
+    <label class="field" for="sp-body">Reply<textarea id="sp-body" rows="4" maxlength="2000"></textarea><span class="hint">Plain words, no em or en dashes. The client sees it as from Indux Studio.</span></label>
+    <div class="row"><button class="btn" type="submit" id="sp-go">Send reply</button><button class="btn ghost" type="button" id="sp-open">Open their dashboard</button></div>
+   </form>
+  </section>
+ </div>
 </section>
 
 <section class="view" id="v-clients" hidden aria-labelledby="h-clients">

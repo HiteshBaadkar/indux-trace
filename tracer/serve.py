@@ -20,6 +20,10 @@ Sign-in (December 14, 2026): the main way in. Logins are made with users.py (tra
   /<slug>/api/me       GET {email, name, client_name, slug} for a signed-in login; 401 otherwise (key links, no keys)
   /<slug>/api/password POST {current, new}: 200 {ok}, 422 {error: a plain sentence}, 401. New: 12 characters or more, not
                        the email, not the current one. The person's other sessions end.
+  /<slug>/api/messages GET {messages, unread, kinds, email}: this client's support thread (messages.py); team replies are
+                       signed "Indux Studio", never a person. POST {kind, body, ein?}: one message (2,000 characters at most,
+                       20 an hour; 'account' needs an account on the client's list). POST api/messages/read: the team's seen.
+  /<slug>/api/team     GET {team: [{name, email}]}: the client's own active logins, for its Help tab
   /                    your dashboard when signed in, else the sign-in page
   Once users.json exists (or any client key is set), /<slug>/ without a session redirects to /login?next=/<slug>/ (API and
   other files: 401); a login opens only its own client's dashboard and API (any other slug: 404). A status set while
@@ -63,6 +67,8 @@ script are in console/; serve.py inlines them into one page (the script allowed 
   server's Monday run and daily news fetch take (deploy/systemd), so it never runs alongside them. Each step runs in its own process group: Stop, a step
   timeout and stopping serve.py end the step and every process it started (run_week.py's own steps too). Logs and the
   run history (jobs.jsonl) are in OUT/logs/console/.
+  Support (December 17, 2026): GET api/support (every client's thread, unread counts) and api/support?client=; POST
+  api/support {client, body} (a reply the client sees as from Indux Studio; no em or en dashes) or {client, action: 'read'}.
   API (JSON, under /console/): GET api/overview, api/review?client=&reviewer=, api/clients, api/statuses?client=, api/jobs,
   api/jobs/<id>?since=<byte offset>; POST api/review, api/clients, api/jobs, api/jobs/stop, and
   api/statuses/import?client=&name=&by=&dry=1|0&sha= with the CSV as a text/csv body.
@@ -73,7 +79,7 @@ import argparse, base64, contextlib, csv, datetime, hashlib, hmac, html, http.se
 import sqlite3, subprocess, sys, tempfile, threading, time, urllib.parse
 from pathlib import Path
 from common import ROOT, OUT, STATUSES, STATE_DB, state
-import common, dashboard, feedback, review, run_week, users
+import common, dashboard, feedback, messages, review, run_week, users
 
 try: import fcntl                     # the job lock file; Unix only (elsewhere the lock inside this server still holds)
 except ImportError: fcntl = None
@@ -81,6 +87,7 @@ except ImportError: fcntl = None
 SLUG = re.compile(r'[a-z0-9][a-z0-9_-]{0,63}')
 EIN = re.compile(r'\d{9}|warn:[A-Z0-9][A-Z0-9 ]{0,199}')   # a Form 5500 EIN, or 'warn:<NORMALISED FILER NAME>' (an unmatched notice)
 MAX_BODY = 4096
+MAX_MESSAGE = 16 * 1024                   # a support message: up to 2,000 characters, any script
 LOCAL_HOSTS = {'127.0.0.1', 'localhost', '::1'}
 TYPES = {'.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
          '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.csv': 'text/csv; charset=utf-8', '.txt': 'text/plain; charset=utf-8'}
@@ -178,6 +185,13 @@ def latest_statuses(slug):
     for ein, st, by, at in rows:
         if ein and st in STATUSES: out[ein] = dict(status=st, by=by, at=at)
     return out
+
+
+def account_name(slug, ein):
+    """the account's name as the client's dashboard shows it, for a message about it"""
+    try: data = json.loads((OUT / slug / 'accounts.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError): return None
+    return next((str(a.get('name') or '')[:200] for a in data.get('accounts') or [] if str(a.get('ein')) == ein), None)
 
 
 def known_eins(slug):
@@ -1146,6 +1160,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             try: client_name = common.load_client(slug)['name']
             except common.ConfigError: client_name = slug
             return self.api(200, {'email': who['email'], 'name': who.get('name') or '', 'client_name': client_name, 'slug': slug})
+        if rest == 'api/messages':                           # the Help tab: this client's thread with the Indux team
+            return self.api(200, dict(messages=messages.thread(slug), unread=messages.unread(slug, 'client'),
+                                      kinds=messages.KINDS, email=common.SUPPORT_EMAIL))
+        if rest == 'api/team':                               # the Help tab: who on this client's team has a login
+            try: rows, _ = users.list_users(slug)
+            except users.UserError: rows = []
+            return self.api(200, {'team': [{'name': u.get('name') or '', 'email': u.get('email') or ''} for u in rows if not u.get('disabled')]})
         if rest.startswith('api/'):
             return self.api(404, {'error': 'not found'})
         base = (OUT / slug / 'dashboard').resolve()
@@ -1165,9 +1186,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         r = self.route()
         if not r: return
         slug, rest, _, who = r
-        if rest not in ('api/status', 'api/password'): return self.api(405 if not rest.startswith('api/') else 404, {'error': 'not allowed'})
+        if rest not in ('api/status', 'api/password', 'api/messages', 'api/messages/read'):
+            return self.api(405 if not rest.startswith('api/') else 404, {'error': 'not allowed'})
         if self.same_site_post(): return self.api(403, {'error': 'cross-site request'})   # Origin and Sec-Fetch-Site, as every POST
         if rest == 'api/password': return self.password_post(who)
+        if rest == 'api/messages': return self.message_post(slug, who)
+        if rest == 'api/messages/read': return self.api(200, {'ok': True, 'seen': messages.mark_seen(slug, 'client')})
         return self.status_post(slug, 'dashboard', who if isinstance(who, dict) else None)
 
     def read_json_body(self, limit=MAX_BODY):
@@ -1183,6 +1207,31 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError): self.api(400, {'error': 'not JSON'}); return None, True
         if not isinstance(body, dict): self.api(400, {'error': 'send a JSON object'}); return None, True
         return body, None
+
+    def message_post(self, slug, who):
+        """POST /<slug>/api/messages {kind, body, ein?}: one message from the client's team to ours (messages.py).
+        Signed in, 'by' is the person's name (else email); through a key link it is 'Your team'."""
+        body, sent = self.read_json_body(MAX_MESSAGE)
+        if sent: return
+        kind, text, ein = body.get('kind'), body.get('body'), body.get('ein')
+        if kind not in messages.KINDS: return self.api(422, {'error': 'Pick what the message is about.'})
+        if not isinstance(text, str) or not text.strip(): return self.api(422, {'error': 'Write your message first.'})
+        text = text.replace('\r\n', '\n').strip()
+        if len(text) > messages.BODY_MAX: return self.api(422, {'error': f'Keep it under {messages.BODY_MAX:,} characters.'})
+        account = None
+        if ein not in (None, ''):
+            if not isinstance(ein, str) or not EIN.fullmatch(ein) or ein not in known_eins(slug):
+                return self.api(422, {'error': 'That account is not on your list.'})
+            account = account_name(slug, ein)
+        elif kind == 'account': return self.api(422, {'error': 'Pick the account the message is about.'})
+        if messages.recent(slug) >= messages.RATE:
+            return self.api(429, {'error': 'That is a lot of messages in an hour. Please wait a little, or email us.'})
+        by = (who.get('name') or who['email']) if isinstance(who, dict) else 'Your team'
+        try: m = messages.add(slug, kind, text, by, False, ein=ein or None, account=account)
+        except sqlite3.Error:
+            return self.api(500, {'error': 'Could not send. Please try again.'})
+        self.log_message('support message from client %s (%s)', slug, kind)
+        return self.api(200, {'ok': True, 'message': m})
 
     def password_post(self, who):
         """POST /<slug>/api/password {current, new}: the signed-in person's own new password; their other sessions end"""
@@ -1527,6 +1576,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if api == 'statuses':
             if not is_client(q('client')): return self.api(422, {'error': 'Pick a client.'})
             return self.api(200, status_list(q('client')))
+        if api == 'support':                                 # the Support page: every client's thread, or one
+            if q('client'):
+                if not is_client(q('client')): return self.api(422, {'error': 'Pick a client.'})
+                return self.api(200, dict(client=q('client'), messages=messages.thread(q('client'), for_client=False), kinds=messages.KINDS))
+            names = {c['slug']: ((c.get('cfg') or {}).get('name') or c['slug']) for c in list_clients()['clients']}
+            rows = [dict(r, name=names.get(r['client'], r['client'])) for r in messages.inbox()]
+            return self.api(200, dict(threads=rows, unread=sum(r['unread'] for r in rows), kinds=messages.KINDS))
         if api == 'jobs': return self.api(200, dict(running=JOBS.running(), recent=JOBS.history(10)))
         m = re.fullmatch(r'jobs/([^/]+)', api)
         if m and JOB_ID.fullmatch(m.group(1)):
@@ -1582,6 +1638,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.api(*save_client(body.get('mode'), body.get('slug'), body.get('fields'), body.get('sha')))
         if rest == 'api/jobs': return self.post_job(body)
         if rest == 'api/users': return self.post_users(body)
+        if rest == 'api/support': return self.post_support(body)
         if rest == 'api/jobs/stop':
             jid = body.get('id')
             if not isinstance(jid, str) or not JOB_ID.fullmatch(jid): return self.api(422, {'error': 'bad job id'})
@@ -1604,6 +1661,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
         q = review_queue(slug, who.strip())
         return self.api(200, dict(ok=True, key=key, mine=next((i['mine'] for i in q['items'] if i['key'] == key), None),
                                   done=q['done'], total=q['total']))
+
+    def post_support(self, b):
+        """{client, body}: the team's reply, which marks the client's messages seen; {client, action: 'read'}: seen only"""
+        slug = b.get('client')
+        if not is_client(slug): return self.api(422, {'error': 'Pick a client.'})
+        if b.get('action') == 'read': return self.api(200, {'ok': True, 'seen': messages.mark_seen(slug, 'team')})
+        text = b.get('body')
+        if not isinstance(text, str) or not text.strip(): return self.api(422, {'error': 'Write the reply first.'})
+        text = text.replace('\r\n', '\n').strip()
+        if len(text) > messages.BODY_MAX: return self.api(422, {'error': f'Keep it under {messages.BODY_MAX:,} characters.'})
+        if any(ch in text for ch in common.DASHES): return self.api(422, {'error': 'No em or en dashes in client messages: use a comma, a colon or "to".'})
+        _, u = self.session()
+        by = (u.get('name') or u['email']) if u else 'Indux team'
+        try:
+            m = messages.add(slug, 'question', text, by, True)
+            messages.mark_seen(slug, 'team')
+        except sqlite3.Error: return self.api(500, {'error': 'Could not save the reply.'})
+        return self.api(200, {'ok': True, 'message': m})
 
     def signin_url(self):
         """the sign-in address as the team reaches this server: https://<name>/login behind the proxy"""

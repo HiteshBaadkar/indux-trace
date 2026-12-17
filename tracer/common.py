@@ -65,9 +65,13 @@ CREATE TABLE IF NOT EXISTS session(id TEXT PRIMARY KEY, email TEXT, created TEXT
 CREATE INDEX IF NOT EXISTS session_email ON session(email);
 CREATE TABLE IF NOT EXISTS login_fail(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, ip TEXT, at REAL);
 CREATE INDEX IF NOT EXISTS login_fail_at ON login_fail(at);
+CREATE TABLE IF NOT EXISTS message(id INTEGER PRIMARY KEY AUTOINCREMENT, client TEXT, kind TEXT, ein TEXT, account TEXT, body TEXT,
+  from_team INTEGER, by TEXT, at TEXT, seen TEXT);
+CREATE INDEX IF NOT EXISTS message_client ON message(client, id);
 '''
 # session: client sign-ins (users.py, serve.py). id is the SHA-256 of the cookie's session id, never the id itself.
 # login_fail: failed sign-ins for the lockout (users.locked), kept a day.
+# message: support messages between a client's team and ours (messages.py), shown in the dashboard's Help tab and the console.
 STATUSES = ['New', 'Contacted', 'Meeting', 'Won', 'Not a fit']
 
 def state():
@@ -121,8 +125,12 @@ CLIENT_DEFAULTS = {
     'product': '', 'money': None, 'weights': {}, 'window_days': 120, 'scale_top': 1000, 'unknown_share': 0.03, 'states': [],
     'examples': [], 'max_accounts': 25, 'play': 'Hi [first name],\n\nWe noticed: {event}.\n\nWorth 15 minutes this week?',
     'suppress': ['Won', 'Not a fit'], 'require_reviews': 0, 'include_unmatched': False, 'funding': [],
-    'min_participants': 0, 'industries': [], 'targets': [],
+    'min_participants': 0, 'industries': [], 'targets': [], 'plan': 'sample', 'plan_started': '',
 }
+# the client's plan, shown in its dashboard's Help tab (never a price): a free sample, the pilot, or the monthly service
+PLANS = {'sample': 'Sample', 'pilot': 'Pilot', 'monthly': 'Monthly'}
+# where a client can write when the dashboard's messages are not enough (TRACER_SUPPORT_EMAIL overrides it)
+SUPPORT_EMAIL = os.environ.get('TRACER_SUPPORT_EMAIL', 'xperience@indux.studio')
 # the 'funding' filter: each choice keeps accounts whose plan funding label (build_graph.py) starts with one of these
 FUNDING = {
     'self-funded': ('stop-loss on file',),
@@ -215,6 +223,12 @@ def load_client(slug):
     else:
         cfg['targets'] = [x.strip() for x in cfg['targets']]
         if any(ch in x for x in cfg['targets'] for ch in DASHES): errs.append("'targets' has an em or en dash")
+    if cfg['plan'] not in PLANS: bad('plan', f"must be one of {', '.join(PLANS)}")
+    ps = cfg['plan_started']
+    if not isinstance(ps, str): bad('plan_started', 'must be a date written YYYY-MM-DD, or empty')
+    elif ps.strip():
+        try: datetime.date.fromisoformat(ps.strip()); cfg['plan_started'] = ps.strip()
+        except ValueError: bad('plan_started', 'must be a date written YYYY-MM-DD, or empty')
     if not isinstance(cfg['examples'], list) or not all(isinstance(x, str) and x.strip() for x in cfg['examples']):
         bad('examples', 'must be a list of company names or 9-digit EINs, each written as a string')
     if not _int(cfg['max_accounts']) or not 1 <= cfg['max_accounts'] <= 500: bad('max_accounts', 'must be a whole number, 1 to 500')
