@@ -31,10 +31,10 @@ def graph_rules():
     """the plan rules of build_graph.py as functions, without running the script (it builds the graph at import)"""
     tree = ast.parse((support.TRACER / 'build_graph.py').read_text(encoding='utf-8'))
     names = {'FUND_OVERRIDE', 'SIDE_CODES', 'SIDE_TEXT', 'RETIREE_RE', 'ACTIVES_RE', 'FSA_RE', 'EAP_RE', 'LIMITED_RE', 'COVER_RE',
-             'BROKER_WORDS', 'NOT_BROKER', 'SIGNER_OK', 'NOT_PERSON'}
+             'BROKER_WORDS', 'NOT_BROKER', 'NOT_BROKER_ROLE', 'GROUP_PLAN', 'SIGNER_OK', 'NOT_PERSON'}
     keep = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in
             {'fund', 'medical', 'own_words', 'side_plan', 'dental_only', 'newest_records', 'current_plan', 'plan_name',
-             'people_shown', 'short_year', 'broker_like', 'signer', 'phone'}
+             'people_shown', 'short_year', 'broker_like', 'paid_broker', 'year_start', 'signer', 'phone'}
             or isinstance(n, ast.Assign) and any(getattr(t, 'id', None) in names for t in n.targets)]
     import common, datetime
     ns = {'re': re, 'datetime': datetime, 'nodash': common.nodash}
@@ -705,3 +705,28 @@ class RenewalSignal(unittest.TestCase):
         self.assertAlmostEqual(client_run.size_fit(1581, cfg), 1.0, places=2)
         self.assertAlmostEqual(client_run.size_fit(500, cfg), .5, places=2)
         self.assertIsNone(client_run.size_fit(1581, dict(min_participants=500, max_participants=0)))
+
+
+class Reviews18Dec(unittest.TestCase):
+    """the 18 Dec 2026 blind reviews, as rules"""
+    @classmethod
+    def setUpClass(cls): cls.g = graph_rules()
+
+    def test_a_drifted_plan_year_starts_the_next_day(self):
+        self.assertEqual(self.g['year_start'](dict(py='2025-02-28', pe='2026-02-28')), '2025-03-01')
+        self.assertEqual(self.g['year_start'](dict(py='2025-03-01', pe='2026-02-28')), '2025-03-01')
+        self.assertEqual(self.g['year_start'](dict(py='2025-06-01', pe='2026-05-31')), '2025-06-01')
+        self.assertEqual(self.g['year_start'](dict(py='2025-01-01')), '2025-01-01')
+
+    def test_administrators_and_insurers_are_not_brokers(self):
+        for n in ('IMAGINE360 ADMINISTRATORS', 'ASR CORPORATION', 'HEALTH CARE SERVICE CORPORATION', 'BLUE CROSS OF TEXAS'):
+            self.assertFalse(self.g['paid_broker'](n), n)
+        for n in ('LOCKTON COMPANIES LLC', 'MARSH & MCLENNAN AGENCY LLC', 'HEALTHCARE SOLUTIONS GROUP'):
+            self.assertTrue(self.g['paid_broker'](n), n)
+        self.assertFalse(self.g['broker_like']('HEALTHCARE SOLUTIONS GROUP', 'PLAN SUPERVISOR'), 'its role on Schedule C says what it is')
+        self.assertTrue(self.g['broker_like']('THE BENECON GROUP, LLC', 'CONSULTANT'))
+
+    def test_group_plans(self):
+        for n in ('MAINE AUTOMOBILE DEALERS ASSOCIATION INSURANCE TRUST', 'CONSTRUCTION INDUSTRY HEALTH AND WELFARE TRUST'):
+            self.assertTrue(self.g['GROUP_PLAN'].search(n), n)
+        self.assertIsNone(self.g['GROUP_PLAN'].search('ALRO STEEL CORPORATION'))

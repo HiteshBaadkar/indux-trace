@@ -112,9 +112,11 @@ SIG_LABELS = {'warn_layoff': 'state WARN layoff notices', 'warn_closure': 'state
               'sec_restructuring': 'SEC 8-K restructuring filings (Item 2.05)', 'sec_bankruptcy': 'SEC 8-K bankruptcy filings (Item 1.03)',
               'sec_acquisition': 'SEC 8-K completed acquisitions (Item 2.01)', 'news_layoff': 'news of layoffs', 'news_closure': 'news of closures',
               'news_bankruptcy': 'news of bankruptcy', 'news_acquisition': 'news of deals', 'news_funding': 'news of funding rounds',
-              'news_leadership': 'news of leadership changes', 'news_expansion': 'news of expansion', 'plan_renewal': 'health plans with a renewal four to seven months out', 'plan_growth': 'health plans that grew 25% or more',
+              'news_leadership': 'news of leadership changes', 'news_expansion': 'news of expansion', 'plan_renewal': 'health plans with a renewal four to seven months out',
+              'funding_formd': 'private fundraising notices (SEC Form D)', 'gov_award': 'new federal contracts of $1 million or more', 'fda_recall': 'FDA recalls', 'plan_growth': 'health plans that grew 25% or more',
               'plan_shrink': 'health plans that shrank 25% or more'}
-SIG_SOURCES = {'warn': 'State labor departments', 'sec': 'SEC EDGAR', 'news': 'Trade press', 'plan': 'DOL Form 5500'}
+SIG_SOURCES = {'warn': 'State labor departments', 'sec': 'SEC EDGAR', 'news': 'Trade press', 'plan': 'DOL Form 5500', 'funding': 'SEC EDGAR',
+               'gov': 'USAspending.gov', 'fda': 'FDA'}
 STATUS_HELP = {'New': 'Not worked yet.', 'Contacted': 'Someone on your team reached out.',
                'Meeting': 'A meeting is booked. Similar companies rank higher.', 'Won': 'Now a customer. Similar companies rank higher.',
                'Not a fit': 'Wrong for you.'}
@@ -653,7 +655,7 @@ const $=id=>document.getElementById(id);
 const IC={arrow:'__I_ARROW__',ext:'__I_EXT__',copy:'__I_COPY__',back:'__I_BACK__',alert:'__I_ALERT__',check:'__I_CHECK__',flag:'__I_FLAG__'};
 const nb=s=>String(s).replace(/\b8-K/g,'8\u2011K');
 const plural=(n,w,ws)=>`${num(n)} ${+n===1?w:(ws||w+'s')}`;
-const LBL={plan_renewal:'Plan renewal',news_expansion:'News: expansion',warn_layoff:'WARN layoff',warn_closure:'WARN closure',sec_restructuring:'SEC restructuring',sec_bankruptcy:'SEC bankruptcy',sec_acquisition:'SEC acquisition',news_layoff:'News: layoffs',news_closure:'News: closure',news_bankruptcy:'News: bankruptcy',news_acquisition:'News: deal',news_funding:'News: funding',news_leadership:'News: leadership',plan_shrink:'Plan shrank',plan_growth:'Plan grew'};
+const LBL={funding_formd:'Private funding',gov_award:'Federal contract',fda_recall:'FDA recall',plan_renewal:'Plan renewal',news_expansion:'News: expansion',warn_layoff:'WARN layoff',warn_closure:'WARN closure',sec_restructuring:'SEC restructuring',sec_bankruptcy:'SEC bankruptcy',sec_acquisition:'SEC acquisition',news_layoff:'News: layoffs',news_closure:'News: closure',news_bankruptcy:'News: bankruptcy',news_acquisition:'News: deal',news_funding:'News: funding',news_leadership:'News: leadership',plan_shrink:'Plan shrank',plan_growth:'Plan grew'};
 const lbl=t=>LBL[t]||C.signal_labels[t]||String(t);
 const WEAK=['needs check','headline, verify','low'];
 const A=arr(D.accounts).map((a,i)=>{const ev=arr(a.events);return{...a,i,ein:String(a.ein??''),events:ev,firms:arr(a.firms).map(String),fit_reasons:arr(a.fit_reasons),

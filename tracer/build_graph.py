@@ -55,6 +55,10 @@ LABELS = [
     ('company', '440324630', 'merged', 'Leggett & Platt became a Somnigroup subsidiary on 26 Aug 2026 (its own 8-K, Items 2.01 and 5.01), then was delisted', 'review A+B 17 Dec 2026'),
     ('company', '113723753', 'review', 'AES was taken private by a group led by Global Infrastructure Partners and EQT on 2 Dec 2026 (8-K Items 2.01 and 5.01); the new owners may change who decides on benefits', 'review A+B 17 Dec 2026'),
     ('company', '710581897', 'review', "Acxiom's owner IPG was bought by Omnicom on 26 Nov 2025 and Acxiom is being folded in; check the plan carries on for 2026 and who decides", 'review A+B 17 Dec 2026'),
+    # blind reviews of December 18, 2026
+    ('company', '263744114', 'merged', 'Crinetics Pharmaceuticals: Vertex closed its acquisition on 1 Sep 2026 (Vertex 8-K); the plan facts are from before the sale', 'review A+B 18 Dec 2026'),
+    ('company', '462070030', 'merged', 'Formagrid (Airtable): Bending Spoons closed its acquisition on 4 Sep 2026', 'review B 18 Dec 2026'),
+    ('company', '741672992', 'merged', 'Rio Grande Valley Sugar Growers: the mill closed in 2024; 37 active participants at year end, and its retirement plan filed a final return', 'review A+B 18 Dec 2026'),
     ('company', '464309365', 'review', 'The Buffalo notice (760 people, reason given: contract termination) matches New York bill A11547, which moves the Buffalo division to Roswell Park Cancer Research Corporation with staff kept in the same jobs; check how many actually lose cover', 'audit 13 Dec 2026'),
 ]
 c.executemany('INSERT OR REPLACE INTO label VALUES (?,?,?,?,?)', LABELS)
@@ -147,10 +151,31 @@ BROKER_WORDS = re.compile(r'\b(AGENC\w*|AGCY|AGNCY|BROKER\w*|BENEFITS?|CONSULT\w
                           r'WILLIS|AON|BROWN|HIGGINBOTHAM|ASSUREDPARTNERS|INSURANCE AGENCY)\b')
 NOT_BROKER = re.compile(r'\b(TPA|ADMINISTRAT\w*|ADMIN|CLAIMS?|RX|PHARMAC\w*|LIFE|ASSURANCE|INSURANCE CO(MPANY)?|INS CO|HEALTH PLANS?|'
                         r'HOSPITALS?|MEDICAL|LABORATOR\w*|DENTAL|VISION|BANK|AUDIT\w*|CPAS?|ACCOUNT\w*|LAW|ATTORNEYS?|LEGAL|'
-                        r'TRUST COMPANY|PAYROLL|PEO)\b')
-def broker_like(name):
+                        r'TRUST COMPANY|PAYROLL|PEO|IMAGINE ?360|ASR|HEALTH ?CARE SERVICE CORP\w*|HCSC|MERITAIN|UMR|ALLEGIANCE|'
+                        r'BLUE ?CROSS|CIGNA|AETNA|UNITED ?HEALTH\w*|ANTHEM|HUMANA|KAISER)\b')
+# what a Schedule C provider does for the plan, in its own words: these are not brokers ('PLAN SUPERVISOR' is a claims
+# administrator: Healthcare Solutions Group on Ledwell & Son; reviews of December 18, 2026)
+NOT_BROKER_ROLE = re.compile(r'SUPERVIS|ADMINISTRAT|\bTPA\b|CLAIM|RECORD ?KEEP|TRUSTEE|ACTUAR|AUDIT|ACCOUNT|LEGAL|ATTORNEY|CUSTOD|INVEST|PHARMAC|\bPBM\b|CARRIER|INSURER')
+def broker_like(name, role=''):
     u = re.sub(r'[^A-Z0-9& ]', ' ', (name or '').upper())
-    return bool(BROKER_WORDS.search(u)) and not NOT_BROKER.search(u)
+    return bool(BROKER_WORDS.search(u)) and not NOT_BROKER.search(u) and not NOT_BROKER_ROLE.search((role or '').upper())
+def paid_broker(name):
+    """a Schedule A broker row that is a firm a vendor can work through: not an insurer or a claims administrator paid a
+    commission-like fee (Imagine360, ASR, Health Care Service Corporation)"""
+    return not NOT_BROKER.search(re.sub(r'[^A-Z0-9& ]', ' ', (name or '').upper()))
+
+# a sponsor that is a trust or an association plan covers many employers: no single employer decides, so it gets no renewal
+# signal (Maine Automobile Dealers Association Insurance Trust, AGC of North Dakota, Construction Industry Health and Welfare Trust)
+GROUP_PLAN = re.compile(r'\b(TRUST|ASSOCIATION|ASSN|WELFARE (FUND|PLAN|TRUST)|BENEFIT (FUND|TRUST)|TRUSTEES|MULTIPLE EMPLOYER|MEWA)\b')
+
+def year_start(p):
+    """the plan year start, corrected when the filing's own dates drifted a day: a 'year' that starts on the same month and day
+    it ends on (Rentech Boiler: February 28 to February 28, with every contract from March 1) really starts the next day"""
+    try: a, b = datetime.date.fromisoformat((p.get('py') or '')[:10]), datetime.date.fromisoformat((p.get('pe') or '')[:10])
+    except ValueError: return (p.get('py') or '')[:10] or None
+    if (a.month, a.day) == (b.month, b.day) or (a.month == 2 and a.day >= 28 and b.month == 2 and b.day >= 28):
+        return (a + datetime.timedelta(days=1)).isoformat()
+    return a.isoformat()
 
 # ---- the named contact on the filing (18 Dec 2026): the person who signed the Form 5500 for the plan sponsor (else for the
 # plan administrator), and the sponsor's phone as filed. A name only: two to four words, letters only, no business word
@@ -296,13 +321,13 @@ for ein, (k, y, p) in best.items():
     # health cover even when this year's row ticks stop-loss only
     hc = sorted({x for yy in YEARS for x in (years[yy].get(k, {}).get('hc') or [])})
     c.execute('INSERT INTO company VALUES (?,?,?,?,?,?,?,?,?,?,?)', (ein, p['n'], norm(p['n']), p['c'], p['st'], p['zip'], p['naics'], shown, prev.get(ein) if y == Y_LAST else None, None, None))
-    c.execute('INSERT INTO plan VALUES (?,?,?,?,?,?,?,?,?,?,?)', (k, ein, y, shown, p.get('act'), None if sy else p['py'], fund(dict(p, hc=hc), k), json.dumps(medical(p)), json.dumps(p['sl']) if p.get('sl') else None, p.get('fin', 0), p.get('u', 0)))
+    c.execute('INSERT INTO plan VALUES (?,?,?,?,?,?,?,?,?,?,?)', (k, ein, y, shown, p.get('act'), None if sy else year_start(p), fund(dict(p, hc=hc), k), json.dumps(medical(p)), json.dumps(p['sl']) if p.get('sl') else None, p.get('fin', 0), p.get('u', 0)))
     # firms paid: Schedule A brokers; when none is filed there, the service providers paid on Schedule C (R.E. Pierson: none on
     # Schedule A, Marsh & McLennan Agency and Benecon on Schedule C; 17 Dec 2026). Never the employer itself (Franklin Electric
     # was paid service fees on its own plan's contract), matched by first name word.
     own = w1(p['n'])
-    paid = [(n, comp, city, st) for n, comp, city, st in (p.get('brk') or [])] or \
-           [(n, comp, '', '') for n, _, comp in (p.get('pv') or []) if broker_like(n)]
+    paid = [(n, comp, city, st) for n, comp, city, st in (p.get('brk') or []) if comp and paid_broker(n)] or \
+           [(x[0], x[2], '', '') for x in (p.get('pv') or []) if x[2] and broker_like(x[0], x[3] if len(x) > 3 else '')]
     for name, comp, city, st in [f for f in paid if w1(f[0]) != own][:5]:
         c.execute('INSERT INTO firm VALUES (?,?,?,?,?)', (k, name, comp, city, st))
     sg, ph, role, src = signer(p), phone(p), None, f'Form 5500, plan year {y}'
@@ -311,7 +336,7 @@ for ein, (k, y, p) in best.items():
         v, yy = other_signers[ein]
         sg = signer(dict(sg=v[0], sgr=v[1], sgd=v[2]))
         if sg: role, src = f"Signed the employer's {yy} Form 5500 for another plan ({nodash(' '.join(v[3].split()).title())})", f'Form 5500, {yy} filings'
-        ph = ph or phone(dict(ph=v[4]))
+        if sg: ph = phone(dict(ph=v[4])) or ph          # the number on the filing that person signed
     if sg or ph:
         c.execute('INSERT OR REPLACE INTO contact(ein, name, role, phone, source, url, date, kind) VALUES (?,?,?,?,?,?,?,?)',
                   (ein, sg[0] if sg else '', role if sg else 'Main number on the Form 5500', ph, src,
@@ -321,15 +346,27 @@ for ein, (k, y, p) in best.items():
     # and 211 to 240 early (0.6). The date is the plan year start on the latest filing, carried to its next anniversary; a
     # plan whose latest filing is a short year has no start on file and gets none. Dated 180 days before the renewal, so the
     # event (and its review key) is the same every week it is on the list.
-    if not sy and p.get('py') and y >= Y_LAST - 1:
+    winding = bool(p.get('act') is not None and p['l'] >= 100 and p['act'] < .25 * p['l'] and not why)   # most of its people gone within the year
+    if winding and ein not in odd:
+        odd[ein] = f"Active participants fell from {p['l']:,} to {p['act']:,} during the plan year: check the employer is still operating"
+    if not sy and p.get('py') and y >= Y_LAST - 1 and not winding and not GROUP_PLAN.search(p['n'].upper()):
         try:
-            b0 = datetime.date.fromisoformat(p['py'][:10])
+            # the insurance renews when its largest medical or stop-loss contract does; on most plans that is the plan year
+            # start, but not all (Nyx: plan year May 1, every contract from October 1)
+            start, pol = year_start(p), (p.get('pol') or '')[:10]
+            b0 = datetime.date.fromisoformat(start)
+            by_policy = False
+            if pol:
+                p0 = datetime.date.fromisoformat(pol)
+                if (p0.month, p0.day) != (b0.month, b0.day): b0, by_policy = p0, True
             nxt = next(d for d in (datetime.date(TODAY.year + k, b0.month, min(b0.day, 28) if b0.month == 2 else b0.day) for k in (0, 1, 2)) if d >= TODAY)
             ahead = (nxt - TODAY).days
             if 60 <= ahead <= 240:
                 c.execute('INSERT OR IGNORE INTO event(ein,date,effective,type,strength,title,detail,source,confidence) VALUES (?,?,?,?,?,?,?,?,?)',
                           (ein, (nxt - datetime.timedelta(days=180)).isoformat(), nxt.isoformat(), 'plan_renewal', .9 if 120 <= ahead <= 210 else .6,
-                           f"Health plan year renews {nxt:%B} {nxt.day}, {nxt.year}", 'The plan year start on its latest Form 5500, carried to the next anniversary',
+                           (f"Its largest health insurance contract renews {nxt:%B} {nxt.day}, {nxt.year}" if by_policy else f"Health plan year renews {nxt:%B} {nxt.day}, {nxt.year}"),
+                           ('The policy start of its largest medical or stop-loss contract on Schedule A, carried to the next anniversary (its plan year starts on another date)'
+                            if by_policy else 'The plan year start on its latest Form 5500, carried to the next anniversary'),
                            f'Form 5500 {y}', 'filing'))
         except ValueError: pass
     # plan-change events from the previous year's filing to the latest

@@ -498,7 +498,8 @@ def news_sentence(e):
 
 def plan_sentence(E):
     r = [e for e in E if e.type == 'plan_renewal']
-    if r: return f"Its health plan year renews on {day(r[0].effective)}."
+    if r: return (f"Its largest health insurance contract renews on {day(r[0].effective)}." if 'contract renews' in (r[0].title or '')
+                  else f"Its health plan year renews on {day(r[0].effective)}.")
     e = max(E, key=lambda e: e.date or '')
     return f'{nodash(e.title)} on its Form 5500 filings' + (f' (plan year starting {day(e.date)}).' if e.date else '.')
 
@@ -767,7 +768,8 @@ def top_level(run, accounts):
 CSV_COLS = ['EIN', 'Company name', 'Website', 'City', 'State/Region', 'Industry code', 'Score', 'Fit score', 'Status', 'New this week', 'Why now',
             'Key date', 'People leaving', 'Plan participants', 'Firms paid on plan', 'Sources', 'Needs check', 'Target roles',
             'Contact name', 'Contact role', 'Contact phone', 'Contact source', 'Confirmed by']
-KIND_LABEL = {'warn': 'State layoff notices', 'sec': 'SEC filings', 'news': 'News', 'plan': 'Form 5500'}
+KIND_LABEL = {'warn': 'State layoff notices', 'sec': 'SEC filings', 'news': 'News', 'plan': 'Form 5500', 'funding': 'Funding filings',
+              'gov': 'Federal awards', 'fda': 'FDA'}
 def budget_for(cfg, people):
     """the client's likely yearly budget at this account, from its config: dollars a plan participant a year times the
     participants. An estimate, labelled as one, with its arithmetic"""

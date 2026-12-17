@@ -113,6 +113,7 @@ SIGNAL_TYPES = {
     'news_acquisition': 'News: deal', 'news_funding': 'News: funding', 'news_leadership': 'News: leadership change',
     'plan_growth': 'Form 5500: plan grew 25% or more', 'plan_shrink': 'Form 5500: plan shrank 25% or more',
     'news_expansion': 'News: expansion', 'plan_renewal': 'Form 5500: plan year renews soon',
+    'funding_formd': 'SEC Form D: raised money privately', 'gov_award': 'Federal contract award', 'fda_recall': 'FDA recall',
 }
 US_STATES = {
     'AL': 'Alabama', 'AK': 'Alaska', 'AZ': 'Arizona', 'AR': 'Arkansas', 'CA': 'California', 'CO': 'Colorado', 'CT': 'Connecticut',
@@ -137,6 +138,9 @@ CLIENT_DEFAULTS = {
 PLANS = {'sample': 'Sample', 'pilot': 'Pilot', 'monthly': 'Monthly'}
 # where a client can write when the dashboard's messages are not enough (TRACER_SUPPORT_EMAIL overrides it)
 SUPPORT_EMAIL = os.environ.get('TRACER_SUPPORT_EMAIL', 'xperience@indux.studio')
+# the SEC asks automated readers to name themselves with a contact address; its document archive refuses requests without
+# one. Used for sec.gov only (Hitesh's yes, December 18, 2026); every other source gets the generic UA.
+SEC_UA = f'Indux Studio {SUPPORT_EMAIL}'
 # the 'funding' filter: each choice keeps accounts whose plan funding label (build_graph.py) starts with one of these
 FUNDING = {
     'self-funded': ('stop-loss on file',),

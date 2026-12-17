@@ -42,7 +42,7 @@ ITEMS = {'1.01': 'Signed a material agreement', '1.02': 'Ended a material agreem
          '3.01': 'Delisting notice', '3.02': 'Sold shares privately', '3.03': 'Changed shareholder rights', '4.01': 'Changed its auditor',
          '4.02': 'Earlier financial statements withdrawn', '5.01': 'Change in control', '5.02': 'Director or officer change'}
 QUIET = {'5.03', '5.07', '7.01', '8.01', '9.01', '5.05', '5.08', '5.04', '1.04', '6.01', '6.02', '6.03', '6.04', '6.05'}
-EVENT_LABEL = {'plan_renewal': 'Plan renewal', 'warn_layoff': 'State layoff notice', 'warn_closure': 'State closure notice', 'plan_growth': 'Health plan grew',
+EVENT_LABEL = {'funding_formd': 'Private funding', 'gov_award': 'Federal contract', 'fda_recall': 'FDA recall', 'plan_renewal': 'Plan renewal', 'warn_layoff': 'State layoff notice', 'warn_closure': 'State closure notice', 'plan_growth': 'Health plan grew',
                'plan_shrink': 'Health plan shrank', 'news_layoff': 'News: layoffs', 'news_closure': 'News: closure',
                'news_bankruptcy': 'News: bankruptcy', 'news_acquisition': 'News: deal', 'news_funding': 'News: funding',
                'news_leadership': 'News: leadership', 'news_expansion': 'News: expansion'}
@@ -206,6 +206,9 @@ def link_ciks(c, eins):
     record equals the employer's: never a name alone. Links are kept in table cik_link, which build_graph.py re-applies
     (it rebuilds the company table), and a candidate checked once is not fetched again (cik_link holds misses too)."""
     c.execute('CREATE TABLE IF NOT EXISTS cik_link(cik TEXT PRIMARY KEY, ein TEXT, ticker TEXT, at TEXT)')
+    last = c.execute('select max(at) from cik_link').fetchone()[0]
+    if last and (TODAY - datetime.date.fromisoformat(last[:10])).days < 6 and '--relink' not in sys.argv:
+        print('  SEC links: checked within the last 6 days, not searched again (--relink forces it)'); return 0
     done = {k for (k,) in c.execute('select cik from cik_link')}
     by = {}
     for ein, name, cik in c.execute('select ein, name, cik from company'):

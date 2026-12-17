@@ -70,7 +70,7 @@ SUPPLEMENTAL = re.compile(r'METROPOLITAN LIFE|\bMETLIFE\b|RELIANCE STANDARD|TRAN
                           r'LINCOLN (NATIONAL|LIFE)|MUTUAL OF OMAHA|UNITED OF OMAHA|\bVOYA\b|FOUR EVER LIFE|NEW YORK LIFE|CHUBB|'
                           r'GLOBE LIFE|STANDARD INSURANCE|MADISON NATIONAL|CONTINENTAL AMERICAN|FIDELITY SECURITY LIFE|BOSTON MUTUAL|'
                           r'TRUSTMARK|SYMETRA|COMBINED INSURANCE|WASHINGTON NATIONAL|PROTECTIVE LIFE|AMERICAN UNITED LIFE|EQUITABLE|'
-                          r'LEGALSHIELD|PRE ?PAID LEGAL')
+                          r'LEGALSHIELD|PRE ?PAID LEGAL|PAN[ -]?AMERICAN LIFE')
 
 def tick(r, box): return r.get(f'WLFR_BNFT_{box}_IND') == '1'
 
@@ -98,6 +98,8 @@ def contract_kind(r):
     if re.search(r'\b(DENTAL|VISION)\b', name): return 'dv'
     persons, prem = int(num(r.get('INS_PRSN_COVERED_EOY_CNT'))), premium(r)[0]
     if persons <= 0 and prem <= 0: return 'empty'
+    # a Medicare Advantage contract number (H or R and four digits: Albemarle's Sierra Health 'H2001') is retiree cover
+    if re.fullmatch(r'[HR]\d{4}', re.sub(r'[^A-Z0-9]', '', g(r, 'INS_CONTRACT_NUM').upper())): return 'limited'
     if LIMITED_NAME.search(name): return 'limited'
     cheap = not (persons > 0 and prem > 0) or annual(prem, g(r, 'INS_POLICY_FROM_DATE'), g(r, 'INS_POLICY_TO_DATE')) / persons < MEDICAL_MIN
     if cheap and (LIMITED_TEXT.search(g(r, 'WLFR_TYPE_BNFT_OTH_TEXT').upper()) or SUPPLEMENTAL.search(name)): return 'limited'
@@ -123,12 +125,12 @@ def build(year):
         if (r.get('TYPE_PENSION_BNFT_CODE') or '').strip() and g(r, 'SPONS_DFE_EIN') and r.get('TYPE_PLAN_ENTITY_CD') != '1':
             wa, wt = count(r.get('TOT_ACTIVE_PARTCP_CNT')) or 0, int(num(r.get('TOT_PARTCP_BOY_CNT')))
             if wa > (work.get(g(r, 'SPONS_DFE_EIN')) or [0])[0]: work[g(r, 'SPONS_DFE_EIN')] = [wa, wt, g(r, 'PLAN_NAME')[:80]]
-        sn = g(r, 'SPONS_SIGNED_NAME', 'ADMIN_SIGNED_NAME')
+        sn = g(r, 'SPONS_SIGNED_NAME', 'SPONS_MANUAL_SIGNED_NAME', 'ADMIN_SIGNED_NAME', 'ADMIN_MANUAL_SIGNED_NAME')
         if sn and g(r, 'SPONS_DFE_EIN'):
-            sd = (g(r, 'SPONS_SIGNED_DATE') if g(r, 'SPONS_SIGNED_NAME') else g(r, 'ADMIN_SIGNED_DATE'))[:10]
+            sd = g(r, 'SPONS_SIGNED_DATE', 'SPONS_MANUAL_SIGNED_DATE', 'ADMIN_SIGNED_DATE', 'ADMIN_MANUAL_SIGNED_DATE')[:10]
             cur_s = signers.get(g(r, 'SPONS_DFE_EIN'))
             if not cur_s or sd > cur_s[2]:
-                signers[g(r, 'SPONS_DFE_EIN')] = [sn, 's' if g(r, 'SPONS_SIGNED_NAME') else 'a', sd, g(r, 'PLAN_NAME')[:80], re.sub(r'\D', '', g(r, 'SPONS_DFE_PHONE_NUM'))]
+                signers[g(r, 'SPONS_DFE_EIN')] = [sn, 's' if g(r, 'SPONS_SIGNED_NAME', 'SPONS_MANUAL_SIGNED_NAME') else 'a', sd, g(r, 'PLAN_NAME')[:80], re.sub(r'\D', '', g(r, 'SPONS_DFE_PHONE_NUM'))]
         if '4A' not in (r.get('TYPE_WELFARE_BNFT_CODE') or ''): continue
         if r.get('TYPE_PLAN_ENTITY_CD') == '1': continue                 # multiemployer funds
         n = int(num(r.get('TOT_PARTCP_BOY_CNT')) or num(r.get('TOT_ACTIVE_PARTCP_CNT')))
@@ -152,8 +154,9 @@ def build(year):
                         u=1 if r.get('COLLECTIVE_BARGAIN_IND') == '1' else 0, amd=1 if r.get('AMENDED_IND') == '1' else 0,
                         adm=g(r, 'ADMIN_NAME') if r.get('ADMIN_NAME_SAME_SPON_IND') != '1' else '', fin=1 if r.get('FINAL_FILING_IND') == '1' else 0,
                         short=short, init=1 if r.get('INITIAL_FILING_IND') == '1' else 0,
-                        sg=g(r, 'SPONS_SIGNED_NAME', 'ADMIN_SIGNED_NAME'), sgr='s' if g(r, 'SPONS_SIGNED_NAME') else ('a' if g(r, 'ADMIN_SIGNED_NAME') else ''),
-                        sgd=(g(r, 'SPONS_SIGNED_DATE') if g(r, 'SPONS_SIGNED_NAME') else g(r, 'ADMIN_SIGNED_DATE'))[:10], ph=re.sub(r'\D', '', g(r, 'SPONS_DFE_PHONE_NUM')),
+                        sg=g(r, 'SPONS_SIGNED_NAME', 'SPONS_MANUAL_SIGNED_NAME', 'ADMIN_SIGNED_NAME', 'ADMIN_MANUAL_SIGNED_NAME'),
+                        sgr='s' if g(r, 'SPONS_SIGNED_NAME', 'SPONS_MANUAL_SIGNED_NAME') else ('a' if g(r, 'ADMIN_SIGNED_NAME', 'ADMIN_MANUAL_SIGNED_NAME') else ''),
+                        sgd=g(r, 'SPONS_SIGNED_DATE', 'SPONS_MANUAL_SIGNED_DATE', 'ADMIN_SIGNED_DATE', 'ADMIN_MANUAL_SIGNED_DATE')[:10], ph=re.sub(r'\D', '', g(r, 'SPONS_DFE_PHONE_NUM')),
                         prev=(g(r, 'LAST_RPT_SPONS_EIN') + '-' + g(r, 'LAST_RPT_PLAN_NUM')) if g(r, 'LAST_RPT_SPONS_EIN') else '')
     for k, p in plans.items():
         ack[p['ack']] = k
@@ -165,10 +168,14 @@ def build(year):
     persons = collections.defaultdict(dict)        # plan -> {(carrier, contract): persons covered} on insured medical contracts
     hc = collections.defaultdict(set)
     prem_all, prem_med = collections.Counter(), collections.Counter()
+    pol, pol_sz = {}, {}
+    cheap = collections.defaultdict(set)   # medical contracts under $500 a person a year (see the head counts below)
     for r in rows(year, 'F_SCH_A'):
         k = ack.get(r['ACK_ID'])
         if not k: continue
         prem_all[k] += premium(r)[0]
+        if (tick(r, 'STOP_LOSS') or contract_kind(r) == 'medical') and g(r, 'INS_POLICY_FROM_DATE') and premium(r)[0] > pol_sz.get(k, 0):
+            pol[k], pol_sz[k] = g(r, 'INS_POLICY_FROM_DATE')[:10], premium(r)[0]
         if contract_kind(r) == 'medical': prem_med[k] += premium(r)[0]
         name = g(r, 'INS_CARRIER_NAME').title()
         bcomm[k] += num(r.get('INS_BROKER_COMM_TOT_AMT')) + num(r.get('INS_BROKER_FEES_TOT_AMT'))
@@ -180,6 +187,9 @@ def build(year):
             # an empty row (no one covered, no premium) is no proof of stop-loss, as an empty medical row is no insured contract
             # (Surefox: an empty Cigna dental and stop-loss row on a short year; December 17)
             if prem <= 0 and int(num(r.get('INS_PRSN_COVERED_EOY_CNT'))) <= 0: continue
+            # a stop-loss tick on a life and supplemental insurer's contract that also ticks life or disability is no medical
+            # stop-loss (Regency Integrated: Pan-American Life contracts ticking life, indemnity and AD&D; December 18)
+            if (tick(r, 'LIFE') or tick(r, 'TEMP_DISAB') or tick(r, 'LONG_TERM_DISAB')) and SUPPLEMENTAL.search(g(r, 'INS_CARRIER_NAME').upper()): continue
             sl[k].append((name, g(r, 'INS_POLICY_FROM_DATE'), g(r, 'INS_POLICY_TO_DATE'), prem, int(num(r.get('INS_PRSN_COVERED_EOY_CNT'))),
                           num(r.get('WLFR_CLAIMS_PAID_AMT')), 1 if health_tick(r) else 0, 1 if (p9 and p10) else 0, contract_id(r)))
             continue
@@ -191,6 +201,8 @@ def build(year):
             car[k].add(name)
             key = (name.upper(), contract_id(r) or str(len(persons[k])))
             n = int(num(r.get('INS_PRSN_COVERED_EOY_CNT')))               # None: the contract gives no head count
+            pr = premium(r)[0]
+            if n > 0 and pr > 0 and annual(pr, g(r, 'INS_POLICY_FROM_DATE'), g(r, 'INS_POLICY_TO_DATE')) / n < 500: cheap[k].add(key)
             persons[k][key] = max(persons[k].get(key) or 0, n) if n > 0 else persons[k].get(key)
     brk = collections.defaultdict(lambda: collections.defaultdict(float))
     bloc = {}
@@ -206,19 +218,26 @@ def build(year):
         k = ack.get(r['ACK_ID'])
         if not k: continue
         prov[k].append((g(r, 'PROVIDER_OTHER_NAME'), g(r, 'PROVIDER_OTHER_SRVC_CODES'),
-                        round(num(r.get('PROVIDER_OTHER_DIRECT_COMP_AMT')) + num(r.get('PROV_OTHER_TOT_IND_COMP_AMT')))))
+                        round(num(r.get('PROVIDER_OTHER_DIRECT_COMP_AMT')) + num(r.get('PROV_OTHER_TOT_IND_COMP_AMT'))), g(r, 'PROVIDER_OTHER_RELATION')[:40]))
     for k, p in plans.items():
         s = sorted(sl.get(k, []), key=lambda x: -x[3])
         # [carrier, from, to, premium, persons covered, claims paid, 1 if the row also covers health/PPO/HMO,
         #  1 if it also carries a 9a whole-plan report, contract number]
         p['sl'] = list(s[0][:3]) + [round(s[0][3]), s[0][4], round(s[0][5]), s[0][6], s[0][7], s[0][8]] if s else None
         p['hc'] = sorted(hc.get(k, []))[:10]
+        p['pol'] = pol.get(k)                                   # policy start of the largest medical or stop-loss contract
         # the four medical carriers covering the most people, in alphabetical order as before (Ford's hourly plan has six:
         # Priority Health's 2,382 people beat Kaiser's few; a plan with four or fewer lists every one, unchanged)
         size = collections.Counter()
         for (cn, _), n in persons.get(k, {}).items(): size[cn] += n or 0
         p['car'] = sorted(sorted(car.get(k, []), key=lambda x: (-size[x.upper()], x))[:4])
-        counts = list(persons.get(k, {}).values())
+        # a contract listing everyone for a token premium double-counts people (Apple: Cigna, 101,108 people at about $21 a
+        # person a year, beside Kaiser's 22,798). When the contracts together cover over 115% of the active participants, the
+        # ones under $500 a person a year are left out of the head count. A low premium alone changes nothing (Haynes Furniture).
+        pk = persons.get(k, {})
+        if p.get('act') and cheap.get(k) and sum(v or 0 for v in pk.values()) > 1.15 * p['act']:
+            pk = {kk: v for kk, v in pk.items() if kk not in cheap[k]}
+        counts = list(pk.values())
         p['mp'] = None if (not counts or None in counts) else sum(counts)
         p['dv'] = 1 if kinds.get(k) and all(x == 'dv' for x in kinds[k]) else 0
         oc = sorted(old_car.get(k, []))[:4]
