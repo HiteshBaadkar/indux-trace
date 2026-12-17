@@ -501,6 +501,8 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
 .bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.bars i{display:block;width:100%;max-width:34px;border-radius:4px 4px 2px 2px;background:var(--accent)}
 .bars b{order:-1;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2)}.bars span{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .acts{margin-bottom:10px}
+.hold{list-style:none;margin:0 0 16px;padding:0;border:1px solid var(--line);border-radius:10px}.hold li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 12px;border-top:1px solid var(--line);font-size:14px}
+.hold li:first-child{border-top:0}.hold b{font-weight:600}.hold li>span:last-child{margin-left:auto;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .pill{font-size:12px;font-weight:650;padding:2px 9px;border-radius:999px;background:var(--sunk);color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line)}
 .pill.on{background:var(--good-soft);color:var(--good);box-shadow:none}
 .int input[type=url],.copyrow input{width:100%;min-height:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface);font-size:13.5px;font-family:var(--mono)}
@@ -780,6 +782,7 @@ function deep(a){const P=a.profile;if(!P||typeof P!=='object')return'';const I=P
  ${K.length?grid(K):''}${tbl}
  ${P.kind==='private'?'<p class="reach-n">A private company files no financial statements. These figures come from its benefit plan filings.</p>':''}
  ${M.length?`<p class="reach-l">Money on its benefit plan</p>${grid(M)}`:''}
+ ${arr(P.holders).length?`<p class="reach-l">Shareholders with over 5% (SEC ownership filings)</p><ul class="hold">${arr(P.holders).map(h=>`<li><b>${esc(h.name)}</b>${h.active?'<span class="tag two">Active holder (13D)</span>':''}<span>filed ${fd(h.date)}</span></li>`).join('')}</ul>`:''}
  ${T.length>1?`<p class="reach-l">Health plan participants by plan year</p><div class="bars" role="img" aria-label="${esc(T.map(t=>t[0]+': '+num(t[1])).join(', '))}">${T.map(t=>`<div><i style="height:${Math.max(6,Math.round(56*t[1]/mx))}px"></i><b>${esc(String(t[1]>=1e4?Math.round(t[1]/1e3)+'K':num(t[1])))}</b><span>${esc(String(t[0]).slice(2))}</span></div>`).join('')}</div>`:''}
  ${act.length?`<p class="reach-l">Everything on file, last 18 months</p><ol class="tl acts">${act.map(e=>`<li><div class="d">${fd(e.date)}${e.effective?' · effective '+fd(e.effective):''} · ${esc(e.label)}</div><div class="t">${link(e.url,e.text)}${okUrl(e.url)?IC.ext:''}</div></li>`).join('')}</ol>`:''}
  <p class="reach-n">${F&&okUrl(F.source)?link(F.source,NP?'Its IRS Form 990 filings':'Annual reports on SEC EDGAR')+'. ':''}${quote?quote+'. ':''}Filed figures are the company's own; anything marked estimate is ours.</p></section>`}

@@ -11,6 +11,8 @@ What a profile holds, and where each part comes from (every figure is a filed nu
               revenue, expenses, salaries and wages, assets and liabilities for its last four filed years. Hospitals, charities
               and universities are many of the self-funded employers. Looked up for accounts in out/ first; answers (and
               "not a nonprofit") are cached for a month in cache/np_<ein>.json
+  holders     SEC registrants: institutions that filed a Schedule 13G or 13D on the company in the last 18 months (over 5% of
+              a share class), by the company's SEC number; a 13D filer is marked as an active holder. Firms only.
   workforce   participants in its health plan for up to seven plan years (data/hist), and the active participants in its
               largest retirement plan (data/hist/workforce_<year>.json): the closest public count of its employees
   benefits    the plan's funding label, insurers, premiums paid on its Schedule A contracts, broker pay, stop-loss premium and
@@ -88,12 +90,49 @@ def latest(facts, names, unit='USD'):
     return [v, e]
 
 
+GIVEN_NAMES = None
+def organisation(name):
+    """a shareholder that is a firm, not a person: SEC lists individuals as 'LAST FIRST MIDDLE', so a name with a common
+    given name and no business word is left out (founders and directors file these too; we show institutions only)"""
+    global GIVEN_NAMES
+    if GIVEN_NAMES is None:
+        import client_run
+        GIVEN_NAMES = (client_run.GIVEN, client_run.GENERIC)
+    u = re.sub(r'[^A-Z ]', ' ', (name or '').upper())
+    return bool(re.search(GIVEN_NAMES[1], u)) or not (set(u.split()) & GIVEN_NAMES[0]) and len(u.split()) != 3
+
+
+def holders(cik):
+    """institutions that filed a Schedule 13G or 13D on this company in the last 18 months (each holds over 5% of a class of
+    its shares, or did when it filed): [{name, date, active}] newest first. active: a 13D (a holder that may seek changes).
+    From the SEC's filing search by the company's own number: exact, no names matched."""
+    q = urllib.parse.urlencode(dict(q='', forms='SC 13G,SC 13G/A,SC 13D,SC 13D/A,SCHEDULE 13G,SCHEDULE 13G/A,SCHEDULE 13D,SCHEDULE 13D/A',
+                                    ciks=str(int(cik)).zfill(10), dateRange='custom', startdt=(TODAY - datetime.timedelta(days=548)).isoformat(), enddt=TODAY.isoformat()))
+    d = get('https://efts.sec.gov/LATEST/search-index?' + q)
+    if d is None: return None
+    out = {}
+    for h in ((d.get('hits') or {}).get('hits') or []):
+        s = h.get('_source') or {}
+        for c2, dn in zip(s.get('ciks') or [], s.get('display_names') or []):
+            if str(int(c2)) == str(int(cik)): continue
+            nm = nodash(re.sub(r'\s+', ' ', re.sub(r'\s*\(CIK \d+\)\s*$', '', re.sub(r'\s+\([A-Z0-9, .-]+\)\s*(?=\(CIK)', ' ', dn))).strip())
+            if not organisation(nm): continue
+            cur = out.get(c2)
+            if not cur or (s.get('file_date') or '') > cur['date']:
+                out[c2] = dict(name=nm, date=s.get('file_date') or '', active='13D' in (s.get('form') or ''))
+    return sorted(out.values(), key=lambda x: x['date'], reverse=True)[:8]
+
+
 def sec_profile(cik, fetch=True):
     """the SEC part of a profile, from cache/fin_<cik>.json when it is under a week old"""
     f = CACHE / f'fin_{int(cik)}.json'
     try:
         old = json.loads(f.read_text())
-        if not fetch or (TODAY - datetime.date.fromisoformat(old['fetched'])).days < 7: return old
+        if not fetch or (TODAY - datetime.date.fromisoformat(old['fetched'])).days < 7:
+            if fetch and 'holders' not in old:                   # a profile cached before holders were read: add them only
+                hs = holders(cik)
+                if hs is not None: old['holders'] = hs; f.write_text(json.dumps(old))
+            return old
     except (OSError, ValueError, KeyError): old = None
     if not fetch: return old
     c10 = str(int(cik)).zfill(10)
@@ -120,6 +159,8 @@ def sec_profile(cik, fetch=True):
                equity=latest(g, ('StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest')),
                shares=latest(dei, ('EntityCommonStockSharesOutstanding',), 'shares'), public_float=latest(dei, ('EntityPublicFloat',)),
                filings=filings[:14], reports=reports)
+    hs = holders(cik)
+    if hs is not None: out['holders'] = hs
     f.write_text(json.dumps(out))
     return out
 
@@ -244,6 +285,7 @@ def main(argv):
         if sec:
             pub += 1
             P['financials'] = {k: sec.get(k) for k in ('years', 'cash', 'assets', 'liabilities', 'debt', 'equity', 'shares', 'public_float', 'reports')}
+            if sec.get('holders'): P['holders'] = sec['holders']
             P['financials']['source'] = f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={sec['cik']}&type=10-K"
         if np:
             nps += 1

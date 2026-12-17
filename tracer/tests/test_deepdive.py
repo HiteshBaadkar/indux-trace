@@ -47,3 +47,11 @@ class Budget(unittest.TestCase):
             r = box.run('client_run.py', 'testco', expect=None)
             self.assertNotEqual(r.returncode, 0, bad)
             self.assertIn('budget', r.stdout + r.stderr)
+
+
+class Holders(unittest.TestCase):
+    def test_only_firms_are_listed_as_shareholders(self):
+        for firm in ('MORGAN STANLEY', 'VANGUARD GROUP INC', 'BlackRock, Inc.', 'Tensile Capital Management LP', 'FMR LLC'):
+            self.assertTrue(deepdive.organisation(firm), firm)
+        for person in ('Radcliffe Amanda Westphal', 'Smith John', 'Doe Jane Q'):
+            self.assertFalse(deepdive.organisation(person), person)
