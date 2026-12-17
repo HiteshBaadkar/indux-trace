@@ -490,6 +490,16 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
 .pp{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}.pp li{padding:10px 12px;border-radius:10px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
 .pp-n{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}.pp-n b{font-size:15px}.pp .tel{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent-ink);white-space:nowrap}
 .pp-r{font-size:13.5px;color:var(--ink-2);margin-top:1px}.pp-s{font-size:12.5px;color:var(--ink-3);margin-top:3px}.pp-s a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.deep .tags{margin-bottom:10px}.deep .facts{margin:0 0 14px}.deep dd small{display:block;font-size:12px;font-weight:500;color:var(--ink-3);margin-top:2px;line-height:1.35}
+.deep dd small.up,.deep dd small.dn{display:inline;margin-left:8px;font-weight:650}.deep .up{color:var(--good)}.deep .dn{color:var(--bad)}
+.sp{margin:0 0 12px;font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.fin{overflow-x:auto;margin:0 0 14px;border:1px solid var(--line);border-radius:10px}.fin table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.fin th,.fin td{padding:8px 12px;text-align:right;white-space:nowrap;border-top:1px solid var(--line)}.fin thead th{border-top:0;font-weight:600;color:var(--ink-3);font-size:12.5px}
+.fin th[scope=row],.fin thead th:first-child{text-align:left;font-weight:600;color:var(--ink-2)}
+.bars{display:flex;align-items:flex-end;gap:10px;margin:0 0 16px;padding:12px 14px 10px;border-radius:10px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.bars i{display:block;width:100%;max-width:34px;border-radius:4px 4px 2px 2px;background:var(--accent)}
+.bars b{order:-1;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2)}.bars span{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.acts{margin-bottom:10px}
 .pill{font-size:12px;font-weight:650;padding:2px 9px;border-radius:999px;background:var(--sunk);color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line)}
 .pill.on{background:var(--good-soft);color:var(--good);box-shadow:none}
 .int input[type=url],.copyrow input{width:100%;min-height:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface);font-size:13.5px;font-family:var(--mono)}
@@ -734,6 +744,44 @@ function person(k){const src=okUrl(k.url)?link(k.url,k.source||'Source'):esc(k.s
 function whoTo(a){const T=C.targets||[],f=a.firms||[],P=arr(a.contacts).filter(k=>k&&(k.name||k.phone));if(!T.length&&!P.length)return'';
  return`<section class="dsec reach"><h3>Who to reach</h3>${P.length?`<p class="reach-l">Named in public records</p><ul class="pp">${P.map(person).join('')}</ul>`:''}
  ${T.length?`<p class="reach-l">Roles that usually decide</p><div class="tags">${T.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}${f.length?`<p class="reach-l">Or work through ${f.length>1?'the firms':'the firm'} paid on its plan: ${esc(f.join(', '))}.</p>`:''}<p class="reach-n">${P.length?'Names come from the filing or release shown, in a work role. Check the person is still there before you call.':'Find the people in your own contacts tool or CRM.'} The CSV export carries these.</p></section>`}
+/* ---- the company deep dive (deepdive.py): filed figures, each with its source; estimates say so ---- */
+const big=n=>{n=+n;if(!Number.isFinite(n))return'n/a';const a=Math.abs(n),s=n<0?'-':'';return a>=1e9?s+'$'+(a/1e9).toFixed(a>=1e10?1:2).replace(/\.?0+$/,'')+'B':a>=1e6?s+'$'+(a/1e6).toFixed(a>=1e8?0:1).replace(/\.0$/,'')+'M':a>=1e3?s+'$'+Math.round(a/1e3).toLocaleString('en-US')+'K':s+'$'+Math.round(a)};
+const pct=(a,b)=>Number.isFinite(+a)&&Number.isFinite(+b)&&+b!==0?((a-b)/Math.abs(b)*100):null;
+const chg=p=>p===null?'':`<small class="${p>=0?'up':'dn'}">${p>=0?'+':''}${p.toFixed(Math.abs(p)<10?1:0)}%</small>`;
+const fyl=e=>'FY'+String(e).slice(0,4);
+function deep(a){const P=a.profile;if(!P||typeof P!=='object')return'';const I=P.identity||{},F=P.financials,B=P.benefits,W=P.workforce,K=[];
+ const sp=a.score_parts;
+ const NP=P.kind==='nonprofit';
+ const tags=[NP?'Nonprofit':P.kind==='public'?`Public${I.exchange?' · '+esc(I.exchange):''}${I.ticker?': '+esc(I.ticker):''}`:P.kind==='sec'?'Files with the SEC':'Private company',I.sic||I.sector,I.fiscal_year_end&&/^\d{4}$/.test(I.fiscal_year_end)?'Fiscal year ends '+new Date(2001,+I.fiscal_year_end.slice(0,2)-1,+I.fiscal_year_end.slice(2)).toLocaleDateString('en-US',{month:'long',day:'numeric'}):''].filter(Boolean);
+ const Y=F?arr(F.years).filter(y=>y&&(y.revenue!=null||y.net_income!=null)):[];
+ if(Y.length){const L=Y[Y.length-1],Pv=Y[Y.length-2]||{};
+  if(L.revenue!=null)K.push(['Revenue, '+fyl(L.end),big(L.revenue)+chg(pct(L.revenue,Pv.revenue))]);
+  if(L.net_income!=null)K.push([(NP?'Revenue less expenses, ':'Net income, ')+fyl(L.end),big(L.net_income)+(NP?'':chg(pct(L.net_income,Pv.net_income)))]);
+  if(L.wages!=null)K.push(['Salaries and wages, '+fyl(L.end),big(L.wages)]);
+  if(L.operating_income!=null)K.push(['Operating income, '+fyl(L.end),big(L.operating_income)])}
+ if(F){[['Cash','cash'],['Total assets',NP?'assets':'_'],['Total liabilities',NP?'liabilities':'_'],['Long-term debt','debt'],['Public float','public_float']].forEach(([l,k])=>{const v=F[k];if(Array.isArray(v)&&v[0]!=null)K.push([l,big(v[0])+`<small>as of ${fd(v[1])}</small>`])})}
+ if(W&&+W.active>0)K.push(['Employees in its retirement plan',num(W.active)+`<small>${esc(W.year)} filing</small>`]);
+ if(B&&+B.participants>0)K.push(['Health plan participants',num(B.participants)+`<small>plan year ${esc(B.plan_year)}</small>`]);
+ const M=[];
+ if(B){if(B.est_cost)M.push(['Likely health plan cost a year (estimate)',`${big(B.est_cost[0])} to ${big(B.est_cost[1])}<small>${esc(B.est_how)}</small>`]);
+  if(+B.premiums>0)M.push(['Premiums paid on its insurance contracts',big(B.premiums)+`<small>Schedule A, plan year ${esc(B.plan_year)}</small>`]);
+  if(B.stoploss&&+B.stoploss.premium>0)M.push(['Stop-loss premium',big(B.stoploss.premium)+`<small>${esc(B.stoploss.carrier)}${+B.stoploss.covered>0?', '+num(B.stoploss.covered)+' covered':''}</small>`]);
+  if(+B.broker_pay>0)M.push(['Paid to brokers',big(B.broker_pay)+'<small>Schedule A</small>'])}
+ if(a.budget&&a.budget.low!=null)M.unshift([esc(a.budget.label||'Likely budget for you (estimate)'),`${big(a.budget.low)} to ${big(a.budget.high)}<small>${esc(a.budget.how||'')}</small>`]);
+ const T=B?arr(B.trend).filter(t=>+t[1]>0):[],mx=Math.max(1,...T.map(t=>+t[1]));
+ const tbl=Y.length>1?`<div class="fin"><table><thead><tr><th scope="col">Fiscal year</th>${Y.map(y=>`<th scope="col">${esc(fyl(y.end))}</th>`).join('')}</tr></thead><tbody>
+  ${[['Revenue','revenue'],['Expenses','expenses'],['Salaries and wages','wages'],['Operating income','operating_income'],[NP?'Revenue less expenses':'Net income','net_income']].filter(([l,k])=>Y.some(y=>y[k]!=null)).map(([l,k])=>`<tr><th scope="row">${l}</th>${Y.map(y=>`<td>${y[k]==null?'n/a':big(y[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+ const act=arr(P.activity);
+ const quote=P.kind==='public'&&I.ticker&&/^[A-Z.\-]{1,8}$/.test(I.ticker)?link('https://www.google.com/finance?q='+encodeURIComponent(I.ticker),'Live share price'):'';
+ const grid=L=>`<dl class="facts">${L.map(([k,v],i)=>`<div class="${L.length%2&&i===L.length-1?'w':''}"><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+ return`<section class="dsec deep"><h3>Company deep dive</h3><div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+ ${sp?`<p class="sp">Score ${esc(a.score)}: signal ${esc(sp.signal)} of 45, scale ${esc(sp.scale)} of 35, fit ${esc(sp.fit)} of 20.</p>`:''}
+ ${K.length?grid(K):''}${tbl}
+ ${P.kind==='private'?'<p class="reach-n">A private company files no financial statements. These figures come from its benefit plan filings.</p>':''}
+ ${M.length?`<p class="reach-l">Money on its benefit plan</p>${grid(M)}`:''}
+ ${T.length>1?`<p class="reach-l">Health plan participants by plan year</p><div class="bars" role="img" aria-label="${esc(T.map(t=>t[0]+': '+num(t[1])).join(', '))}">${T.map(t=>`<div><i style="height:${Math.max(6,Math.round(56*t[1]/mx))}px"></i><b>${esc(String(t[1]>=1e4?Math.round(t[1]/1e3)+'K':num(t[1])))}</b><span>${esc(String(t[0]).slice(2))}</span></div>`).join('')}</div>`:''}
+ ${act.length?`<p class="reach-l">Everything on file, last 18 months</p><ol class="tl acts">${act.map(e=>`<li><div class="d">${fd(e.date)}${e.effective?' · effective '+fd(e.effective):''} · ${esc(e.label)}</div><div class="t">${link(e.url,e.text)}${okUrl(e.url)?IC.ext:''}</div></li>`).join('')}</ol>`:''}
+ <p class="reach-n">${F&&okUrl(F.source)?link(F.source,NP?'Its IRS Form 990 filings':'Annual reports on SEC EDGAR')+'. ':''}${quote?quote+'. ':''}Filed figures are the company's own; anything marked estimate is ours.</p></section>`}
 function stNote(a){const s=ST[a.ein];return(s&&s.at?'Status set '+fd(s.at)+(s.by?' by '+esc(s.by):''):'Not worked yet')}
 function det(a){const el=$('det');
  if(!a){el.innerHTML=A.length?'<div class="placeholder">Pick an account to see its sources, plan facts and play.</div>':'';return}
@@ -749,6 +797,7 @@ function det(a){const el=$('det');
  ${a.review?`<div class="alert">${IC.alert}<span>Needs check: ${esc(a.review)}</span></div>`:''}
  ${facts(a)}
  ${whoTo(a)}
+ ${deep(a)}
  <section class="dsec"><h3>Timeline</h3><ol class="tl">${a.events.map(e=>`<li><div class="d">${noticeOf(e)}${e.effective?' · effective '+fd(e.effective):''}${listed(e)}</div><div class="t">${link(e.url,e.title)}${okUrl(e.url)?IC.ext:''}</div><div class="s">${esc(e.source)}${e.confidence?' · '+esc(e.confidence):''}</div></li>`).join('')}</ol></section>
  ${a.fit_reasons.length?`<section class="dsec"><h3>Why it fits you</h3><ul class="fit">${a.fit_reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></section>`:''}
  <section class="dsec play"><div class="play-h"><h3>Play</h3><button type="button" class="btn quiet" id="cp"><span class="ix">${IC.copy.replace('class="i"','class="i cp"')}${IC.check.replace('class="i"','class="i ck"')}</span><span id="cp-t">Copy play</span></button></div><p class="play-b">${esc(play(a))}</p></section>

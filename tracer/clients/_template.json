@@ -58,6 +58,9 @@
  "_targets": "The job titles the client's sellers usually reach (roles, never people; up to 8). Shown on each account under Who to reach, next to the firms paid on its plan, and in the CSV exports. Default [].",
  "targets": [],
 
+ "_budget": "Optional: what this client could win at an account a year, shown in the deep dive as an estimate. {\"label\": \"Likely imaging spend you can win (estimate)\", \"per_participant\": [40, 90]} multiplies dollars a plan participant a year by the participants. Default {} (not shown).",
+ "budget": {},
+
  "_plan": "What the client has with us, shown in its dashboard's Help tab (never a price): sample, pilot or monthly. Default sample.",
  "plan": "sample",
 

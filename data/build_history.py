@@ -111,6 +111,8 @@ def contract_id(r):
 def build(year):
     OUT.mkdir(parents=True, exist_ok=True)
     plans, ack, shorts = {}, {}, {}
+    work = {}      # EIN -> [active participants, all participants, plan name] of its largest retirement plan: the closest public count
+                   # of its employees (a health plan counts only those enrolled). For the company deep dive (18 Dec 2026)
     signers = {}   # EIN -> [name, 's' sponsor or 'a' administrator, signed date, plan name, sponsor phone]: the newest signature on any
                    # of the employer's Form 5500 filings (its 401(k) too), for plans whose own filing names no one (18 Dec 2026)
     refiled = {}   # old EIN-PN -> [new EIN-PN, year, plan year begin, new sponsor name, name reported for the old sponsor]
@@ -118,6 +120,9 @@ def build(year):
         le, lp, ek = g(r, 'LAST_RPT_SPONS_EIN'), g(r, 'LAST_RPT_PLAN_NUM'), g(r, 'SPONS_DFE_EIN') + '-' + g(r, 'SPONS_DFE_PN')
         if le and lp and le + '-' + lp != ek:   # the plan moved to a new sponsor EIN (any plan type, so a non-health refile still counts)
             refiled[le + '-' + lp] = [ek, year, g(r, 'FORM_PLAN_YEAR_BEGIN_DATE'), g(r, 'SPONSOR_DFE_NAME'), g(r, 'LAST_RPT_SPONS_NAME')]
+        if (r.get('TYPE_PENSION_BNFT_CODE') or '').strip() and g(r, 'SPONS_DFE_EIN') and r.get('TYPE_PLAN_ENTITY_CD') != '1':
+            wa, wt = count(r.get('TOT_ACTIVE_PARTCP_CNT')) or 0, int(num(r.get('TOT_PARTCP_BOY_CNT')))
+            if wa > (work.get(g(r, 'SPONS_DFE_EIN')) or [0])[0]: work[g(r, 'SPONS_DFE_EIN')] = [wa, wt, g(r, 'PLAN_NAME')[:80]]
         sn = g(r, 'SPONS_SIGNED_NAME', 'ADMIN_SIGNED_NAME')
         if sn and g(r, 'SPONS_DFE_EIN'):
             sd = (g(r, 'SPONS_SIGNED_DATE') if g(r, 'SPONS_SIGNED_NAME') else g(r, 'ADMIN_SIGNED_DATE'))[:10]
@@ -159,9 +164,12 @@ def build(year):
     car, old_car, kinds = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(list)
     persons = collections.defaultdict(dict)        # plan -> {(carrier, contract): persons covered} on insured medical contracts
     hc = collections.defaultdict(set)
+    prem_all, prem_med = collections.Counter(), collections.Counter()
     for r in rows(year, 'F_SCH_A'):
         k = ack.get(r['ACK_ID'])
         if not k: continue
+        prem_all[k] += premium(r)[0]
+        if contract_kind(r) == 'medical': prem_med[k] += premium(r)[0]
         name = g(r, 'INS_CARRIER_NAME').title()
         bcomm[k] += num(r.get('INS_BROKER_COMM_TOT_AMT')) + num(r.get('INS_BROKER_FEES_TOT_AMT'))
         health = tick(r, 'HEALTH') or tick(r, 'PPO') or tick(r, 'HMO')
@@ -223,6 +231,9 @@ def build(year):
     with open(OUT / f'{year}.json', 'w') as f: json.dump(plans, f, separators=(',', ':'))
     with open(OUT / f'refiled_{year}.json', 'w') as f: json.dump(refiled, f, separators=(',', ':'))
     keep = {p['ein'] for p in plans.values()}
+    with open(OUT / f'workforce_{year}.json', 'w') as f: json.dump({e: v for e, v in work.items() if e in keep}, f, separators=(',', ':'))
+    for k, p in plans.items(): p['pa'], p['pm'] = round(prem_all.get(k, 0)), round(prem_med.get(k, 0))   # premiums on every Schedule A contract; on insured medical ones
+    with open(OUT / f'{year}.json', 'w') as f: json.dump(plans, f, separators=(',', ':'))
     with open(OUT / f'signers_{year}.json', 'w') as f: json.dump({e: v for e, v in signers.items() if e in keep}, f, separators=(',', ':'))
     c = collections.Counter('sf' if p['sf'] else 'ins' for p in plans.values())
     print(year, 'plans', len(plans), dict(c), 'with brokers', sum(1 for p in plans.values() if p['brk']), flush=True)

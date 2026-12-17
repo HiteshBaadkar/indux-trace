@@ -240,6 +240,7 @@ def main(argv):
         for s in FETCH: step(log, f'fetch {s}', [s], results)
     built = step(log, 'build_graph.py', ['build_graph.py'], results) == 0
     if built and not no_fetch: step(log, 'websites.py', ['websites.py'], results)   # Wikidata, by exact ID; a failure keeps last week's
+    if built: step(log, 'deepdive.py', ['deepdive.py'] + (['--no-fetch'] if no_fetch else []), results)   # company profiles; SEC figures by EIN
     if not built and not dry:
         log('  build_graph.py failed: clients run on the last good graph WITHOUT --deliver, so nothing is recorded as delivered')
     slugs = clients(only)

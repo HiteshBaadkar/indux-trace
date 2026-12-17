@@ -349,6 +349,11 @@ for ein, det in c.execute("select distinct ein, detail from event where type lik
     cik = json.loads(det).get('cik'); f = CACHE / f'sub_{cik}.json'
     c.execute('UPDATE company SET cik=?, ticker=? WHERE ein=?', (cik, ','.join(json.loads(f.read_text()).get('tickers') or []) if f.exists() else None, ein))
 
+# SEC registrants linked by EIN (deepdive.link_ciks): the company table was just rebuilt, so put their numbers back
+if c.execute("select 1 from sqlite_master where name='cik_link'").fetchone():
+    for cik, ein, ticker in c.execute('select cik, ein, ticker from cik_link where ein is not null').fetchall():
+        c.execute("UPDATE company SET cik=?, ticker=? WHERE ein=? AND (cik IS NULL OR cik='')", (cik, ticker, ein))
+
 # ---- SEC 8-K events already in the DB: titles and name checks by today's rules (common.sec_title, sec_name_check) ----
 LABEL_OF = {'sec_restructuring': 'Restructuring or exit costs reported (8-K Item 2.05)', 'sec_bankruptcy': 'Bankruptcy or receivership reported (8-K Item 1.03)',
             'sec_acquisition': 'Acquisition or disposition completed (8-K Item 2.01)'}

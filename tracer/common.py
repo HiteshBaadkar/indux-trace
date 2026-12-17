@@ -44,6 +44,7 @@ CREATE INDEX IF NOT EXISTS site_ein ON site(ein);
 CREATE TABLE IF NOT EXISTS edge(src TEXT, dst TEXT, type TEXT, detail TEXT, UNIQUE(src, dst, type));
 CREATE TABLE IF NOT EXISTS label(kind TEXT, key TEXT, verdict TEXT, reason TEXT, source TEXT, UNIQUE(kind, key));
 CREATE TABLE IF NOT EXISTS website(ein TEXT PRIMARY KEY, url TEXT, domain TEXT, source TEXT, item TEXT, at TEXT);
+CREATE TABLE IF NOT EXISTS profile(ein TEXT PRIMARY KEY, data TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS contact(ein TEXT, name TEXT, role TEXT, phone TEXT, source TEXT, url TEXT, date TEXT, kind TEXT,
   UNIQUE(ein, name, kind));
 CREATE INDEX IF NOT EXISTS contact_ein ON contact(ein);
@@ -130,7 +131,7 @@ CLIENT_DEFAULTS = {
     'product': '', 'money': None, 'weights': {}, 'window_days': 120, 'scale_top': 1000, 'unknown_share': 0.03, 'states': [],
     'examples': [], 'max_accounts': 25, 'play': 'Hi [first name],\n\nWe noticed: {event}.\n\nWorth 15 minutes this week?',
     'suppress': ['Won', 'Not a fit'], 'require_reviews': 0, 'include_unmatched': False, 'funding': [],
-    'min_participants': 0, 'max_participants': 0, 'industries': [], 'targets': [], 'plan': 'sample', 'plan_started': '',
+    'min_participants': 0, 'max_participants': 0, 'industries': [], 'targets': [], 'plan': 'sample', 'plan_started': '', 'budget': {},
 }
 # the client's plan, shown in its dashboard's Help tab (never a price): a free sample, the pilot, or the monthly service
 PLANS = {'sample': 'Sample', 'pilot': 'Pilot', 'monthly': 'Monthly'}
@@ -231,6 +232,15 @@ def load_client(slug):
     else:
         cfg['targets'] = [x.strip() for x in cfg['targets']]
         if any(ch in x for x in cfg['targets'] for ch in DASHES): errs.append("'targets' has an em or en dash")
+    bg = cfg['budget']
+    if not isinstance(bg, dict) or set(bg) - {'label', 'per_participant'}:
+        bad('budget', 'must be {} or {"label": "...", "per_participant": [low, high]} (dollars a plan participant a year this client can win)')
+    elif bg:
+        pp = bg.get('per_participant')
+        if (not isinstance(pp, list) or len(pp) != 2 or not all(isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0 for x in pp) or pp[0] > pp[1]):
+            bad('budget', "needs per_participant: [low, high], two dollar amounts with low not above high")
+        if not isinstance(bg.get('label', ''), str) or len(bg.get('label', '')) > 80 or any(ch in bg.get('label', '') for ch in DASHES):
+            bad('budget', 'label must be text up to 80 characters, without em or en dashes')
     if cfg['plan'] not in PLANS: bad('plan', f"must be one of {', '.join(PLANS)}")
     ps = cfg['plan_started']
     if not isinstance(ps, str): bad('plan_started', 'must be a date written YYYY-MM-DD, or empty')

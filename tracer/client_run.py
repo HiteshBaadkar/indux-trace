@@ -611,7 +611,7 @@ def build(slug, preview=False, cfg=None):
             D = [detail_of(e) for e in E]
             name = most(site_free(d.get('filer')) for d in D) or ein[5:]
             city, st = most(str(d.get('city') or '') for d in D), most(site_state(e) for e in E)
-            naics = people = pprev = ticker = p = None; lab = {}; firms = []; people_rows = []; site = None
+            naics = people = pprev = ticker = p = None; lab = {}; firms = []; people_rows = []; site = None; prof = None
         else:
             co = c.execute('select name, city, state, naics, people, people_prev, ticker from company where ein=?', (ein,)).fetchone()
             if not co: continue
@@ -624,6 +624,7 @@ def build(slug, preview=False, cfg=None):
             site = c.execute('select url, source from website where ein=?', (ein,)).fetchone()   # websites.py: by exact ID only
             # people named in public records in their work role (18 Dec 2026): a company release first (it gives the role),
             # then the person who signed the plan's filing. Never from LinkedIn, never a guessed email.
+            prof = c.execute('select data from profile where ein=?', (ein,)).fetchone()      # deepdive.py: everything on file
             people_rows = c.execute('''select name, role, phone, source, url, date, kind from contact where ein=?
                                        order by kind='news' desc, date desc limit 3''', (ein,)).fetchall()
             raw = [f[0] for f in c.execute('select name from firm where plan_key=? order by comp desc', (p[0],))] if p else []
@@ -655,6 +656,9 @@ def build(slug, preview=False, cfg=None):
             contacts=[dict(name=nodash(n or ''), role=nodash(r or ''), phone=ph, source=nodash(src or ''), url=u, date=d, kind=k)
                       for n, r, ph, src, u, d, k in people_rows],
             source_kinds=sorted({KIND_LABEL.get(e.type.split('_')[0], e.type.split('_')[0]) for e in E}),
+            profile=json.loads(prof[0]) if prof else None,
+            score_parts=dict(signal=round(45 * sig), scale=round(35 * scale), fit=round(20 * f)),
+            budget=budget_for(cfg, people),
             plan_year=p[1] if p else None, plan_begins=(f"{MONTHS[int(p[3][5:7]) - 1]} {int(p[3][8:10])}" if p and p[3] and len(p[3]) >= 10 else ''),
             funding=p[4] if p else ('no Form 5500 health plan matched' if unmatched else ''), medical=[nodash(x) for x in json.loads(p[5] or '[]')] if p else [],
             firms=[nodash(x) for x in firms], leaving=leaving, review=nodash(lab.get('review')), cover=leaving * PER if cfg['money'] == 'cobra' else None,
@@ -739,6 +743,14 @@ CSV_COLS = ['EIN', 'Company name', 'Website', 'City', 'State/Region', 'Industry 
             'Key date', 'People leaving', 'Plan participants', 'Firms paid on plan', 'Sources', 'Needs check', 'Target roles',
             'Contact name', 'Contact role', 'Contact phone', 'Contact source', 'Confirmed by']
 KIND_LABEL = {'warn': 'State layoff notices', 'sec': 'SEC filings', 'news': 'News', 'plan': 'Form 5500'}
+def budget_for(cfg, people):
+    """the client's likely yearly budget at this account, from its config: dollars a plan participant a year times the
+    participants. An estimate, labelled as one, with its arithmetic"""
+    pp = (cfg.get('budget') or {}).get('per_participant')
+    if not pp or not people: return None
+    return dict(label=cfg['budget'].get('label') or 'Likely budget for you (estimate)', low=round(people * pp[0]), high=round(people * pp[1]),
+                how=f'{people:,} participants times ${pp[0]:,.0f} to ${pp[1]:,.0f} a participant a year')
+
 def first_contact(a):
     """the first named person on the account (else its main number), as four CSV cells"""
     L = a.get('contacts') or []
