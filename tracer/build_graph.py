@@ -8,7 +8,7 @@ Run: python3 build_graph.py [path.xlsx ...]   (.xlsx paths: read California from
      TRACER_WARN_STATES=CA,TX limits the states read.
 """
 import json, os, sys, datetime, collections, re
-from common import HIST, PIPE, DB, CACHE, db, norm, nodash, TODAY
+from common import HIST, PIPE, DB, CACHE, db, norm, nodash, TODAY, sec_title, sec_name_check
 import warn_states
 
 
@@ -49,6 +49,11 @@ LABELS = [
     ('warn_match', 'M M MANUFACTURING|660748007|TX', 'wrong', 'WARN filer M&M Manufacturing, Inc. (Garland TX, 110) is the Texas maker of sheet metal for air conditioning (plants in Fort Worth, Houston and Garland); not M M Manufacturing, LLC, an apparel maker in Lajas PR (NAICS 315210)', 'audit 13 Dec 2026'),
     ('warn_match', 'JACK IN BOX|952698708|WA', 'wrong', 'The Washington Jack in the Box notices (Kent, Everett, Anacortes) were filed by the franchisee PARS Group LLC (NWFMGI) of Kirkland WA, per the notice files; its staff are not on the plan of Jack in the Box Inc.', 'audit 13 Dec 2026'),
     ('warn_match', 'CHICK FIL A|580941582|PA', 'wrong', 'The Chick-fil-A at Philadelphia International Airport (8500 Essington Ave, 49) was run by the airport food service operator, which its former staff sued in 2026; not Chick-fil-A, Inc.', 'audit 13 Dec 2026'),
+    # blind reviews of Green Imaging, Avante and DisclosedRx, 17 Dec 2026: companies sold, so their buyer decides on benefits
+    ('company', '270387107', 'merged', 'CEC Electrical: Sterling Infrastructure completed its purchase of CEC Facilities Group on 2 Sep 2025; the 401(k) moved to CEC Facilities, LLC (EIN 334353685) and the health plan filed a short year ending 31 Dec 2025', 'review A+B 17 Dec 2026'),
+    ('company', '440324630', 'merged', 'Leggett & Platt became a Somnigroup subsidiary on 26 Aug 2026 (its own 8-K, Items 2.01 and 5.01), then was delisted', 'review A+B 17 Dec 2026'),
+    ('company', '113723753', 'review', 'AES was taken private by a group led by Global Infrastructure Partners and EQT on 2 Dec 2026 (8-K Items 2.01 and 5.01); the new owners may change who decides on benefits', 'review A+B 17 Dec 2026'),
+    ('company', '710581897', 'review', "Acxiom's owner IPG was bought by Omnicom on 26 Nov 2025 and Acxiom is being folded in; check the plan carries on for 2026 and who decides", 'review A+B 17 Dec 2026'),
     ('company', '464309365', 'review', 'The Buffalo notice (760 people, reason given: contract termination) matches New York bill A11547, which moves the Buffalo division to Roswell Park Cancer Research Corporation with staff kept in the same jobs; check how many actually lose cover', 'audit 13 Dec 2026'),
 ]
 c.executemany('INSERT OR REPLACE INTO label VALUES (?,?,?,?,?)', LABELS)
@@ -103,6 +108,48 @@ def fund(p, k=None, most=.8):
         return (f'partly insured on the filing: insured medical covers about {mp:,} of {act:,} active participants; '
                 f'benefits also paid from {src} (no stop-loss filed)')
     return 'insured contract on file'
+
+def people_shown(p, q=None):
+    """(count to show, why it differs from the filing's participants or None). The filing's participant line (l) is kept,
+    except (17 Dec 2026, blind reviews of Avante and DisclosedRx):
+      - a one-off spike: far above both the same filing's active count at the end of the year and the plan's previous
+        filing (q). R.E. Pierson: 224 at the start of 2024, 22,260 at the start of 2025, 245 active at the end of 2025.
+        Empowering People Workshop: 399, then a typo of 5,223 (carried from the end of 2024), then 401. The year-end active
+        count shows. A retiree-heavy plan (Santa Fe Employees Hospital: 753 people, 3 active) is large every year, and a
+        real cut (many at the start, few at the end) has a large previous count too, so both stay as filed.
+      - a first filing's start count can be a placeholder (Our Home: 100 at the start, 889 active at the end): the year-end
+        active count shows when it is larger."""
+    l, act = p['l'], p.get('act') or 0
+    far = lambda n: n and l > 4 * n and l - n >= 500
+    if far(act) and q and far(q.get('l') or 0):
+        return act, (f"The filing's participant count ({l:,}) is far above both its active count at the end of the year ({act:,}) "
+                     f"and the plan's previous filing ({q['l']:,}): likely an entry error, so {act:,} is shown")
+    if p.get('init') and act > l:
+        return act, f"A first filing: its start-of-year count ({l:,}) looks like a placeholder, so the {act:,} active at the end of the year is shown"
+    return l, None
+
+def short_year(p):
+    """the short plan year on file, as 'Month D, YYYY to Month D, YYYY', when the plan year changed (the record shown is a short
+    year, or a later short year is on file); else None. CEC Electrical: September 1 to December 31, 2025; Surefox: January 1
+    to April 30, 2025 (17 Dec 2026)"""
+    span = ([p.get('py'), p.get('pe')] if p.get('short') else p.get('sy')) or []
+    try: a, b = (datetime.date.fromisoformat((x or '')[:10]) for x in span)
+    except ValueError: return None
+    f = lambda d: f"{d:%B} {d.day}, {d.year}"
+    return f'{f(a)} to {f(b)}'
+
+# Schedule C lists every service provider paid; only broker and consultant firms stand in for missing Schedule A brokers,
+# never a claims administrator, pharmacy benefit manager, insurer, auditor or law firm (Prudential: WebTPA, OptumRx, ARAG
+# Insurance Company and Connecticut General are not firms a vendor works through)
+BROKER_WORDS = re.compile(r'\b(AGENC\w*|AGCY|AGNCY|BROKER\w*|BENEFITS?|CONSULT\w*|ADVISOR\w*|ADVISORY|GROUP|PARTNERS|ASSOCIATES|RISK|'
+                          r'MARSH|LOCKTON|GALLAGHER|HUB|USI|NFP|ALERA|ONEDIGITAL|SEQUOIA|NEWFRONT|CBIZ|ACRISURE|ALLIANT|SEGAL|MERCER|'
+                          r'WILLIS|AON|BROWN|HIGGINBOTHAM|ASSUREDPARTNERS|INSURANCE AGENCY)\b')
+NOT_BROKER = re.compile(r'\b(TPA|ADMINISTRAT\w*|ADMIN|CLAIMS?|RX|PHARMAC\w*|LIFE|ASSURANCE|INSURANCE CO(MPANY)?|INS CO|HEALTH PLANS?|'
+                        r'HOSPITALS?|MEDICAL|LABORATOR\w*|DENTAL|VISION|BANK|AUDIT\w*|CPAS?|ACCOUNT\w*|LAW|ATTORNEYS?|LEGAL|'
+                        r'TRUST COMPANY|PAYROLL|PEO)\b')
+def broker_like(name):
+    u = re.sub(r'[^A-Z0-9& ]', ' ', (name or '').upper())
+    return bool(BROKER_WORDS.search(u)) and not NOT_BROKER.search(u)
 
 def medical(p):
     return [x for x in (p.get('car') or []) if 'DENTAL' not in x.upper() and 'VISION' not in x.upper()]
@@ -206,16 +253,31 @@ for ein, L in plans_of.items():
 # people_prev and the plan_growth / plan_shrink events compare the shown plan with its own filing for an earlier plan year in
 # Y_PREV (under its earlier EIN-PN when it was refiled), never with another plan: until 14 Dec 2026 they took the EIN's largest
 # Y_PREV plan of any kind (CVS: 'shrank from 298,847 to 19,861' compared its welfare plan with its retiree plan)
-prev = {}
+prev, odd = {}, {}   # odd: ein -> why the count shown differs from the filing (people_shown)
 for ein, (k, y, p) in best.items():
     q = (years[Y_PREV].get(k) or years[Y_PREV].get(p.get('prev') or '')) if Y_PREV and y == Y_LAST else None
-    if q and (q.get('py') or '') < (p.get('py') or ''): prev[ein] = q['l']
+    # compare like with like: no plan change from a count the filing itself contradicts, or across a plan year change
+    q_ok = q if q and (q.get('py') or '') < (p.get('py') or '') else None
+    if q_ok and not people_shown(q_ok)[1] and not people_shown(p, q_ok)[1] and not short_year(p) and not q_ok.get('short'):
+        prev[ein] = q_ok['l']
+    shown, why = people_shown(p, q_ok)
+    sy = short_year(p)
+    if why: odd[ein] = why
+    if sy: odd[ein] = ((odd.get(ein) + '. ') if odd.get(ein) else '') + \
+        (f'Its first filing is a short plan year ({sy}), so no plan year start is shown; confirm the renewal date' if p.get('init') and p.get('short') else
+         f'The plan year changed: its latest filing is a short plan year ({sy}), so no plan year start is shown; confirm the new renewal date')
     # contract numbers ticked health on either filing of this plan: a stop-loss contract among them shares a contract with
     # health cover even when this year's row ticks stop-loss only
     hc = sorted({x for yy in YEARS for x in (years[yy].get(k, {}).get('hc') or [])})
-    c.execute('INSERT INTO company VALUES (?,?,?,?,?,?,?,?,?,?,?)', (ein, p['n'], norm(p['n']), p['c'], p['st'], p['zip'], p['naics'], p['l'], prev.get(ein) if y == Y_LAST else None, None, None))
-    c.execute('INSERT INTO plan VALUES (?,?,?,?,?,?,?,?,?,?,?)', (k, ein, y, p['l'], p.get('act'), p['py'], fund(dict(p, hc=hc), k), json.dumps(medical(p)), json.dumps(p['sl']) if p.get('sl') else None, p.get('fin', 0), p.get('u', 0)))
-    for name, comp, city, st in (p.get('brk') or [])[:5]:
+    c.execute('INSERT INTO company VALUES (?,?,?,?,?,?,?,?,?,?,?)', (ein, p['n'], norm(p['n']), p['c'], p['st'], p['zip'], p['naics'], shown, prev.get(ein) if y == Y_LAST else None, None, None))
+    c.execute('INSERT INTO plan VALUES (?,?,?,?,?,?,?,?,?,?,?)', (k, ein, y, shown, p.get('act'), None if sy else p['py'], fund(dict(p, hc=hc), k), json.dumps(medical(p)), json.dumps(p['sl']) if p.get('sl') else None, p.get('fin', 0), p.get('u', 0)))
+    # firms paid: Schedule A brokers; when none is filed there, the service providers paid on Schedule C (R.E. Pierson: none on
+    # Schedule A, Marsh & McLennan Agency and Benecon on Schedule C; 17 Dec 2026). Never the employer itself (Franklin Electric
+    # was paid service fees on its own plan's contract), matched by first name word.
+    own = w1(p['n'])
+    paid = [(n, comp, city, st) for n, comp, city, st in (p.get('brk') or [])] or \
+           [(n, comp, '', '') for n, _, comp in (p.get('pv') or []) if broker_like(n)]
+    for name, comp, city, st in [f for f in paid if w1(f[0]) != own][:5]:
         c.execute('INSERT INTO firm VALUES (?,?,?,?,?)', (k, name, comp, city, st))
     # plan-change events from the previous year's filing to the latest
     if y == Y_LAST and prev.get(ein):
@@ -240,11 +302,29 @@ for ein, L in no_plan.items():
         c.execute('INSERT OR REPLACE INTO label VALUES (?,?,?,?,?)', ('company', ein, 'review',
                   f"No current medical plan to show under this EIN. Its Form 5500 health plans on file: {what}. Check where the employees' medical plan is filed.",
                   'plan rules 14 Dec 2026'))
-print('companies', c.execute('select count(*) from company').fetchone()[0], f'({len(no_plan)} with no current medical plan: side plans only)')
+for ein, why in odd.items():
+    if ein not in labelled:
+        c.execute('INSERT OR REPLACE INTO label VALUES (?,?,?,?,?)', ('company', ein, 'review', why + '.', 'plan rules 17 Dec 2026'))
+print('companies', c.execute('select count(*) from company').fetchone()[0], f'({len(no_plan)} with no current medical plan: side plans only;',
+      f'{sum(1 for w in odd.values() if "entry error" in w)} counts the filing contradicts, {sum(1 for w in odd.values() if "short plan year" in w)} plan year changes)')
 # re-attach SEC identifiers (CIK, ticker) from events already linked by EIN
 for ein, det in c.execute("select distinct ein, detail from event where type like 'sec%' and ein not like 'cik:%'").fetchall():
     cik = json.loads(det).get('cik'); f = CACHE / f'sub_{cik}.json'
     c.execute('UPDATE company SET cik=?, ticker=? WHERE ein=?', (cik, ','.join(json.loads(f.read_text()).get('tickers') or []) if f.exists() else None, ein))
+
+# ---- SEC 8-K events already in the DB: titles and name checks by today's rules (common.sec_title, sec_name_check) ----
+LABEL_OF = {'sec_restructuring': 'Restructuring or exit costs reported (8-K Item 2.05)', 'sec_bankruptcy': 'Bankruptcy or receivership reported (8-K Item 1.03)',
+            'sec_acquisition': 'Acquisition or disposition completed (8-K Item 2.01)'}
+n_sec = 0
+for eid, ein, etype, title, det, conf, flags in c.execute("select id, ein, type, title, detail, confidence, flags from event where type like 'sec%'").fetchall():
+    d = json.loads(det or '{}'); nm = d.get('sec_name') or title.split(':')[0]
+    t = sec_title(nm, LABEL_OF.get(etype, title.split(': ', 1)[-1]), d.get('items'))
+    co = c.execute('select name from company where ein=?', (ein,)).fetchone()
+    flag = sec_name_check(nm, co[0]) if co else ''
+    new_conf, new_flags = (('needs check' if flag else 'exact (EIN)'), flag) if co else (conf, flags or '')
+    if (t, new_conf, new_flags) != (title, conf, flags or ''):
+        c.execute('UPDATE OR IGNORE event SET title=?, confidence=?, flags=? WHERE id=?', (t, new_conf, new_flags, eid)); n_sec += 1
+print('SEC events updated by the title and name rules:', n_sec)
 
 # ---- WARN notices from every state reader (warn_states/<st>.py): match by normalised name, then grade the match ----
 name_to_ein = collections.defaultdict(list)

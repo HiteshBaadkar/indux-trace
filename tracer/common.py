@@ -270,6 +270,28 @@ def csv_cell(v):
     return "'" + v if isinstance(v, str) and v[:1] in FORMULA_START else v
 
 
+# ---- SEC 8-K titles and matches (December 17, 2026, blind reviews of Avante and DisclosedRx) ----
+# An 8-K that reports Item 5.01 (changes in control of the registrant) with Item 2.01 is the company itself being bought
+# (Leggett & Platt by Somnigroup, AES by GIP and EQT), never "acquisition completed" as if it had bought something.
+CONTROL_TITLE = 'Change in control: the company itself was acquired (8-K Items 2.01 and 5.01)'
+SEC_COMMON = set('''HOLDINGS HOLDING GROUP INTERNATIONAL AMERICA AMERICAN AMERICAS NATIONAL SERVICES SERVICE SOLUTIONS TECHNOLOGIES
+    TECHNOLOGY INDUSTRIES PARTNERS GLOBAL BANCORP FINANCIAL ENTERPRISES SYSTEMS CORPORATION COMPANY NEW'''.split())
+
+def sec_title(name, label, items):
+    """the event title of one 8-K: the change-in-control wording when Items 2.01 and 5.01 come together"""
+    if '5.01' in (items or []) and '2.01' in (items or []): return f'{name}: {CONTROL_TITLE}'
+    return f'{name}: {label}'
+
+def sec_name_check(sec_name, company_name):
+    """a 'check: ...' flag when the EDGAR filer's name shares no word with the employer it matched by EIN, else ''.
+    EDGAR's filer header can keep an EIN the company no longer uses: LiveRamp Holdings (cover page EIN 83-1269307) still
+    shows Acxiom's old 710581897, which Acxiom LLC's health plan files under. A renamed company also trips it; the flag only
+    asks reviewers to check the cover page."""
+    w = lambda x: {t for t in norm(x).split() if len(t) > 2 and t not in SEC_COMMON}
+    a, b = w(sec_name), w(company_name)
+    if not a or not b or a & b or any(x[:5] == y[:5] for x in a for y in b if len(x) >= 5 and len(y) >= 5): return ''
+    return f'check: the SEC filer ({sec_name}) has another name than the employer; confirm the EIN on the filing\'s cover page'
+
 def event_review_key(ein, etype, date, title, effective=None):
     """the review ledger key of one event: 'E:' + ekey, with the effective date folded in when there is one, so a verdict
     stops counting if the layoff date changes (added December 13, 2026)"""

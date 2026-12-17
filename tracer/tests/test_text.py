@@ -72,6 +72,23 @@ class Firms(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertTrue(client_run.is_firm(name))
 
+    def test_filing_typos_in_names(self):
+        self.assertEqual(client_run.tidy('HUB IINTERNATIONAL TEXAS INC'), 'HUB International Texas Inc')
+        self.assertEqual(client_run.tidy('IAS SERIES OF LOCKTON SPECIAL TIES'), 'Ias Series of Lockton Specialties')
+        self.assertEqual(client_run.tidy('CGNA'), 'Cigna')
+        self.assertEqual(client_run.tidy('ACCRETIVE ENROLLMENT SERVICES LLC D'), 'Accretive Enrollment Services LLC')
+        self.assertEqual(client_run.tidy('SPECIAL TIES INC'), 'Specialties Inc')
+        self.assertEqual(client_run.tidy('Owens & Minor , Inc'), 'Owens & Minor, Inc')
+
+    def test_sec_titles_and_names(self):
+        self.assertEqual(common.sec_title('Leggett & Platt Inc', 'Acquisition or disposition completed (8-K Item 2.01)', ['2.01', '5.01', '9.01']),
+                         'Leggett & Platt Inc: ' + common.CONTROL_TITLE)
+        self.assertEqual(common.sec_title('Terex Corp', 'Acquisition or disposition completed (8-K Item 2.01)', ['2.01', '9.01']),
+                         'Terex Corp: Acquisition or disposition completed (8-K Item 2.01)')
+        self.assertTrue(common.sec_name_check('LiveRamp Holdings, Inc.', 'ACXIOM LLC').startswith('check:'))
+        self.assertEqual(common.sec_name_check('Comcast Corp', 'COMCAST CORPORATION'), '')
+        self.assertEqual(common.sec_name_check('Leggett & Platt Inc', 'LEGGETT & PLATT, INCORPORATED'), '')
+
     def test_firm_family_first_word(self):
         self.assertEqual(client_run.firm_family('LOCKTON COMPANIES'), client_run.firm_family('Lockton Compnaies LLC'))
         self.assertEqual(client_run.firm_family('The Hilb Group'), 'HILB')

@@ -41,8 +41,14 @@ WEAK = {'needs check', 'headline, verify', 'low'}   # match confidences shown as
 PRODUCT_SLUG = re.sub(r'[^a-z0-9]+', '-', PRODUCT_NAME.lower()).strip('-')
 
 KEEP = {'LLC', 'LLP', 'LP', 'USA', 'US', 'NFP', 'HUB', 'EPIC', 'AES', 'TJX', 'RTX', 'HD', 'PVH', 'ISS', 'JVS', 'II', 'III', 'CA', 'NY', 'PA', 'PR', 'WTW', 'ABC', 'VS', 'GIS', 'MBL', 'USI', 'PKA', 'IBM', 'CVS', 'UPS', 'SYS', 'AT&T'}
+# typos filers repeat in firm and carrier names, fixed before display (December 17, 2026 reviews): 'HUB Iinternational',
+# 'Lockton Special Ties', 'Cgna', and a cut-off letter after the legal form ('Accretive Enrollment Services LLC D')
+TYPOS = [(r'\bIINTERNATIONAL\b', 'INTERNATIONAL'), (r'\bSPECIAL TIES\b', 'SPECIALTIES'), (r'\bCGNA\b', 'CIGNA'),
+         (r'\b(LLC|INC|CORP|LTD|LLP|LP)\.?\s+[A-Z]$', r'\1')]
+
 def tidy(s):
     s = re.sub(r'\s+,', ',', re.sub(r'\s+', ' ', s or '')).strip().rstrip(',')      # 'Owens & Minor , Inc' -> 'Owens & Minor, Inc'
+    for a, b in TYPOS: s = re.sub(a, b, s, flags=re.I)
     def cap(x):   # each run of letters capitalised, so '(AMERICAS)' -> '(Americas)', '@RISK' -> '@Risk', '(U.S.)' stays
         return re.sub(r"[A-Za-z][A-Za-z']*", lambda m: m.group(0)[0].upper() + m.group(0)[1:].lower(), x)
     def word(w):

@@ -8,7 +8,7 @@ Each run is recorded with common.log_source('SEC 8-K', ok, filings, newest file 
 or company lookup failed is logged ok=0 (so the next default start does not move past the gap) and exits 1.
 """
 import sys, json, time, datetime, urllib.request, urllib.parse
-from common import db, state, CACHE, UA, TODAY, log_source
+from common import db, state, CACHE, UA, TODAY, log_source, sec_title, sec_name_check
 
 SOURCE = 'SEC 8-K'
 FIRST_START = '2026-06-01'
@@ -97,10 +97,11 @@ def fetch(start, end):
                     if ein in known:
                         linked += 1
                         c.execute('UPDATE company SET cik=?, ticker=? WHERE ein=?', (cik, ','.join(info.get('tickers') or []), ein))
+                    flag = sec_name_check(name, (c.execute('select name from company where ein=?', (ein,)).fetchone() or [''])[0]) if ein in known else ''
                     cur = c.execute('INSERT OR IGNORE INTO event(ein,date,type,strength,title,detail,source,url,confidence,flags) VALUES (?,?,?,?,?,?,?,?,?,?)',
-                                    (ein or f'cik:{cik}', s['file_date'], etype, strength, f'{name}: {label}',
-                                     json.dumps(dict(items=s.get('items'), cik=cik, sec_name=name)),
-                                     'SEC EDGAR 8-K', url, 'exact (EIN)' if ein in known else 'not in 5500 graph', ''))
+                                    (ein or f'cik:{cik}', s['file_date'], etype, strength, sec_title(name, label, s.get('items')),
+                                     json.dumps(dict(items=s.get('items'), cik=cik, sec_name=name)), 'SEC EDGAR 8-K', url,
+                                     ('needs check' if flag else 'exact (EIN)') if ein in known else 'not in 5500 graph', flag))
                     added += cur.rowcount
                 frm += len(hits)
                 if not hits or frm >= d['hits']['total']['value'] or frm >= 1000:

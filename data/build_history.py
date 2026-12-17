@@ -11,7 +11,8 @@ prev the plan's previous EIN-PN when it was refiled under a new sponsor EIN,
 car up to four insured medical carriers (contract_kind() 'medical' only: the four covering the most people, listed
 alphabetically), mp persons covered on all those contracts (None when one of them gives no count), dv 1 when every health, HMO or PPO contract is dental or vision, dvn 1 when every such carrier is
 named dental or vision (the rule before December 13, 2026: build_graph.py keeps its company list on it),
-brk firms paid, pv service providers, fin final filing, short short plan year, init first filing.
+brk firms paid, pv service providers, fin final filing, short short plan year, init first filing, pe plan year end,
+sy [begin, end] of a later short plan year on file in the same dataset (the plan year changed; December 17, 2026).
 Run: python3 data/build_history.py [years...]   (raw zips from data/fetch_dol.sh, or TRACER_DOL_RAW=<folder>)
 """
 import os, csv, io, json, re, sys, zipfile, collections, datetime
@@ -71,6 +72,11 @@ SUPPLEMENTAL = re.compile(r'METROPOLITAN LIFE|\bMETLIFE\b|RELIANCE STANDARD|TRAN
 
 def tick(r, box): return r.get(f'WLFR_BNFT_{box}_IND') == '1'
 
+def health_tick(r):
+    """the row covers health: the health box, or HMO or PPO with neither dental nor vision ticked (a dental HMO is dental:
+    Resideo's Cigna stop-loss row ticks dental, HMO and stop-loss, and its 'other' text says prepaid dental; December 17)"""
+    return tick(r, 'HEALTH') or ((tick(r, 'HMO') or tick(r, 'PPO')) and not (tick(r, 'DENTAL') or tick(r, 'VISION')))
+
 def premium(r):
     """line 10a when present, else line 9a (a carrier that also reports the plan's own claims puts them in 9a on the same row)"""
     p9, p10 = (num(r.get('WLFR_PREMIUM_RCVD_AMT')) or num(r.get('WLFR_TOT_EARNED_PREM_AMT'))), num(r.get('WLFR_TOT_CHARGES_PAID_AMT'))
@@ -102,7 +108,7 @@ def contract_id(r):
 
 def build(year):
     OUT.mkdir(parents=True, exist_ok=True)
-    plans, ack = {}, {}
+    plans, ack, shorts = {}, {}, {}
     refiled = {}   # old EIN-PN -> [new EIN-PN, year, plan year begin, new sponsor name, name reported for the old sponsor]
     for r in rows(year, 'F_5500'):
         le, lp, ek = g(r, 'LAST_RPT_SPONS_EIN'), g(r, 'LAST_RPT_PLAN_NUM'), g(r, 'SPONS_DFE_EIN') + '-' + g(r, 'SPONS_DFE_PN')
@@ -118,6 +124,7 @@ def build(year):
         py = g(r, 'FORM_PLAN_YEAR_BEGIN_DATE')
         cur = plans.get(k)
         short = 1 if r.get('SHORT_PLAN_YR_IND') == '1' else 0
+        if short and py > (shorts.get(k) or ('',))[0]: shorts[k] = (py, g(r, 'FORM_TAX_PRD'))
         # a full-year filing beats a short-year one; then the later plan year; then an amendment over the original
         if cur and (cur['short'] == 0, cur['py'], cur['amd']) >= (short == 0, py, 1 if r.get('AMENDED_IND') == '1' else 0): continue   # an amendment corrects the original
         sfk = ('g' if r.get('BENEFIT_GEN_ASSET_IND') == '1' else '') + ('t' if r.get('BENEFIT_TRUST_IND') == '1' else '')
@@ -125,13 +132,17 @@ def build(year):
         plans[k] = dict(ack=r['ACK_ID'], ein=ein, n=g(r, 'SPONSOR_DFE_NAME'), pnm=g(r, 'PLAN_NAME'), wc=g(r, 'TYPE_WELFARE_BNFT_CODE'),
                         st=g(r, 'SPONS_DFE_LOC_US_STATE', 'SPONS_DFE_MAIL_US_STATE'),
                         c=g(r, 'SPONS_DFE_LOC_US_CITY', 'SPONS_DFE_MAIL_US_CITY').title(), zip=g(r, 'SPONS_DFE_LOC_US_ZIP', 'SPONS_DFE_MAIL_US_ZIP')[:5],
-                        naics=g(r, 'BUSINESS_CODE')[:6], py=py, l=n, act=count(r.get('TOT_ACTIVE_PARTCP_CNT')), ab=count(r.get('TOT_ACT_PARTCP_BOY_CNT')),
+                        naics=g(r, 'BUSINESS_CODE')[:6], py=py, pe=g(r, 'FORM_TAX_PRD'), l=n, act=count(r.get('TOT_ACTIVE_PARTCP_CNT')), ab=count(r.get('TOT_ACT_PARTCP_BOY_CNT')),
                         sf=1 if sfk else 0, sfk=sfk, ins=ins,
                         u=1 if r.get('COLLECTIVE_BARGAIN_IND') == '1' else 0, amd=1 if r.get('AMENDED_IND') == '1' else 0,
                         adm=g(r, 'ADMIN_NAME') if r.get('ADMIN_NAME_SAME_SPON_IND') != '1' else '', fin=1 if r.get('FINAL_FILING_IND') == '1' else 0,
                         short=short, init=1 if r.get('INITIAL_FILING_IND') == '1' else 0,
                         prev=(g(r, 'LAST_RPT_SPONS_EIN') + '-' + g(r, 'LAST_RPT_PLAN_NUM')) if g(r, 'LAST_RPT_SPONS_EIN') else '')
-    for k, p in plans.items(): ack[p['ack']] = k
+    for k, p in plans.items():
+        ack[p['ack']] = k
+        # a short plan year that began after the record kept: the plan year changed (CEC Electrical: full year from
+        # September 1, then a short year September 1 to December 31, 2025, so 'September 1' no longer holds)
+        if k in shorts and shorts[k][0] > p['py']: p['sy'] = list(shorts[k])
     sl, bcomm = collections.defaultdict(list), collections.Counter()
     car, old_car, kinds = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(list)
     persons = collections.defaultdict(dict)        # plan -> {(carrier, contract): persons covered} on insured medical contracts
@@ -142,12 +153,15 @@ def build(year):
         name = g(r, 'INS_CARRIER_NAME').title()
         bcomm[k] += num(r.get('INS_BROKER_COMM_TOT_AMT')) + num(r.get('INS_BROKER_FEES_TOT_AMT'))
         health = tick(r, 'HEALTH') or tick(r, 'PPO') or tick(r, 'HMO')
-        if health and contract_id(r) and not (not tick(r, 'HEALTH') and (tick(r, 'DENTAL') or tick(r, 'VISION'))): hc[k].add(contract_id(r))
+        if health_tick(r) and contract_id(r): hc[k].add(contract_id(r))
         if tick(r, 'STOP_LOSS'):
             # premium: experience-rated (line 9a) or non-experience-rated (line 10a, where most stop-loss premiums are reported)
             prem, p9, p10 = premium(r)
+            # an empty row (no one covered, no premium) is no proof of stop-loss, as an empty medical row is no insured contract
+            # (Surefox: an empty Cigna dental and stop-loss row on a short year; December 17)
+            if prem <= 0 and int(num(r.get('INS_PRSN_COVERED_EOY_CNT'))) <= 0: continue
             sl[k].append((name, g(r, 'INS_POLICY_FROM_DATE'), g(r, 'INS_POLICY_TO_DATE'), prem, int(num(r.get('INS_PRSN_COVERED_EOY_CNT'))),
-                          num(r.get('WLFR_CLAIMS_PAID_AMT')), 1 if health else 0, 1 if (p9 and p10) else 0, contract_id(r)))
+                          num(r.get('WLFR_CLAIMS_PAID_AMT')), 1 if health_tick(r) else 0, 1 if (p9 and p10) else 0, contract_id(r)))
             continue
         if not (name and health): continue
         old_car[k].add(name)                                             # the list before December 13 (dvn below)

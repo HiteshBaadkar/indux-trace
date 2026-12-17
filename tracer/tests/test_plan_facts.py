@@ -30,9 +30,11 @@ def load_build_history():
 def graph_rules():
     """the plan rules of build_graph.py as functions, without running the script (it builds the graph at import)"""
     tree = ast.parse((support.TRACER / 'build_graph.py').read_text(encoding='utf-8'))
-    names = {'FUND_OVERRIDE', 'SIDE_CODES', 'SIDE_TEXT', 'RETIREE_RE', 'ACTIVES_RE', 'FSA_RE', 'EAP_RE', 'LIMITED_RE', 'COVER_RE'}
+    names = {'FUND_OVERRIDE', 'SIDE_CODES', 'SIDE_TEXT', 'RETIREE_RE', 'ACTIVES_RE', 'FSA_RE', 'EAP_RE', 'LIMITED_RE', 'COVER_RE',
+             'BROKER_WORDS', 'NOT_BROKER'}
     keep = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in
-            {'fund', 'medical', 'own_words', 'side_plan', 'dental_only', 'newest_records', 'current_plan', 'plan_name'}
+            {'fund', 'medical', 'own_words', 'side_plan', 'dental_only', 'newest_records', 'current_plan', 'plan_name',
+             'people_shown', 'short_year', 'broker_like'}
             or isinstance(n, ast.Assign) and any(getattr(t, 'id', None) in names for t in n.targets)]
     import common, datetime
     ns = {'re': re, 'datetime': datetime, 'nodash': common.nodash}
@@ -608,3 +610,54 @@ class ClientRunOnNewGraph(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Reviews17Dec(unittest.TestCase):
+    """the 17 Dec 2026 blind reviews of Green Imaging, Avante and DisclosedRx, as rules"""
+    @classmethod
+    def setUpClass(cls):
+        cls.g = graph_rules()
+        cls.bh = load_build_history()
+
+    def test_count_the_filing_contradicts(self):
+        n, why = self.g['people_shown'](rec('PIERSON CONSTRUCTION CO', 'HEALTH PLAN', '2025-01-01', 22260, 245, ab=258),
+                                        rec('PIERSON CONSTRUCTION CO', 'HEALTH PLAN', '2024-01-01', 224, 258))
+        self.assertEqual(n, 245)
+        self.assertIn('entry error', why)
+        retirees = rec('EMPLOYEES HOSPITAL', 'RETIREE AND ACTIVE HEALTH PLAN', '2025-01-01', 753, 3, ab=3)
+        self.assertEqual(self.g['people_shown'](retirees, dict(retirees, py='2024-01-01', l=790))[1], None,
+                         'a plan that is large every year is not an entry error')
+        prev = rec('WORKSHOP INC', 'HEALTH PLAN', '2024-01-01', 399, 5223, ab=399)
+        n, why = self.g['people_shown'](rec('WORKSHOP INC', 'HEALTH PLAN', '2025-01-01', 5223, 401, ab=5223), prev)
+        self.assertEqual(n, 401, 'a one-off spike between the previous filing and the year end')
+        cut = rec('CLOSING INC', 'HEALTH PLAN', '2024-01-01', 5000, 4900)
+        n, why = self.g['people_shown'](rec('CLOSING INC', 'HEALTH PLAN', '2025-01-01', 5000, 300, ab=5000), cut)
+        self.assertEqual((n, why), (5000, None), 'a real cut during the year stays')
+        n, why = self.g['people_shown'](rec('ACME INC', 'HEALTH PLAN', '2025-01-01', 1200, 1100))
+        self.assertEqual((n, why), (1200, None), 'an ordinary count stays')
+
+    def test_first_filing_placeholder(self):
+        r = dict(rec('OUR HOME INC', 'HEALTH PLAN', '2025-01-01', 100, 889), init=1)
+        n, why = self.g['people_shown'](r)
+        self.assertEqual(n, 889)
+        self.assertIn('first filing', why)
+
+    def test_short_plan_year(self):
+        r = dict(rec('CEC INC', 'HEALTH PLAN', '2025-09-01', 1155, 1090), short=1, pe='2025-12-31')
+        self.assertEqual(self.g['short_year'](r), 'September 1, 2025 to December 31, 2025')
+        r = dict(rec('ACME INC', 'HEALTH PLAN', '2024-09-01', 900, 880), sy=['2025-09-01', '2025-12-31'])
+        self.assertEqual(self.g['short_year'](r), 'September 1, 2025 to December 31, 2025')
+        self.assertIsNone(self.g['short_year'](rec('ACME INC', 'HEALTH PLAN', '2025-01-01', 900, 880)))
+
+    def test_schedule_c_firms_that_stand_in_for_brokers(self):
+        ok = self.g['broker_like']
+        for n in ('MARSH & MCLENNAN AGENCY, LLC EAST', 'THE BENECON GROUP, LLC', 'WILLIS TOWERS WATSON US LLC'):
+            self.assertTrue(ok(n), n)
+        for n in ('AETNA', 'WEBTPA', 'OPTUMRX', 'ARAG INSURANCE COMPANY', 'CONNECTICUT GENERAL LIFE INS CO', 'GROUP ADMINISTRATORS, LTD.'):
+            self.assertFalse(ok(n), n)
+
+    def test_dental_hmo_stop_loss_row_shares_no_health_contract(self):
+        tick = self.bh.health_tick
+        self.assertFalse(tick(sched_a('A1', 'Cigna Health And Life Insurance Company', 6630, {'DENTAL', 'HMO', 'STOP_LOSS'}, 6058816)))
+        self.assertTrue(tick(sched_a('A1', 'Anthem', 325, {'HEALTH', 'PPO', 'STOP_LOSS'}, 2520000)))
+        self.assertTrue(tick(sched_a('A1', 'Anthem', 325, {'PPO', 'STOP_LOSS'}, 2520000)))

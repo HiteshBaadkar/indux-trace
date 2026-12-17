@@ -74,6 +74,17 @@ The full rules and their reasons are in `tracer/HANDOFF.md`. In short:
 - **A person's name with only a legal suffix is not a firm** (decided December 17): "Jason Perkins LLC", "Donald C Savoy Inc" are hidden like individuals (`person_llc()` in `client_run.py`). A founder's name with a business word stays ("Reuben Warner Associates, Inc"), as do "... Co" firms ("James B Oswald Co") and partnerships ("Gregory and Appel Inc"). It hides 140 of the graph's 32,025 firm spellings and none shown to the six sample clients.
 - **NJ and PA show the published month** ("notice posted November 2026", "notice received October 2026"), never an invented day.
 
+### Rules from the December 17 review round (Green Imaging, Avante, DisclosedRx: six blind reviews, 268 verdicts)
+
+- **Sold companies leave the slate.** CEC Electrical (Sterling, September 2025) and Leggett & Platt (Somnigroup, August 2026) are `merged` labels; AES (taken private December 2) and Acxiom (owner IPG bought by Omnicom) are `review` labels. An 8-K with Items 2.01 and 5.01 together now reads "Change in control: the company itself was acquired", never "acquisition completed" (`common.sec_title`; 156 such filings).
+- **SEC matches check the filer's name.** EDGAR's header can keep an EIN the company no longer uses (LiveRamp still shows Acxiom's old EIN). When the filer's name shares no word with the employer's, the event is "needs check" (`common.sec_name_check`).
+- **Counts the filing contradicts are not shown as filed** (`people_shown()` in `build_graph.py`): a one-off spike far above both the same filing's year-end active count and the plan's previous filing (R.E. Pierson: 224, then 22,260, then 245 active; Empowering People Workshop: 399, then 5,223, then 401). Five plans in the graph. Retiree-heavy plans (many people, few active, every year) stay as filed. A first filing's placeholder start count gives way to its year-end active count. Each carries a `review` label saying why, and no plan change is claimed from it.
+- **Short plan years:** a plan whose latest filing is a short plan year (or has a later one on file) shows no plan year start and a `review` label (CEC: September 1 to December 31, 2025; 1,320 plans).
+- **Empty Schedule A rows prove nothing:** a stop-loss row with no one covered and no premium no longer makes a plan "stop-loss on file" (Surefox), as an empty medical row was already no insured contract.
+- **A dental HMO is dental:** a stop-loss row ticking dental and HMO (not health) no longer "shares a contract with health cover" (Resideo).
+- **Firms paid:** never the employer itself (Franklin Electric, Comcast); when Schedule A lists no broker, broker and consultant firms paid on Schedule C stand in (R.E. Pierson: Marsh & McLennan Agency, Benecon), never a claims administrator, pharmacy benefit manager or insurer.
+- **Filing typos fixed before display:** "Iinternational", "Special Ties", "Cgna", a cut-off letter after LLC.
+
 ## Done since December 13
 
 - Plan facts rules (above), fixed from the When reviews. Firms made of surnames ("Conner Strong & Buckelew") count as firms. Sentence counts are rebuilt after a wrong event is removed.
