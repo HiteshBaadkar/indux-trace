@@ -111,9 +111,15 @@ def install():
         print(f'  {P}tunnel: stopped (Tailscale Funnel serves {funnel_origin()})')
     for name, a in agents().items():
         path = AGENTS / f'{P}{name}.plist'
-        if loaded(name): launchctl('bootout', f'gui/{UID}/{P}{name}')
+        if loaded(name):
+            launchctl('bootout', f'gui/{UID}/{P}{name}')
+            for _ in range(20):                       # bootout returns before the job is gone; bootstrapping too soon fails
+                if not loaded(name): break            # with 'Input/output error' (serve, December 17)
+                time.sleep(.5)
         with open(path, 'wb') as f: plistlib.dump(plist(name, a), f)
         r = launchctl('bootstrap', f'gui/{UID}', str(path))
+        if r.returncode:
+            time.sleep(2); r = launchctl('bootstrap', f'gui/{UID}', str(path))
         print(f'  {P}{name}: {"started" if r.returncode == 0 else "FAILED " + r.stderr.strip()}')
     for _ in range(30):
         if address(): break
