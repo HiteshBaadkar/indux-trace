@@ -116,6 +116,7 @@ def build(year):
     no4a = set()   # welfare plans whose filing this year no longer ticks health (4A): an older health filing of theirs is stale
     work = {}      # EIN -> [active participants, all participants, plan name] of its largest retirement plan: the closest public count
                    # of its employees (a health plan counts only those enrolled). For the company deep dive (18 Dec 2026)
+    phones = {}    # EIN -> every sponsor phone on its filings this year: a number one digit off the others is a typo
     signers = {}   # EIN -> [name, 's' sponsor or 'a' administrator, signed date, plan name, sponsor phone]: the newest signature on any
                    # of the employer's Form 5500 filings (its 401(k) too), for plans whose own filing names no one (18 Dec 2026)
     refiled = {}   # old EIN-PN -> [new EIN-PN, year, plan year begin, new sponsor name, name reported for the old sponsor]
@@ -126,6 +127,8 @@ def build(year):
         if (r.get('TYPE_PENSION_BNFT_CODE') or '').strip() and g(r, 'SPONS_DFE_EIN') and r.get('TYPE_PLAN_ENTITY_CD') != '1':
             wa, wt = count(r.get('TOT_ACTIVE_PARTCP_CNT')) or 0, int(num(r.get('TOT_PARTCP_BOY_CNT')))
             if wa > (work.get(g(r, 'SPONS_DFE_EIN')) or [0])[0]: work[g(r, 'SPONS_DFE_EIN')] = [wa, wt, g(r, 'PLAN_NAME')[:80]]
+        ph_ = re.sub(r'\D', '', g(r, 'SPONS_DFE_PHONE_NUM'))
+        if len(ph_) == 10 and g(r, 'SPONS_DFE_EIN'): phones.setdefault(g(r, 'SPONS_DFE_EIN'), set()).add(ph_)
         sn = g(r, 'SPONS_SIGNED_NAME', 'SPONS_MANUAL_SIGNED_NAME', 'ADMIN_SIGNED_NAME', 'ADMIN_MANUAL_SIGNED_NAME')
         if sn and g(r, 'SPONS_DFE_EIN'):
             sd = g(r, 'SPONS_SIGNED_DATE', 'SPONS_MANUAL_SIGNED_DATE', 'ADMIN_SIGNED_DATE', 'ADMIN_MANUAL_SIGNED_DATE')[:10]
@@ -214,6 +217,12 @@ def build(year):
         if not k: continue
         name = g(r, 'INS_BROKER_NAME')
         if not name: continue
+        # a payee on the broker schedule that is no broker: the form's own code says third-party administrator (5), bank,
+        # trust company, fund or investment manager (1, 2, 6, 7), or it was paid a fee described as administrative and no
+        # commission (Workday Inc on Patient First: $12,363 'administrative'; reviews of December 18, round four)
+        code, fee_text = g(r, 'INS_BROKER_CODE'), g(r, 'INS_BROKER_FEES_PD_TEXT').upper()
+        if code in ('1', '2', '5', '6', '7'): continue
+        if not num(r.get('INS_BROKER_COMM_PD_AMT')) and re.search(r'ADMIN|TPA|CLAIMS|SOFTWARE|TECHNOLOGY|PLATFORM|ENROLL', fee_text) and code != '3': continue
         brk[k][name] += num(r.get('INS_BROKER_COMM_PD_AMT')) + num(r.get('INS_BROKER_FEES_PD_AMT'))
         bloc[name] = (g(r, 'INS_BROKER_US_CITY').title(), g(r, 'INS_BROKER_US_STATE'))
     prov = collections.defaultdict(list)
@@ -257,6 +266,7 @@ def build(year):
     with open(OUT / f'{year}.json', 'w') as f: json.dump(plans, f, separators=(',', ':'))
     with open(OUT / f'refiled_{year}.json', 'w') as f: json.dump(refiled, f, separators=(',', ':'))
     keep = {p['ein'] for p in plans.values()}
+    with open(OUT / f'phones_{year}.json', 'w') as f: json.dump({e: sorted(v) for e, v in phones.items() if e in keep and len(v) > 1}, f, separators=(',', ':'))
     with open(OUT / f'no4a_{year}.json', 'w') as f: json.dump(sorted(no4a), f, separators=(',', ':'))
     with open(OUT / f'workforce_{year}.json', 'w') as f: json.dump({e: v for e, v in work.items() if e in keep}, f, separators=(',', ':'))
     for k, p in plans.items(): p['pa'], p['pm'] = round(prem_all.get(k, 0)), round(prem_med.get(k, 0))   # premiums on every Schedule A contract; on insured medical ones

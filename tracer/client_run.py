@@ -44,6 +44,7 @@ KEEP = {'LLC', 'LLP', 'LP', 'USA', 'US', 'NFP', 'HUB', 'EPIC', 'AES', 'TJX', 'RT
 # typos filers repeat in firm and carrier names, fixed before display (December 17, 2026 reviews): 'HUB Iinternational',
 # 'Lockton Special Ties', 'Cgna', and a cut-off letter after the legal form ('Accretive Enrollment Services LLC D')
 TYPOS = [(r'\bIINTERNATIONAL\b', 'INTERNATIONAL'), (r'\bSPECIAL TIES\b', 'SPECIALTIES'), (r'\bCGNA\b', 'CIGNA'),
+         (r'\bSTEATH\b', 'STEALTH'), (r'\bINSURNACE\b', 'INSURANCE'),
          (r'\b(LLC|INC|CORP|LTD|LLP|LP)\.?\s+[A-Z]$', r'\1')]
 
 def tidy(s):
@@ -61,7 +62,7 @@ def tidy(s):
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 # firm words, with the cut-off spellings Schedule C names come in ('COTTINGHAM AND BUTLER INSURANC', 'ASSURANCE, MARSH & MCLENNAN
 # AGCY', 'MARSHALL & STERLING EMPLOYEE BENEFI'). BENEFIELD and BENEFIEL are surnames, so the BENEFIT cut-offs are listed one by one
-BIZ = r'\b(INC|INCORPORATED|LLC|L L C|LLP|LP|LTD|LIMITED|CORP|CORPORATION|CO|COMPANY|COMPANIES|GROUP|AGENC\w*|AGCY|AGNCY|AGY|INSUR\w*|INS|BENEFITS?|BENEFI|BENEF|BENE|BENFTS|BNFTS|PARTNERS|SERVICES|SERVICE|SVCS|ASSOC\w*|CONSULTING|CONSULTANTS|SOLUTIONS|FINANCIAL|ADVISORS|ADVISORY|BROKERAGE|TRUST|PLANS|ADMINISTRATORS|ADMINISTRA\w*|RISK|HEALTH|CAPITAL|FUNDING|MANAGEMENT|NETWORK|SYSTEMS|SYS|HOLDINGS|SECURITIES|CENTER|INTERNATIONAL|WATSON|MERCER|AON|MARSH|LOCKTON|GALLAGHER|HUB|USI|NFP|EPIC|ALERA|ONEDIGITAL|SEQUOIA|NEWFRONT|CBIZ|BSWIFT|WEX|TRION|ACRISURE|ALLIANT|SEGAL|BUCK|PAYCHEX|ADP)\b'
+BIZ = r'\b(INC|INCORPORATED|LLC|L L C|LLP|LP|LTD|LIMITED|CORP|CORPORATION|CO|COMPANY|COMPANIES|GROUP|AGENC\w*|AGCY|AGNCY|AGY|INSUR\w*|INS|BENEFITS?|BENEFI|BENEF|BENE|BENFTS|BNFTS|PARTNERS|SERVICES|SERVICE|SVCS|ASSOC\w*|CONSULTING|CONSULTANTS|SOLUTIONS|FINANCIAL|ADVISORS|ADVISORY|BROKERAGE|TRUST|PLANS|ADMINISTRATORS|ADMINISTRA\w*|RISK|HEALTH|CAPITAL|FUNDING|MANAGEMENT|NETWORK|SYSTEMS|SYS|HOLDINGS|SECURITIES|CENTER|INTERNATIONAL|JOINT VENTURE|VENTURES?|WATSON|MERCER|AON|MARSH|LOCKTON|GALLAGHER|HUB|USI|NFP|EPIC|ALERA|ONEDIGITAL|SEQUOIA|NEWFRONT|CBIZ|BSWIFT|WEX|TRION|ACRISURE|ALLIANT|SEGAL|BUCK|PAYCHEX|ADP)\b'
 # broker brands that are also surnames or plain words: 'LAURA BUCK', 'ELLEN H GALLAGHER' and 'BUCK, JENNIFER N' are people on
 # Schedule C, so a brand counts alone only when it leads the name or sits in a firm phrase ('J W Terrill, a Marsh & McLennan Agency')
 BRANDS = r'\b(WATSON|MERCER|AON|MARSH|LOCKTON|GALLAGHER|HUB|USI|NFP|EPIC|ALERA|ONEDIGITAL|SEQUOIA|NEWFRONT|CBIZ|BSWIFT|WEX|TRION|ACRISURE|ALLIANT|SEGAL|BUCK|PAYCHEX|ADP)\b'
@@ -176,8 +177,14 @@ def dangling(p):
         q = re.sub(r'(?i)[\s,&/]+(of|an|a|the|and|dba|d/b/a|t/a|for)$', '', p).strip(' ,;:&/.')
         if q == p or not q: return p
         p = q
+# one firm under two names on a filing shows once (reviews of December 18): EPIC is Edgewood Partners Insurance Center,
+# OneDigital files as Digital Insurance, McGriff is part of Marsh McLennan Agency, J Smith Lanier too
+ALIASES = [(r'EDGEWOOD PARTNERS', 'EPIC'), (r'DIGITAL INSUR', 'ONEDIGITAL'), (r'ONE DIGITAL', 'ONEDIGITAL'), (r'MCGRIFF', 'MARSH'), (r'J SMITH LANIER', 'MARSH')]
 def firm_family(name):
-    w = [x for x in re.sub(r'[^A-Z ]', ' ', (name or '').upper()).split() if x not in ('THE', 'A')]
+    u = re.sub(r'[^A-Z ]', ' ', (name or '').upper())
+    for pat, fam in ALIASES:
+        if re.search(pat, ' '.join(u.split())): return fam
+    w = [x for x in u.split() if x not in ('THE', 'A')]
     return w[0] if w else ''
 
 # ---- events ----

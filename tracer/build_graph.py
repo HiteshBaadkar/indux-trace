@@ -186,7 +186,9 @@ def typo_phone(a, b):
     """two ten-digit numbers on one employer's filings that differ in exactly one digit: one of them is mis-keyed (Advisors
     Excel: 816 on the health filing, 866 on its 401(k) and its website), so neither is shown"""
     a, b = re.sub(r'[^0-9]', '', a or ''), re.sub(r'[^0-9]', '', b or '')
-    return len(a) == len(b) == 10 and sum(x != y for x, y in zip(a, b)) == 1
+    if len(a) != 10 or len(b) != 10 or a == b: return False
+    diff = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+    return len(diff) == 1 or (len(diff) == 2 and diff[1] == diff[0] + 1 and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]])   # or two neighbours swapped
 
 def year_start(p):
     """the plan year start, corrected when the filing's own dates drifted a day: a 'year' that starts on the same month and day
@@ -212,6 +214,10 @@ def signer(p):
     name = re.sub(r"\b(Mc|O')([a-z])", lambda m: m.group(1) + m.group(2).upper(), ' '.join(cap(w) for w in n.split()))
     return name, 'plan sponsor' if p.get('sgr') == 's' else 'plan administrator', (p.get('sgd') or '')[:10]
 
+other_phones = {}   # EIN -> the sponsor phones on all its Form 5500 filings (data/hist/phones_<year>.json)
+for yy in YEARS:
+    f = HIST / f'phones_{yy}.json'
+    for e, v in (json.load(open(f)).items() if f.exists() else []): other_phones.setdefault(e, set()).update(v)
 nf = HIST / f'no4a_{Y_LAST}.json'
 no4a_last = set(json.load(open(nf))) if nf.exists() else set()    # plans whose newest filing no longer ticks health (4A)
 other_signers = {}   # EIN -> the newest signature on any of its Form 5500 filings (data/hist/signers_<year>.json)
@@ -360,7 +366,7 @@ for ein, (k, y, p) in best.items():
         sg = signer(dict(sg=v[0], sgr=v[1], sgd=v[2]))
         if sg: role, src = f"Signed the employer's {yy} Form 5500 for another plan ({nodash(' '.join(v[3].split()).title())})", f'Form 5500, {yy} filings'
         if sg: ph = phone(dict(ph=v[4])) or ph          # the number on the filing that person signed
-    if ph and ein in other_signers and typo_phone(p.get('ph'), other_signers[ein][0][4]): ph = None   # one of the two is mis-keyed
+    if ph and any(typo_phone(p.get('ph'), x) for x in other_phones.get(ein, ())): ph = None   # a number one digit off its other filings: mis-keyed
     if sg or ph:
         c.execute('INSERT OR REPLACE INTO contact(ein, name, role, phone, source, url, date, kind) VALUES (?,?,?,?,?,?,?,?)',
                   (ein, sg[0] if sg else '', role if sg else 'Main number on the Form 5500', ph, src,
@@ -380,6 +386,9 @@ for ein, (k, y, p) in best.items():
     if others:
         notes.append(f"This employer files {len(others) + 1} medical plans for different groups of staff; the one shown is {plan_name(p) or 'its largest'} "
                      f"({p['l']:,} people)")
+    covered = max((p['sl'][4] if p.get('sl') else 0) or 0, p.get('mp') or 0)
+    if covered and p['l'] >= 500 and covered < .25 * p['l'] and not why:
+        notes.append(f"Its filing counts {p['l']:,} participants, but its medical and stop-loss contracts cover {covered:,}: the health plan itself may be much smaller")
     if notes: odd[ein] = ((odd[ein] + '. ') if odd.get(ein) else '') + '. '.join(notes)
     winding = bool(p.get('act') is not None and p['l'] >= 100 and p['act'] < .25 * p['l'] and not why)   # most of its people gone within the year
     if winding and ein not in odd:
