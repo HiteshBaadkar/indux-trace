@@ -40,7 +40,7 @@ FROM_ADDR, TO_ADDR = 'xperience@indux.studio', 'TO_BE_CONFIRMED'
 WEAK = {'needs check', 'headline, verify', 'low'}   # match confidences shown as "needs check" until two reviewers clear them
 PRODUCT_SLUG = re.sub(r'[^a-z0-9]+', '-', PRODUCT_NAME.lower()).strip('-')
 
-KEEP = {'LLC', 'LLP', 'LP', 'USA', 'US', 'NFP', 'HUB', 'EPIC', 'AES', 'TJX', 'RTX', 'HD', 'PVH', 'ISS', 'JVS', 'II', 'III', 'CA', 'NY', 'PA', 'PR', 'WTW', 'ABC', 'VS', 'GIS', 'MBL', 'USI', 'PKA', 'IBM', 'CVS', 'UPS', 'SYS', 'AT&T'}
+KEEP = {'LLC', 'LLP', 'LP', 'USA', 'US', 'NFP', 'HUB', 'EPIC', 'AES', 'TJX', 'RTX', 'HD', 'PVH', 'ISS', 'JVS', 'II', 'III', 'CA', 'NY', 'PA', 'PR', 'WTW', 'ABC', 'VS', 'GIS', 'MBL', 'USI', 'PKA', 'IBM', 'CVS', 'UPS', 'SYS', 'AT&T', 'MCR', 'AJM', 'FTGU', 'CTDI'}
 # typos filers repeat in firm and carrier names, fixed before display (December 17, 2026 reviews): 'HUB Iinternational',
 # 'Lockton Special Ties', 'Cgna', and a cut-off letter after the legal form ('Accretive Enrollment Services LLC D')
 TYPOS = [(r'\bIINTERNATIONAL\b', 'INTERNATIONAL'), (r'\bSPECIAL TIES\b', 'SPECIALTIES'), (r'\bCGNA\b', 'CIGNA'),
@@ -182,16 +182,29 @@ def dangling(p):
 # OneDigital files as Digital Insurance, McGriff is part of Marsh McLennan Agency, J Smith Lanier too
 ALIASES = [(r'EDGEWOOD PARTNERS', 'EPIC'), (r'DIGITAL INSUR', 'ONEDIGITAL'), (r'ONE DIGITAL', 'ONEDIGITAL'), (r'MCGRIFF', 'MARSH'), (r'J SMITH LANIER', 'MARSH'),
            (r'MESIROW', 'ALLIANT'),            # Mesirow Insurance Services joined Alliant in July 2016 (reviews of December 18, round five)
-           (r'\bRSC (INSURANCE )?BROKERAGE', 'RISK'),   # RSC Insurance Brokerage is Risk Strategies Company's licensed agency
+           (r'\bRSC (INSURANCE )?BROKERAGE|\bRISK STRATEGIES', 'BROWN'),   # RSC Insurance Brokerage is Risk Strategies Company's
+                                                                          # agency; Brown & Brown bought its parent on 1 Aug 2025
            (r'\bHAYS COMPANIES', 'BROWN'),               # Brown & Brown bought Hays Companies in 2022
            (r'\bHEWITT INSURANCE BROKERAGE', 'AON'),     # Aon's own brokerage (from Aon Hewitt)
-           (r'\bBUCK GLOBAL', 'GALLAGHER')]              # Gallagher bought Buck in 2023
+           (r'\bBUCK GLOBAL', 'GALLAGHER'),              # Gallagher bought Buck in 2023
+           (r'\bTOMPKINS INSURANCE', 'GALLAGHER'),       # Gallagher bought Tompkins Insurance Agencies in November 2025
+           (r'\bWINSTON FINANCIAL', 'BROWN'),            # Winston Financial Services joined Brown & Brown in October 2021
+           (r'\bWOODRUFF[ -]?SAWYER', 'GALLAGHER')]      # Gallagher bought Woodruff-Sawyer on April 10, 2025
 def firm_family(name, aliases=True):
     u = re.sub(r'[^A-Z ]', ' ', (name or '').upper())
     for pat, fam in (ALIASES if aliases else ()):
         if re.search(pat, ' '.join(u.split())): return fam
     w = [x for x in u.split() if x not in ('THE', 'A')]
     return w[0] if w else ''
+
+# a firm that now trades under its buyer's name: shown as filed, with the name a vendor would call today (reviews of
+# December 18, round six: 'the client would phone a name no longer in use')
+NOW = [(r'\bRSC (INSURANCE )?BROKERAGE|\bRISK STRATEGIES', 'Brown & Brown'), (r'\bHAYS COMPANIES', 'Brown & Brown'),
+       (r'\bWINSTON FINANCIAL', 'Brown & Brown'), (r'\bTOMPKINS INSURANCE', 'Gallagher'), (r'\bBUCK GLOBAL', 'Gallagher'),
+       (r'\bWOODRUFF[ -]?SAWYER', 'Gallagher')]
+def now_name(name):
+    u = ' '.join(re.sub(r'[^A-Z ]', ' ', (name or '').upper()).split())
+    return next((owner for pat, owner in NOW if re.search(pat, u)), None)
 
 def alias_merged(names):
     """two firms filed under different names are shown as one because ALIASES says they are one firm"""
@@ -591,7 +604,10 @@ def data_as_of(c):
         except sqlite3.OperationalError: v = None                     # table not built yet (e.g. rss_item)
         return v[:10] if v else None
     news = [q("select max(date) from event where type like 'news%' and date<=?"), q('select max(date) from rss_item where date<=?')]
-    return {'Form 5500 filings': q('select max(plan_year_begin) from plan where plan_year_begin<=?'),
+    # the newest filing signed, not the newest plan year start: a plan year that began Nov 1, 2025 read as data 13 months old
+    # (creative review, December 18); falls back to the plan year start when no signature is on file
+    signed = q("select max(date) from contact where kind='filing' and date<=?")
+    return {'Form 5500 filings': signed or q('select max(plan_year_begin) from plan where plan_year_begin<=?'),
             'WARN notices': q(f"select max(date) from event where type like 'warn%' and date<=? and not {DATED_BY_LAYOFF}"),
             'SEC 8-K filings': q("select max(date) from event where type like 'sec%' and date<=?"),
             'News': max((x for x in news if x), default=None)}
@@ -674,7 +690,9 @@ def build(slug, preview=False, cfg=None):
                 f = firm_name(f)                                         # the firm part only, never a person (house rule)
                 if not f: continue
                 fam = firm_family(f)
-                if fam and fam not in seenf: seenf.add(fam); firms.append(tidy(f))
+                if fam and fam not in seenf:
+                    seenf.add(fam); owner = now_name(f)
+                    firms.append(tidy(f) + (f' (part of {owner})' if owner else ''))
             firms = firms[:3]
         if cfg['states'] and st not in cfg['states'] and not any(site_state(e) in cfg['states'] for e in E if e.type.startswith('warn')):
             continue                                                     # neither headquarters nor a WARN site in the client's states
@@ -724,7 +742,7 @@ def build(slug, preview=False, cfg=None):
                          # NJ and PA: 'date' only orders the event (it is the layoff day); 'notice' is what may be said
                          **({'date_is': 'effective', 'notice': notice_text(detail_of(e))} if month_only(e) else {})) for e in Es],
             delivery=None, first_seen=None, status='New', status_at=None, cleared=False, review_note=None,
-            sentence=sentence(Es, W), unmatched=unmatched, plan_key=plan_review_key(*p[:6], raw + (['shown: ' + '; '.join(firms)] if alias_merged([firm_name(f) for f in raw]) else [])) if p else None, _E=Es)
+            sentence=sentence(Es, W), unmatched=unmatched, plan_key=plan_review_key(*p[:6], raw + (['shown: ' + '; '.join(firms)] if alias_merged([firm_name(f) for f in raw]) or any(now_name(f) for f in raw) else [])) if p else None, _E=Es)
         s, at = statuses.get(ein, (None, None))
         if s: a['status'], a['status_at'] = s, at
         if s in cfg['suppress'] and not reopens(E, at, hist.get(ein)):    # closed by the client: hidden until a newer event reopens it

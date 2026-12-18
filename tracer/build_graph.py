@@ -161,7 +161,16 @@ BROKER_WORDS = re.compile(r'\b(AGENC\w*|AGCY|AGNCY|BROKER\w*|BENEFITS?|CONSULT\w
 NOT_BROKER = re.compile(r'\b(TPA|ADMINISTRAT\w*|ADMIN|CLAIMS?|RX|PHARMAC\w*|LIFE|ASSURANCE|INSURANCE CO(MPANY)?|INS CO|HEALTH PLANS?|'
                         r'HOSPITALS?|MEDICAL|LABORATOR\w*|DENTAL|VISION|BANK|AUDIT\w*|CPAS?|ACCOUNT\w*|LAW|ATTORNEYS?|LEGAL|'
                         r'TRUST COMPANY|PAYROLL|PEO|IMAGINE ?360|ASR|HEALTH ?CARE SERVICE CORP\w*|HCSC|MERITAIN|UMR|ALLEGIANCE|'
-                        r'BLUE ?CROSS|CIGNA|AETNA|UNITED ?HEALTH\w*|ANTHEM|HUMANA|KAISER)\b')
+                        r'BLUE ?CROSS|CIGNA|AETNA|UNITED ?HEALTH\w*|ANTHEM|HUMANA|KAISER|'
+                        # general agencies and wholesalers that work for brokers or carriers, and product vendors paid on their own
+                        # contracts: never the employer's broker (reviews of December 18, round six: Stealth Partner Group on HD
+                        # Supply and James R. Nelligan on Newly Weds, both Amwins; Indigo, Blue Cross Blue Shield of Massachusetts'
+                        # agency, on Spectrum; Hooray Health's own limited plans on GP Mobile; The Benefit Company, an enrollment
+                        # and claims administrator, on Ali Group)
+                        r'AMWINS|STEA?L?TH PARTNER\w*|NELLIGAN|INDIGO INSURANCE|HOORAY HEALTH|THE BENEFIT COMPANY|'
+                        # an investment adviser to a health plan is no benefits broker ('Investment Consulting Services' on the
+                        # Building Industry Health Plan; round seven)
+                        r'INVESTMENTS?)\b')
 # what a Schedule C provider does for the plan, in its own words: these are not brokers ('PLAN SUPERVISOR' is a claims
 # administrator: Healthcare Solutions Group on Ledwell & Son; reviews of December 18, 2026)
 NOT_BROKER_ROLE = re.compile(r'SUPERVIS|ADMINISTRAT|\bTPA\b|CLAIM|RECORD ?KEEP|TRUSTEE|ACTUAR|AUDIT|ACCOUNT|LEGAL|ATTORNEY|CUSTOD|INVEST|PHARMAC|\bPBM\b|CARRIER|INSURER')

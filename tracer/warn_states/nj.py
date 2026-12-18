@@ -11,7 +11,8 @@ Columns: Company, City, Month Posted, Effective Date, Workforce Affected.
     Month Posted        -> notice_month 'YYYY-MM' (the month with the sheet's year: "November" on "2026 WARN Notices" is
                            2026-11). NJ publishes no day, so notice_date is None and no day is ever made up
     Effective Date      -> effective_date: the earliest date written ("4/10/26 - 11/26/26", "3/31/26 (Paramus and
-                           Ramsey), 4/30/26 (Livingston)"); an Excel date when the cell holds one
+                           Ramsey), 4/30/26 (Livingston)"); an Excel date when the cell holds one. effective_through: the
+                           latest date written, when there are two or more (since December 18)
     Workforce Affected  -> count; "240 (Passaic), 417 (Bergen), ..." is summed
     kind                -> 'Layoff' for every row: the archive does not say layoff or closure
 """
@@ -44,6 +45,13 @@ def first_date(text):
     low = min(ds)
     gap = (datetime.date.fromisoformat(ds[0]) - datetime.date.fromisoformat(low)).days
     return low if gap <= 120 else ds[0]
+
+
+def last_date(text):
+    """the end of a range the state gives ("3/19/27 to 5/1/27": 2027-05-01), or None when the cell holds one date; the client
+    then reads 'from March 19 to May 1, 2027', never one day (CTDI; reviews of December 18, round seven)"""
+    ds = sorted(d for d in (iso(m.group()) for m in _DATE.finditer(str(text or ''))) if d)
+    return ds[-1] if len(ds) > 1 and ds[-1] != ds[0] else None
 
 
 def _top_split(s):
@@ -99,7 +107,7 @@ def parse(dest):
                 if re.fullmatch(r"[A-Za-z.' ]+ County", place): place, county = '', place           # "Mercer County"
                 elif place and not re.search(r'[,;()&]|\band\b|counties|statewide|various|multiple|throughout', place, re.I):
                     place, city = '', place                                                          # one town
-                out.append(row(state=STATE, company=company, notice_date=None, effective_date=first_date(r[col['eff']]),
+                out.append(row(state=STATE, company=company, notice_date=None, effective_date=first_date(r[col['eff']]), effective_through=last_date(r[col['eff']]),
                                count=count(r[col['count']]), kind='Layoff', address=place, city=city, county=county, url=PAGE,
                                notice_month=month(year, r[posted]) if posted is not None else None))
     return out

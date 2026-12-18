@@ -1281,7 +1281,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if rest == '/favicon.svg':
             return self.reply(200, (BRAND / 'icon.svg').read_bytes(), 'image/svg+xml', extra=(('Cache-Control', 'private, max-age=3600'),))
         if rest == '/api/demo':
-            return self.api(200, {'to': rec['to'], 'expires': rec.get('expires'), 'email': common.SUPPORT_EMAIL})
+            return self.api(200, {'to': rec['to'], 'expires': rec.get('expires'), 'email': common.SUPPORT_EMAIL, 'lead': rec.get('lead') or ''})
         if rest.startswith('/api/'): return self.api(404, {'error': 'not found'})
         if rest != '/': return self.text(404, 'Not found')
         if self.command == 'GET':

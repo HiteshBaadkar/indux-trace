@@ -540,3 +540,14 @@ class FifthRound(unittest.TestCase):
         box.run('client_run.py', 'testco', '--preview')
         A = by_ein(box.accounts(preview=True)['accounts'])
         self.assertLess(A['900000304']['score_parts']['scale'], A['900000305']['score_parts']['scale'])
+
+    def test_nj_range_and_more_aliases(self):
+        """CTDI: New Jersey lists '3/19/27 to 5/1/27', so the client reads a range; Woodruff-Sawyer, Tompkins and Winston were bought"""
+        nj = warn_states.readers()['NJ']
+        self.assertEqual(nj.last_date('3/19/27 to 5/1/27'), '2027-05-01')
+        self.assertIsNone(nj.last_date('3/19/27'))
+        f = client_run.firm_family
+        self.assertEqual(f('WOODRUFF-SAWYER & COMPANY'), f('GALLAGHER BENEFIT SERVICES'))
+        self.assertEqual(f('TOMPKINS INSURANCE AGENCIES'), f('GALLAGHER BENEFIT SERVICES'))
+        self.assertEqual(f('WINSTON FINANCIAL SERVICES INC'), f('BROWN & BROWN INS SERVICES'))
+        self.assertEqual(client_run.now_name('WOODRUFF SAWYER & CO'), 'Gallagher')

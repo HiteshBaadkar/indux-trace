@@ -69,6 +69,19 @@ class ContractKind(unittest.TestCase):
     def kind(self, *a, **k):
         return self.bh.contract_kind(sched_a('X', *a, **k))
 
+    def test_round_seven_contracts(self):
+        """December 18, round seven: medical filed with every box blank (J&J's Kaiser, HMSA, Cigna International), stop-loss
+        written under Other (CTDI's Sun Life 'STOP LOSS SPECIFIC ONLY'), Magellan behavioral cover and retiree drug carriers"""
+        self.assertEqual(self.kind('KAISER OF CALIFORNIA', 913, set(), 12993086), 'medical')
+        self.assertEqual(self.kind('CIGNA INTERNATIONAL', 452, set(), 3149594), 'medical')
+        self.assertIsNone(self.kind('CIGNA INTERNATIONAL DENTAL', 379, set(), 207860), 'a dental carrier name stays out')
+        self.assertIsNone(self.kind('DELTA DENTAL', 45171, set(), 57404775), 'not a medical carrier')
+        self.assertIsNone(self.kind('KAISER OF CALIFORNIA', 913, set(), 300000), 'priced below medical')
+        self.assertIsNone(self.kind('SUN LIFE ASSURANCE COMPANY OF CANADA', 4585, {'OTHER'}, 1506857, other='STOP LOSS SPECIFIC ONLY'))
+        self.assertTrue(self.bh.stop_loss(sched_a('X', 'SUN LIFE', 4585, {'OTHER'}, 1506857, other='STOP LOSS SPECIFIC ONLY')))
+        self.assertEqual(self.kind('MAGELLAN HEALTH', 4500, {'HEALTH'}, 150000), 'limited')
+        self.assertEqual(self.kind('ELIXIR', 415, {'HEALTH'}, 643516), 'limited')
+
     def test_dental_hmo_is_not_medical(self):
         # United Concordia on the Kimberly-Clark plan and Kaiser Foundation Health Plan of the Northwest on Intel's: dental and
         # HMO ticked, no health box

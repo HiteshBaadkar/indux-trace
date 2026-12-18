@@ -73,3 +73,22 @@ class DemoLinks(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         r = self.box.run('demo.py', 'add', 'nosuchclient', 'Someone', expect=None)
         self.assertNotEqual(r.returncode, 0)
+
+
+class DemoLead(unittest.TestCase):
+    """the account a demo link's email names comes first (creative review, December 18)"""
+    def test_lead_is_stored_checked_and_served(self):
+        box = support.Sandbox('demolead')
+        box.client('testco'); box.run('client_run.py', 'testco'); box.run('dashboard.py', 'testco')
+        out = box.run('demo.py', 'add', 'testco', 'Lead Co', '--lead', '900000001').stdout
+        tok = re.search(r'/d/([A-Za-z0-9_-]{20,64})/', out).group(1)
+        self.assertNotEqual(box.run('demo.py', 'add', 'testco', 'Bad Lead', '--lead', 'abc', expect=None).returncode, 0)
+        self.assertEqual(box.run('demo.py', 'lead', tok[:8], '900000002').returncode, 0)
+        proc, port = start_server(box, {'TRACER_ADMIN_KEY': ADMIN})
+        self.addCleanup(stop_server, proc)
+        st, _, body = Browser(port).req('GET', f'/d/{tok}/api/demo')
+        self.assertEqual((st, json.loads(body)['lead']), (200, '900000002'))
+        page = (box.out('testco') / 'dashboard' / 'demo.html').read_text(encoding='utf-8')
+        self.assertIn('In our email', page)
+        self.assertIn('Every fact links to its public filing', page)
+        self.assertNotIn('two reviewers', page.split('id="cta"')[1].split('</aside>')[0])

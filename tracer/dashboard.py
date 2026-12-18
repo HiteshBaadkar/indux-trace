@@ -515,10 +515,10 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
 .cta{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--ink);color:var(--surface);box-shadow:0 -8px 30px rgb(var(--sh)/.18);padding-bottom:env(safe-area-inset-bottom)}
 .cta-in{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;min-height:68px;padding-top:10px;padding-bottom:10px}
 .cta p{margin:0;display:flex;flex-direction:column;min-width:0;line-height:1.35}.cta b{font-size:15px;font-weight:650}.cta p span{font-size:13px;opacity:.78}
-.cta-b{display:flex;gap:8px;flex:none}.cta .btn{text-decoration:none;background:var(--accent);color:#17120a;border-color:transparent}
+.cta-b{display:flex;gap:8px;flex:none}.cta p span a{color:inherit;text-decoration:underline;text-underline-offset:2px}.cta .btn{text-decoration:none;background:var(--accent);color:#17120a;border-color:transparent}
 .cta .btn.ghost{background:transparent;color:var(--surface);border-color:rgb(255 255 255/.35)}.cta .btn.ghost:hover{background:rgb(255 255 255/.1)}
 body.has-cta main{padding-bottom:110px}body.has-cta #toast{bottom:max(96px,calc(env(safe-area-inset-bottom) + 88px))}
-@media (max-width:640px){.cta-in{flex-direction:column;align-items:stretch;gap:10px}.cta p span{display:none}.cta-b>*{flex:1}body.has-cta main{padding-bottom:150px}body.has-cta #toast{bottom:150px}}
+@media (max-width:640px){.cta-in{flex-direction:column;align-items:stretch;gap:8px}.cta p span{font-size:12px}.cta-b>*{flex:1}body.has-cta main{padding-bottom:150px}body.has-cta #toast{bottom:150px}}
 /* pulse to confirm: a saved status rings once */
 .pulse{animation:pulse .65s var(--ease)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 10px color-mix(in oklab,var(--accent) 0%,transparent)}}
@@ -644,8 +644,8 @@ body.has-cta main{padding-bottom:110px}body.has-cta #toast{bottom:max(96px,calc(
 </div></section>
 </main>
 <aside class="cta" id="cta" aria-label="About this sample" hidden><div class="wrap cta-in">
- <p><b id="cta-t">A sample from public filings</b><span id="cta-s">Every account was checked against its source by two reviewers.</span></p>
- <div class="cta-b"><a class="btn ghost" id="cta-q">Ask a question</a><a class="btn" id="cta-p">Start a pilot</a></div>
+ <p><b id="cta-t">A sample from public filings</b><span id="cta-s">Every fact links to its public filing. Questions: <a id="cta-m"></a></span></p>
+ <div class="cta-b"><a class="btn ghost" id="cta-q">Ask a question</a><a class="btn" id="cta-p">Get this every Monday</a></div>
 </div></aside>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -676,7 +676,7 @@ const A=arr(D.accounts).map((a,i)=>{const ev=arr(a.events);return{...a,i,ein:Str
 const BY=new Map(A.map(a=>[a.ein,a]));
 const hasDelivery=A.some(a=>a.delivery);
 const served=/^https?:$/.test(location.protocol);
-const DEMO=!!C.demo,live=served&&!DEMO;   /* a demo link: served, but read only (no account, no shared statuses, no thread) */
+const DEMO=!!C.demo,live=served&&!DEMO;let LEAD='';   /* a demo link's lead account: the one its email names, shown first */   /* a demo link: served, but read only (no account, no shared statuses, no thread) */
 
 /* statuses: keyed by EIN. Static file: this browser (localStorage). Served by serve.py: shared through api/status. */
 const LK='pipeline-status-'+(D.slug||C.slug);
@@ -699,7 +699,7 @@ const fT=new Set();
 const mq=matchMedia('(max-width: 860px)');
 function toast(m,err){const t=$('toast');t.textContent=m;t.className='on'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>t.className=err?'err':'',err?6000:2600)}
 const needs=a=>typeof a.needs_check==='boolean'?a.needs_check:!!(a.review||a.unmatched||(a.cleared!==true&&a.events.some(e=>WEAK.includes(e.confidence))));
-const badge=(a,long)=>a.delivery==='new'?`<span class="badge">${long?'New this week':'New'}</span>`:a.delivery==='updated'?'<span class="badge upd">New signal</span>':'';
+const badge=(a,long)=>C.demo?(a.ein===LEAD?'<span class="badge">In our email</span>':''):a.delivery==='new'?`<span class="badge">${long?'New this week':'New'}</span>`:a.delivery==='updated'?'<span class="badge upd">New signal</span>':'';
 const pills=a=>a.types.map(t=>`<span class="tag">${esc(lbl(t))}</span>`).join('');
 const where=a=>[a.city,a.state].filter(Boolean).map(esc).join(', ');
 const scoreOf=a=>Number.isFinite(+a.score)&&a.score!==null&&a.score!==''?Math.round(+a.score):null;
@@ -711,7 +711,7 @@ function weekStats(L){const lv=L.filter(a=>+a.leaving>0),cv=L.filter(a=>a.cover!
  return{n:L.length,fresh:L.filter(a=>a.delivery==='new').length,upd:L.filter(a=>a.delivery==='updated').length,leaving:lv.reduce((s,a)=>s+(+a.leaving),0),lvN:lv.length,cover:cv.reduce((s,a)=>s+(+a.cover),0),coverKnown:cv.length>0,
  people:pp.reduce((s,a)=>s+(+a.people),0),ppN:pp.length}}
 function statsHTML(s){const c=[['Accounts this week',num(s.n),s.upd?`${plural(s.upd,'account')} with a new signal`:'Ranked by score']];
- if(hasDelivery)c.push(['New this week',num(s.fresh),s.fresh?'First time on your list':'Nothing new this week']);
+ if(hasDelivery&&!C.demo)c.push(['New this week',num(s.fresh),s.fresh?'First time on your list':'Nothing new this week']);
  if(C.warn!==false)c.push(['People leaving',num(s.leaving),s.lvN?`At ${plural(s.lvN,'account')}, from WARN`:'No WARN counts this week']);
  else c.push(['Plan participants',num(s.people),s.ppN?`Across ${plural(s.ppN,'account')}, from Form 5500`:'No plan counts this week']);
  if(s.coverKnown)c.push(['Est. cover value',`<span title="${esc(money(s.cover))}">${esc(moneyShort(s.cover))}</span>`,'3 months per person']);
@@ -724,7 +724,8 @@ const types=[...new Set(A.flatMap(a=>a.types))].sort((x,y)=>rank(x)-rank(y)||Str
 const typeN=t=>A.filter(a=>a.types.includes(t)).length;
 function list(){const q=$('q').value.trim().toLowerCase(),s=$('sort').value;
  let L=A.filter(a=>(!fNew||a.delivery==='new')&&(!fT.size||a.types.some(t=>fT.has(t)))&&(!q||[a.name,a.city,a.state,...a.firms].join(' ').toLowerCase().includes(q)));
- L.sort((x,y)=>s==='leaving'?(+y.leaving||0)-(+x.leaving||0):s==='date'?y.latest.localeCompare(x.latest):s==='fit'?(y.fit??-1)-(x.fit??-1):(+y.score||0)-(+x.score||0));return L;}
+ L.sort((x,y)=>s==='leaving'?(+y.leaving||0)-(+x.leaving||0):s==='date'?y.latest.localeCompare(x.latest):s==='fit'?(y.fit??-1)-(x.fit??-1):(+y.score||0)-(+x.score||0));
+ if(LEAD&&s==='score'){const k=L.findIndex(a=>a.ein===LEAD);if(k>0)L.unshift(...L.splice(k,1))}return L;}
 const row=a=>`<div class="row${a.i===sel?' on':''}" role="option" id="row-${a.i}" data-i="${a.i}" tabindex="${a.i===sel?0:-1}" aria-selected="${a.i===sel}">${ring(a)}
 <div class="rm"><div class="r1"><span class="nm" title="${esc(a.name)}">${esc(a.name)}</span>${badge(a)}</div>
 <div class="r2">${where(a)?`<span>${where(a)}</span>`:''}${+a.leaving>0?`${where(a)?'<i></i>':''}<span>${num(a.leaving)} leaving</span>`:''}${needs(a)?'<i></i><span class="nc">Needs check</span>':''}</div>
@@ -873,7 +874,7 @@ $('sig-b').onclick=()=>setPop($('sig-b'),$('sig-p'),$('sig-p').hidden);
 $('sig-d').onclick=()=>closePops();
 $('sig-x').onclick=()=>{fT.clear();syncFilters();render()};
 document.addEventListener('click',e=>{if(openPop&&!openPop[1].contains(e.target)&&!openPop[0].contains(e.target))closePops(false)});
-$('new-t').hidden=!A.some(a=>a.delivery==='new');
+$('new-t').hidden=!!C.demo||!A.some(a=>a.delivery==='new');
 $('new-t').onclick=()=>{fNew=!fNew;syncFilters();render()};
 $('q').addEventListener('input',render);$('sort').addEventListener('change',render);
 function clearAll(){fT.clear();fNew=false;$('q').value='';syncFilters();render()}
@@ -1046,15 +1047,19 @@ $('crm-ask').onclick=()=>{show('help');setKind('change');$('m-body').value='We u
  $('asof2').innerHTML=asof.length?`<span class="lbl">Latest data</span><dl>${asof.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${fd(v)}</dd></div>`).join('')}</dl>`:'';})();
 smode();render();
 /* a demo link: say who the sample is for and offer the next step; each button tells us it was pressed */
-if(DEMO)fetch('api/demo',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(j=>{
- const to=j&&typeof j.to==='string'?j.to.slice(0,80):'';if(j&&typeof j.email==='string')EMAIL=j.email;
- if(to)$('cta-t').textContent='A sample built for '+to;
+if(DEMO){
  const mail=(subj,body)=>'mailto:'+EMAIL+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
- $('cta-p').href=mail('Pilot'+(to?' for '+to:''),'Hi Indux Studio team,\n\nWe looked at the sample'+(to?' for '+to:'')+' and would like to talk about a pilot.\n\n');
- $('cta-q').href=mail('Question about the sample'+(to?' for '+to:''),'Hi Indux Studio team,\n\n');
+ const links=to=>{$('cta-p').href=mail('Pilot'+(to?' for '+to:''),'Hi Indux Studio team,\n\nWe looked at the sample'+(to?' for '+to:'')+' and would like a list like this every Monday. How does a pilot month work?\n\n');
+  $('cta-q').href=mail('Question about the sample'+(to?' for '+to:''),'Hi Indux Studio team,\n\n');const m=$('cta-m');m.textContent=EMAIL;m.href='mailto:'+EMAIL};
  const tell=w=>{try{fetch('api/cta',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({which:w})})}catch(e){}};
  $('cta-p').addEventListener('click',()=>tell('pilot'));$('cta-q').addEventListener('click',()=>tell('question'));
- $('cta').hidden=false;document.body.classList.add('has-cta')}).catch(()=>{});
+ links('');$('cta').hidden=false;document.body.classList.add('has-cta');
+ fetch('api/demo',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
+  const to=typeof j.to==='string'?j.to.slice(0,80):'';if(typeof j.email==='string'&&j.email)EMAIL=j.email;
+  if(to)$('cta-t').textContent='A sample built for '+to;links(to);
+  const lead=typeof j.lead==='string'?j.lead:'',a=lead&&A.find(x=>x.ein===lead);
+  if(a){LEAD=lead;sel=a.i;render()}}).catch(()=>{});
+}
 if(live){fetch('api/status',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(r=>r.ok&&(r.headers.get('content-type')||'').includes('application/json')?r.json():null).then(j=>{
  if(!j||typeof j!=='object'||Array.isArray(j))return;mode='team';const S=seed();ST={};
  Object.entries(j).forEach(([k,v])=>{if(v&&valid(v.status))ST[k]={status:v.status,at:String(v.at||''),by:v.by?String(v.by).slice(0,60):null}});

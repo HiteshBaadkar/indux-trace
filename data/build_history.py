@@ -64,7 +64,7 @@ LIMITED_TEXT = re.compile(r'TELE ?MED|TELE ?HEALTH|VIRTUAL|EMPLOYEE ASSISTANCE|\
                           r'DISMEMBER|AD ?& ?D|SPECIFIED DISEASE|TRANSPLANT|LEGAL|DISCOUNT|\bGAP\b|\bMEC\b|MINIMUM ESSENTIAL|'
                           r'LIMITED|WELLNESS|ADVOCA|DENTAL|VISION|EVACUATION|TRAVEL')
 LIMITED_NAME = re.compile(r'TELADOC|MDLIVE|AMWELL|AMERICAN WELL|DOCTOR ON DEMAND|RECURO|98POINT6|TELE ?MED|TELE ?HEALTH|'
-                          r'HEALTH ADVOCATE|EMPLOYEE ASSISTANCE|\bEAP\b|COMPSYCH|TELUS HEALTH|KEPRO|CURALINC|NEW DIRECTIONS BEHAVIORAL')
+                          r'HEALTH ADVOCATE|EMPLOYEE ASSISTANCE|\bEAP\b|COMPSYCH|TELUS HEALTH|KEPRO|CURALINC|NEW DIRECTIONS BEHAVIORAL|MAGELL[AE]N')
 SUPPLEMENTAL = re.compile(r'METROPOLITAN LIFE|\bMETLIFE\b|RELIANCE STANDARD|TRANSAMERICA|\bAFLAC\b|AMERICAN FAMILY LIFE|COLONIAL LIFE|'
                           r'\bUNUM\b|HARTFORD|ALLSTATE|AMERICAN FIDELITY|AMERICAN HERITAGE|GUARDIAN|PRINCIPAL LIFE|SUN LIFE|'
                           r'LINCOLN (NATIONAL|LIFE)|MUTUAL OF OMAHA|UNITED OF OMAHA|\bVOYA\b|FOUR EVER LIFE|NEW YORK LIFE|CHUBB|'
@@ -76,6 +76,25 @@ SUPPLEMENTAL = re.compile(r'METROPOLITAN LIFE|\bMETLIFE\b|RELIANCE STANDARD|TRAN
                           r'\bELIXIR\b|COMPANION LIFE|AMERITAS')
 
 def tick(r, box): return r.get(f'WLFR_BNFT_{box}_IND') == '1'
+
+def stop_loss(r):
+    """a stop-loss contract: its box ticked, or written under 'Other' with the box left blank (CTDI 2024: Sun Life 'STOP LOSS
+    SPECIFIC ONLY', 4,585 people, $1.5M, filed under Other; reviews of December 18, round seven)"""
+    return tick(r, 'STOP_LOSS') or bool(re.search(r'\bSTOP[ -]?LOSS\b', g(r, 'WLFR_TYPE_BNFT_OTH_TEXT').upper()))
+
+# major medical carriers: a contract with every benefit box left blank is medical when its carrier is one of these and it is
+# priced like medical (Johnson & Johnson 2025: Kaiser of California, HMSA and Cigna International filed with no box ticked;
+# reviews of December 18, round seven)
+MEDICAL_CARRIER = re.compile(r'KAISER|\bHMSA\b|HAWAII MEDICAL SERVICE|CIGNA|AETNA|UNITED ?HEALTH|BLUE CROSS|BLUE SHIELD|ANTHEM|HUMANA|'
+                             r'HEALTH NET|HIGHMARK|REGENCE|PREMERA|EMBLEMHEALTH|HARVARD PILGRIM|TUFTS|PRIORITY HEALTH|SELECTHEALTH|'
+                             r'\bMEDICA\b|GEISINGER|CAREFIRST|WELLMARK|EXCELLUS|AMERIHEALTH|INDEPENDENCE|HEALTHPARTNERS|OSCAR')
+BOXES = ('HEALTH', 'DENTAL', 'VISION', 'LIFE_INSUR', 'TEMP_DISAB', 'LONG_TERM_DISAB', 'UNEMP', 'DRUG', 'STOP_LOSS', 'HMO', 'PPO', 'INDEMNITY', 'OTHER')
+def blank_medical(r):
+    """no box ticked at all, a major medical carrier, and a premium of MEDICAL_MIN or more a year per person covered"""
+    if any(tick(r, b) for b in BOXES) or not MEDICAL_CARRIER.search(g(r, 'INS_CARRIER_NAME').upper()): return False
+    if re.search(r'\b(DENTAL|VISION|LIFE)\b', g(r, 'INS_CARRIER_NAME').upper()): return False
+    persons, prem = int(num(r.get('INS_PRSN_COVERED_EOY_CNT'))), premium(r)[0]
+    return persons > 0 and prem > 0 and annual(prem, g(r, 'INS_POLICY_FROM_DATE'), g(r, 'INS_POLICY_TO_DATE')) / persons >= MEDICAL_MIN
 
 def health_tick(r):
     """the row covers health: the health box, or HMO or PPO with neither dental nor vision ticked (a dental HMO is dental:
@@ -95,7 +114,9 @@ def annual(prem, frm, to):
 
 def contract_kind(r):
     """one Schedule A row: None (not a health contract, or stop-loss), 'dv' dental or vision, 'empty', 'limited' or 'medical'"""
-    if tick(r, 'STOP_LOSS') or not (tick(r, 'HEALTH') or tick(r, 'HMO') or tick(r, 'PPO')): return None
+    if stop_loss(r): return None
+    if blank_medical(r): return 'medical'
+    if not (tick(r, 'HEALTH') or tick(r, 'HMO') or tick(r, 'PPO')): return None
     name = g(r, 'INS_CARRIER_NAME').upper()
     if not tick(r, 'HEALTH') and (tick(r, 'DENTAL') or tick(r, 'VISION')): return 'dv'
     if re.search(r'\b(DENTAL|VISION)\b', name): return 'dv'
@@ -183,14 +204,14 @@ def build(year):
         k = ack.get(r['ACK_ID'])
         if not k: continue
         prem_all[k] += premium(r)[0]
-        if (tick(r, 'STOP_LOSS') or contract_kind(r) == 'medical') and g(r, 'INS_POLICY_FROM_DATE') and premium(r)[0] > pol_sz.get(k, 0):
+        if (stop_loss(r) or contract_kind(r) == 'medical') and g(r, 'INS_POLICY_FROM_DATE') and premium(r)[0] > pol_sz.get(k, 0):
             pol[k], pol_sz[k] = g(r, 'INS_POLICY_FROM_DATE')[:10], premium(r)[0]
         if contract_kind(r) == 'medical': prem_med[k] += premium(r)[0]
         name = g(r, 'INS_CARRIER_NAME').title()
         bcomm[k] += num(r.get('INS_BROKER_COMM_TOT_AMT')) + num(r.get('INS_BROKER_FEES_TOT_AMT'))
         health = tick(r, 'HEALTH') or tick(r, 'PPO') or tick(r, 'HMO')
         if health_tick(r) and contract_id(r): hc[k].add(contract_id(r))
-        if tick(r, 'STOP_LOSS'):
+        if stop_loss(r):
             # premium: experience-rated (line 9a) or non-experience-rated (line 10a, where most stop-loss premiums are reported)
             prem, p9, p10 = premium(r)
             # an empty row (no one covered, no premium) is no proof of stop-loss, as an empty medical row is no insured contract
@@ -198,11 +219,11 @@ def build(year):
             if prem <= 0 and int(num(r.get('INS_PRSN_COVERED_EOY_CNT'))) <= 0: continue
             # a stop-loss tick on a life and supplemental insurer's contract that also ticks life or disability is no medical
             # stop-loss (Regency Integrated: Pan-American Life contracts ticking life, indemnity and AD&D; December 18)
-            if (tick(r, 'LIFE') or tick(r, 'TEMP_DISAB') or tick(r, 'LONG_TERM_DISAB')) and SUPPLEMENTAL.search(g(r, 'INS_CARRIER_NAME').upper()): continue
+            if (tick(r, 'LIFE_INSUR') or tick(r, 'TEMP_DISAB') or tick(r, 'LONG_TERM_DISAB')) and SUPPLEMENTAL.search(g(r, 'INS_CARRIER_NAME').upper()): continue
             sl[k].append((name, g(r, 'INS_POLICY_FROM_DATE'), g(r, 'INS_POLICY_TO_DATE'), prem, int(num(r.get('INS_PRSN_COVERED_EOY_CNT'))),
                           num(r.get('WLFR_CLAIMS_PAID_AMT')), 1 if health_tick(r) else 0, 1 if (p9 and p10) else 0, contract_id(r)))
             continue
-        if not (name and health): continue
+        if not (name and (health or blank_medical(r))): continue      # a medical contract filed with every box blank (J&J, round seven)
         old_car[k].add(name)                                             # the list before December 13 (dvn below)
         kind = contract_kind(r)
         kinds[k].append(kind)

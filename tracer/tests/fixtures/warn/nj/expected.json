@@ -36,7 +36,8 @@
   "city": "Robbinsville",
   "county": "",
   "url": "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/",
-  "notice_month": "2026-01"
+  "notice_month": "2026-01",
+  "effective_through": "2026-11-26"
  },
  {
   "state": "NJ",
