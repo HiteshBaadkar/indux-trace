@@ -249,7 +249,9 @@ def build(year):
         if not num(r.get('INS_BROKER_COMM_PD_AMT')) and re.search(r'ADMIN|TPA|CLAIMS|SOFTWARE|TECHNOLOGY|PLATFORM|ENROLL', fee_text) and code != '3': continue
         # a carrier's general agency paid an override on the carrier's side, not the employer's broker (Indigo Insurance Services,
         # a Blue Cross Blue Shield of Massachusetts agency, on Buitoni: 'GENERAL AGENT OVERRIDE'; reviews of December 18, round five)
-        if not num(r.get('INS_BROKER_COMM_PD_AMT')) and 'GENERAL AGENT OVERRIDE' in fee_text: continue
+        # widened December 18, round nine: any payee paid only overrides (Emerson Rogers, a USI wholesale general agency, on
+        # Employee Owned Holdings: 'OVERRIDES', no commission)
+        if not num(r.get('INS_BROKER_COMM_PD_AMT')) and re.search(r'\bOVERRIDES?\b', fee_text): continue
         brk[k][name] += num(r.get('INS_BROKER_COMM_PD_AMT')) + num(r.get('INS_BROKER_FEES_PD_AMT'))
         bloc[name] = (g(r, 'INS_BROKER_US_CITY').title(), g(r, 'INS_BROKER_US_STATE'))
     prov = collections.defaultdict(list)
