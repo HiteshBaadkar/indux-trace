@@ -201,7 +201,8 @@ def firm_family(name, aliases=True):
 # December 18, round six: 'the client would phone a name no longer in use')
 NOW = [(r'\bRSC (INSURANCE )?BROKERAGE|\bRISK STRATEGIES', 'Brown & Brown'), (r'\bHAYS COMPANIES', 'Brown & Brown'),
        (r'\bWINSTON FINANCIAL', 'Brown & Brown'), (r'\bTOMPKINS INSURANCE', 'Gallagher'), (r'\bBUCK GLOBAL', 'Gallagher'),
-       (r'\bWOODRUFF[ -]?SAWYER', 'Gallagher'), (r'\bBAILEY GROUP\b', 'NFP, an Aon company')]   # The Bailey Group: NFP since 2016
+       (r'\bWOODRUFF[ -]?SAWYER', 'Gallagher'), (r'\bBAILEY GROUP\b', 'NFP, an Aon company'),   # The Bailey Group: NFP since 2016
+       (r'\bGBS HOUSTON\b', 'GBS Benefits, a Leavitt Group company')]   # Americanized Benefits Consultants, bought 2024
 def now_name(name):
     u = ' '.join(re.sub(r'[^A-Z ]', ' ', (name or '').upper()).split())
     return next((owner for pat, owner in NOW if re.search(pat, u)), None)
