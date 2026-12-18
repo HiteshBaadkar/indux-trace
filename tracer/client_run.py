@@ -45,7 +45,8 @@ KEEP = {'LLC', 'LLP', 'LP', 'USA', 'US', 'NFP', 'HUB', 'EPIC', 'AES', 'TJX', 'RT
 # 'Lockton Special Ties', 'Cgna', and a cut-off letter after the legal form ('Accretive Enrollment Services LLC D')
 TYPOS = [(r'\bIINTERNATIONAL\b', 'INTERNATIONAL'), (r'\bSPECIAL TIES\b', 'SPECIALTIES'), (r'\bCGNA\b', 'CIGNA'),
          (r'\bSTEATH\b', 'STEALTH'), (r'\bINSURNACE\b', 'INSURANCE'),
-         (r'\b(LLC|INC|CORP|LTD|LLP|LP)\.?\s+[A-Z]$', r'\1')]
+         (r'\b(LLC|INC|CORP|LTD|LLP|LP)\.?\s+[A-Z]$', r'\1'),
+         (r'\bMCLENNAN AG$', 'MCLENNAN AGENCY')]      # the filing's 30-character name field cut 'McGriff, A Marsh & McLennan Agency'
 
 def tidy(s):
     s = re.sub(r'\s+,', ',', re.sub(r'\s+', ' ', s or '')).strip().rstrip(',')      # 'Owens & Minor , Inc' -> 'Owens & Minor, Inc'
@@ -179,17 +180,32 @@ def dangling(p):
         p = q
 # one firm under two names on a filing shows once (reviews of December 18): EPIC is Edgewood Partners Insurance Center,
 # OneDigital files as Digital Insurance, McGriff is part of Marsh McLennan Agency, J Smith Lanier too
-ALIASES = [(r'EDGEWOOD PARTNERS', 'EPIC'), (r'DIGITAL INSUR', 'ONEDIGITAL'), (r'ONE DIGITAL', 'ONEDIGITAL'), (r'MCGRIFF', 'MARSH'), (r'J SMITH LANIER', 'MARSH')]
-def firm_family(name):
+ALIASES = [(r'EDGEWOOD PARTNERS', 'EPIC'), (r'DIGITAL INSUR', 'ONEDIGITAL'), (r'ONE DIGITAL', 'ONEDIGITAL'), (r'MCGRIFF', 'MARSH'), (r'J SMITH LANIER', 'MARSH'),
+           (r'MESIROW', 'ALLIANT'),            # Mesirow Insurance Services joined Alliant in July 2016 (reviews of December 18, round five)
+           (r'\bRSC (INSURANCE )?BROKERAGE', 'RISK'),   # RSC Insurance Brokerage is Risk Strategies Company's licensed agency
+           (r'\bHAYS COMPANIES', 'BROWN'),               # Brown & Brown bought Hays Companies in 2022
+           (r'\bHEWITT INSURANCE BROKERAGE', 'AON'),     # Aon's own brokerage (from Aon Hewitt)
+           (r'\bBUCK GLOBAL', 'GALLAGHER')]              # Gallagher bought Buck in 2023
+def firm_family(name, aliases=True):
     u = re.sub(r'[^A-Z ]', ' ', (name or '').upper())
-    for pat, fam in ALIASES:
+    for pat, fam in (ALIASES if aliases else ()):
         if re.search(pat, ' '.join(u.split())): return fam
     w = [x for x in u.split() if x not in ('THE', 'A')]
     return w[0] if w else ''
 
+def alias_merged(names):
+    """two firms filed under different names are shown as one because ALIASES says they are one firm"""
+    names = [x for x in names if x]
+    return len({firm_family(x) for x in names}) < len({firm_family(x, aliases=False) for x in names})
+
 # ---- events ----
 EV = ('ein', 'date', 'effective', 'type', 'strength', 'title', 'detail', 'source', 'url', 'confidence', 'flags')
 Ev = collections.namedtuple('Ev', EV)
+
+def contact_key(ein, k):
+    """the review ledger key of one contact from the visa labor filings: what the client would read about the person"""
+    raw = '|'.join(str(k.get(x) or '').strip().lower() for x in ('name', 'role', 'phone', 'email'))
+    return f"V:{ein}:{hashlib.sha256(raw.encode('utf-8')).hexdigest()[:8]}"
 
 def ev_key(e):
     """the review ledger key of one event (fact plus its match to this company). The facts shown are folded in: the effective
@@ -255,8 +271,10 @@ def settle(E):
     (detail.effective_note). When the row also looks like a typo at the source, it takes its siblings' date, so the sentence
     counts every site of the notice once, on the date the notice gives. A typo means: the published date is before the
     notice's own date while the siblings' date is not, or it differs from the siblings' date only in the year. CA EDD,
-    Qualcomm, notice 2026-11-13: nine sites say 2027-01-12 and 3000 Oakmead Village Court says 2026-01-12, so the sentence
-    reads ten sites and 517 people, not nine and 515. A far date with no typo sign (a later phase at one site) keeps its
+    Qualcomm, notice 2026-11-13: nine sites say 2027-01-12 and 3000 Oakmead Village Court says 2026-01-12. Until 18 Dec 2026
+    the typo row took its siblings' date; both blind reviewers then held it, because the client would read a date the state
+    does not list for that site. Now a typo row loses its layoff date (never one we inferred) and the dashboard tells the
+    client the state's own date for it ('the state lists January 12, 2026 for this site'). A far date with no typo sign (a later phase at one site) keeps its
     date and is only marked. Ties, notices of one or two rows and month-only notices (NJ, PA: no notice day to group by)
     are left as published. A one-row notice whose table date differs from its own document (Haynes Furniture, VA: table
     12/13/2026, letter February 15 to 28, 2027) has no siblings: review.py asks reviewers to open the document whenever a
@@ -280,9 +298,10 @@ def settle(E):
             d = detail_of(e)
             d['effective_as_published'] = e.effective
             d['effective_note'] = (f"the state lists {e.effective[:10]} for this site, {gap} days from {mode}, the date the other "
-                                   f"{n} sites of this notice give; " + ("shown with their date, as a likely typo at the source, until a "
-                                   "reviewer checks the notice" if typo else "shown as published until a reviewer checks the notice"))
-            out[i] = e._replace(effective=mode if typo else e.effective, confidence='needs check', detail=json.dumps(d))
+                                   f"{n} sites of this notice give; " + ("shown with no layoff date of its own, and the client is told the "
+                                   "state's own date for this site, until a reviewer checks the notice" if typo else
+                                   "shown as published until a reviewer checks the notice"))
+            out[i] = e._replace(effective=None if typo else e.effective, confidence='needs check', detail=json.dumps(d))
     return [plausible(e) for e in out]
 
 def _iso(s):
@@ -675,7 +694,11 @@ def build(slug, preview=False, cfg=None):
         kinds = {e.type.split('_')[0] for e in E}
         confirmed = min(1, {1: 0, 2: .6}.get(len(kinds), 1) + (.2 if len({e.type for e in E}) > len(kinds) else 0))
         reach = 0 if unmatched else (.6 * any(r[0] for r in people_rows) + .25 * any(r[2] for r in people_rows) + .15 * bool(site))
-        impact = leaving if leaving else (people or 0) * cfg['unknown_share']
+        # a plan whose filing counts far more participants than its contracts cover (build_graph's review note) is scored on
+        # the covered count: the health plan itself may be that small (Patton Wings: 2,878 participants, 337 covered; 18 Dec)
+        small = re.search(r'contracts cover ([\d,]+): the health plan itself may be much smaller', lab.get('review') or '')
+        size = min(people or 0, int(small.group(1).replace(',', ''))) if small else (people or 0)
+        impact = leaving if leaving else size * cfg['unknown_share']
         scale = min(1, math.log10(max(impact, 1)) / math.log10(cfg['scale_top']))
         fscore, why = fit([f for e, f in prof_ex] + [f for e, f in prof_learned if e != ein], features(c, ein))
         sz = size_fit(people, cfg)
@@ -701,7 +724,7 @@ def build(slug, preview=False, cfg=None):
                          # NJ and PA: 'date' only orders the event (it is the layoff day); 'notice' is what may be said
                          **({'date_is': 'effective', 'notice': notice_text(detail_of(e))} if month_only(e) else {})) for e in Es],
             delivery=None, first_seen=None, status='New', status_at=None, cleared=False, review_note=None,
-            sentence=sentence(Es, W), unmatched=unmatched, plan_key=plan_review_key(*p[:6], raw) if p else None, _E=Es)
+            sentence=sentence(Es, W), unmatched=unmatched, plan_key=plan_review_key(*p[:6], raw + (['shown: ' + '; '.join(firms)] if alias_merged([firm_name(f) for f in raw]) else [])) if p else None, _E=Es)
         s, at = statuses.get(ein, (None, None))
         if s: a['status'], a['status_at'] = s, at
         if s in cfg['suppress'] and not reopens(E, at, hist.get(ein)):    # closed by the client: hidden until a newer event reopens it
@@ -721,6 +744,13 @@ def build(slug, preview=False, cfg=None):
         a['_reviewed'] = len(set.intersection(*ok.values())) if keys else 0      # reviewers who passed every item
         a['_need'] = need
         a['cleared'] = not a['_blocked'] and not a['_open']
+        # a contact from the visa labor filings is a fact of its own (18 Dec 2026: a reviewer held Woodward's plan item over a
+        # name that is on the LCA file, not the Form 5500): its own key, and the client sees it only once `need` reviewers
+        # passed it against the Labor Department's file. It never holds the account back; until then it is simply not shown.
+        for k in a['contacts']:
+            if k['kind'] == 'visa': k['key'] = contact_key(a['ein'], k)
+        a['_visa_open'] = [k for k in a['contacts'] if k.get('key') and (len(oks(k['key'])) < max(need, 1) or wrong(k['key']))]
+        if not preview: a['contacts'] = [k for k in a['contacts'] if k not in a['_visa_open']]
         a['needs_check'] = needs_check(a)                               # written out, so the dashboard and CSV agree with the digest
         if not a['cleared']:
             unsure = sum(1 for k in keys if 'unsure' in V.get(k, {}).values())

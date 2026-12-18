@@ -6,7 +6,7 @@
 2. Firms only, without false negatives: 'CONNER STRONG & BUCKELEW' (the largest broker on Eclipse Advantage's plan) is a
    firm; 'Robert Vog', 'Elizabeth A Flynn' and 'Jennifer N Buck' stay out.
 3. A WARN effective date far from the other rows of the same notice (Qualcomm CA: one row 2026-01-12 among nine 2027-01-12
-   rows) is marked 'needs check' and, as a likely typo, counted on its siblings' date; the review packet asks reviewers to
+   rows) is marked 'needs check' and, as a likely typo, shown with no layoff date (18 Dec: never a date the state does not list); the review packet asks reviewers to
    open the notice whenever a notice gives fewer than 60 days (Haynes Furniture VA: table 12/13/2026, letter February 2027).
 4. Sentences are rebuilt from the events that remain after a reviewer marks one wrong, each site and each layoff counted once.
 """
@@ -341,21 +341,23 @@ class SiblingDates(unittest.TestCase):
     def settle(self, rows):
         return client_run.settle([client_run.Ev._make(r) for r in rows])
 
-    def test_year_typo_takes_the_siblings_date(self):
+    def test_year_typo_loses_its_date(self):
+        """18 Dec 2026: both reviewers held the row while it carried its siblings' date, a date the state does not list for it"""
         out = self.settle(qualcomm())
         odd = out[-1]
-        self.assertEqual(odd.effective, '2027-01-12')
+        self.assertIsNone(odd.effective)
         self.assertEqual(odd.confidence, 'needs check')
         d = json.loads(odd.detail)
         self.assertEqual(d['effective_as_published'], '2026-01-12')
         self.assertIn('the state lists 2026-01-12 for this site', d['effective_note'])
         self.assertIn('the other 9 sites of this notice', d['effective_note'])
+        self.assertIn("the client is told the state's own date", d['effective_note'])
         self.assertTrue(all(e.confidence == 'high' and e.effective == '2027-01-12' for e in out[:-1]))
-        self.assertEqual(client_run.warn_sentence(out), 'Layoffs at 10 California sites on January 12, 2027: 517 people leaving.')
+        self.assertEqual(client_run.warn_sentence(out), 'Layoffs at nine California sites on January 12, 2027: 515 people leaving.')
 
     def test_before_the_notice_is_a_typo_too(self):
         out = self.settle(qualcomm(typo='2026-09-01'))           # before its own notice date, siblings after it
-        self.assertEqual(out[-1].effective, '2027-01-12')
+        self.assertIsNone(out[-1].effective)
 
     def test_a_later_phase_keeps_its_date(self):
         """far from the siblings but no typo sign (a later phase at one site): marked, date kept as published"""
@@ -395,8 +397,8 @@ class SiblingDates(unittest.TestCase):
         box.run('client_run.py', 'rev')
         box.run('review.py', 'packet', 'rev')
         q = by_ein(box.queue('rev')['accounts'])['900000201']
-        self.assertEqual(q['sentence'], 'Layoffs at 10 California sites on January 12, 2027: 517 people leaving.')
-        self.assertEqual(q['leaving'], 517)
+        self.assertEqual(q['sentence'], 'Layoffs at nine California sites on January 12, 2027: 515 people leaving.')
+        self.assertEqual(q['leaving'], 515)
         self.assertTrue(q['needs_check'])
         packet = (box.out('rev') / 'review' / f'packet_{TODAY}.md').read_text(encoding='utf-8')
         self.assertIn('Check the date: the state lists 2026-01-12 for this site', packet)
@@ -415,14 +417,14 @@ class SentencesFromWhatRemains(unittest.TestCase):
         box.client()
         box.run('client_run.py', 'testco')
         a = by_ein(box.accounts()['accounts'])[ein]
-        self.assertEqual(a['sentence'], 'Layoffs at 10 California sites on January 12, 2027: 517 people leaving.')
+        self.assertEqual(a['sentence'], 'Layoffs at nine California sites on January 12, 2027: 515 people leaving.')
         sd = next(e['key'] for e in a['events'] if '5775 Morehouse' in e['title'])
         box.verdicts('rev-a', {sd: ('wrong', 'test: not this company')})
         p = box.run('client_run.py', 'testco')
         self.assertIn('events removed as wrong 1', p.stdout)
         a = by_ein(box.accounts()['accounts'])[ein]
-        self.assertEqual(a['sentence'], 'Layoffs at nine California sites on January 12, 2027: 75 people leaving.')
-        self.assertEqual(a['leaving'], 75)
+        self.assertEqual(a['sentence'], 'Layoffs at eight California sites on January 12, 2027: 73 people leaving.')
+        self.assertEqual(a['leaving'], 73)
         self.assertEqual(len(a['events']), 9)
         self.assertNotIn(sd, [e['key'] for e in a['events']])
         status = box.run('review.py', 'status', 'testco').stdout
@@ -457,3 +459,84 @@ class SentencesFromWhatRemains(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+# ---- 5. the fifth review round (December 18) ----
+class FifthRound(unittest.TestCase):
+    def test_aliases_merge_one_firm_and_change_the_key(self):
+        """Mesirow is Alliant, RSC Brokerage is Risk Strategies, Hays is Brown & Brown, Hewitt brokerage is Aon, Buck is
+        Gallagher; a list merged this way gets a new plan review key, so reviewers check the list as shown"""
+        f = client_run.firm_family
+        self.assertEqual(f('MESIROW INSURANCE SERVICES INC'), f('ALLIANT INSURANCE SERVICES INC'))
+        self.assertEqual(f('RSC BROKERAGE INC'), f('RISK STRATEGIES COMPANY'))
+        self.assertEqual(f('HAYS COMPANIES INC'), f('BROWN & BROWN INS SERVICES'))
+        self.assertEqual(f('HEWITT INSURANCE BROKERAGE'), f('AON INSURANCE AGENCY LLC'))
+        self.assertEqual(f('BUCK GLOBAL LLC'), f('GALLAGHER BENEFIT SERVICES'))
+        self.assertNotEqual(f('MARSH USA INC'), f('MERCER HEALTH & BENEFITS LLC'))
+        self.assertTrue(client_run.alias_merged(['ALLIANT INSURANCE SERVICES INC', 'MESIROW INSURANCE SERVICES INC']))
+        self.assertFalse(client_run.alias_merged(['MARSH USA INC', 'MARSH & MCLENNAN AGENCY LLC']), 'a shared first word is no alias')
+        self.assertEqual(client_run.tidy('MCGRIFF, A MARSH & MCLENNAN AG'), 'McGriff, A Marsh & McLennan Agency')
+        box = support.Sandbox('aliases')
+        add_company(box, '900000301', 'ALIAS TEST CO', 'CA', firms=[('ALLIANT INSURANCE SERVICES INC', 9000), ('MESIROW INSURANCE SERVICES INC', 4900)])
+        add_company(box, '900000302', 'PLAIN TEST CO', 'CA', firms=[('ALLIANT INSURANCE SERVICES INC', 9000), ('NELLIGAN AND ASSOCIATES LLC', 4900)])
+        box.add_events(warn('900000301', '2026-11-20', '2027-01-15', 50, '1 Main St  Fresno CA 93701', 'CA', 'Alias Test Co'),
+                       warn('900000302', '2026-11-20', '2027-01-15', 50, '2 Main St  Fresno CA 93701', 'CA', 'Plain Test Co'))
+        box.client()
+        box.run('client_run.py', 'testco', '--preview')
+        A = by_ein(box.accounts(preview=True)['accounts'])
+        self.assertEqual(A['900000301']['firms'], ['Alliant Insurance Services Inc'])
+        raw = lambda e, fs: common.plan_review_key(f'{e}-501', 2025, 1000, '2025-01-01', 'insured contract on file', json.dumps(['Test Health Insurance Co']), fs)
+        self.assertNotEqual(A['900000301']['plan_key'], raw('900000301', ['ALLIANT INSURANCE SERVICES INC', 'MESIROW INSURANCE SERVICES INC']))
+        self.assertEqual(A['900000302']['plan_key'], raw('900000302', ['ALLIANT INSURANCE SERVICES INC', 'NELLIGAN AND ASSOCIATES LLC']),
+                         'no alias merge: the key is unchanged, so earlier verdicts still count')
+
+    def test_visa_contact_is_shown_only_once_cleared(self):
+        """a contact from the visa labor filings has its own key; the client sees it only after two ok verdicts, and it never
+        holds the account back"""
+        box = support.Sandbox('visa')
+        ein = '900000303'
+        add_company(box, ein, 'VISA TEST CO', 'CA')
+        box.add_events(warn(ein, '2026-11-20', '2027-01-15', 50, '1 Main St  Fresno CA 93701', 'CA', 'Visa Test Co'))
+        c = sqlite3.connect(box.db)
+        with c:
+            c.execute("INSERT INTO contact(ein, name, role, phone, source, url, date, kind, email) VALUES (?,?,?,?,?,?,?,?,?)",
+                      (ein, 'Pat Example', "HR Manager: the employer's contact on its visa labor filings", '(555) 201-0000',
+                       'US Department of Labor, LCA disclosure data', 'https://www.dol.gov/', '2026-09-30', 'visa', 'pat@visatest.example'))
+        c.close()
+        box.client(require_reviews=2)
+        box.run('client_run.py', 'testco', '--preview')
+        a = by_ein(box.accounts(preview=True)['accounts'])[ein]
+        vk = client_run.contact_key(ein, dict(name='Pat Example', role="HR Manager: the employer's contact on its visa labor filings",
+                                              phone='(555) 201-0000', email='pat@visatest.example'))
+        self.assertTrue(re.fullmatch(r'V:900000303:[0-9a-f]{8}', vk))
+        self.assertIn('Pat Example', [k['name'] for k in a['contacts']], 'the team preview shows it')
+        box.verdicts('rev-a', {e: 'ok' for e in [x['key'] for x in a['events']] + [a['plan_key']]})
+        box.verdicts('rev-b', {e: 'ok' for e in [x['key'] for x in a['events']] + [a['plan_key']]})
+        box.run('client_run.py', 'testco')
+        a = by_ein(box.accounts()['accounts'])[ein]
+        self.assertTrue(a['cleared'], 'an unreviewed contact never holds the account back')
+        self.assertNotIn('Pat Example', [k['name'] for k in a['contacts']])
+        box.run('review.py', 'packet', 'testco')
+        packet = (box.out() / 'review' / f'packet_{TODAY}.md').read_text(encoding='utf-8')
+        self.assertIn('Contacts from visa labor filings', packet)
+        self.assertIn(vk, packet)
+        box.verdicts('rev-a', {vk: 'ok'}); box.verdicts('rev-b', {vk: 'ok'})
+        box.run('client_run.py', 'testco')
+        self.assertIn('Pat Example', [k['name'] for k in by_ein(box.accounts()['accounts'])[ein]['contacts']])
+
+    def test_doubtful_plan_is_scored_on_its_covered_count(self):
+        """Patton Wings: 2,878 on the filing, 337 covered by its contracts. A plan event with no one leaving is scored on 337"""
+        box = support.Sandbox('covered')
+        for ein, name in (('900000304', 'DOUBT TEST CO'), ('900000305', 'SURE TEST CO')):
+            add_company(box, ein, name, 'CA', people=2878)
+            box.add_events((ein, '2026-12-03', '2027-06-01', 'plan_renewal', .9, 'Health plan year renews June 1, 2027', None,
+                            'Form 5500 2025', None, 'filing', ''))
+        c = sqlite3.connect(box.db)
+        with c:
+            c.execute("INSERT INTO label(kind, key, verdict, reason) VALUES ('company', '900000304', 'review', ?)",
+                      ('Its filing counts 2,878 participants, but its medical and stop-loss contracts cover 337: the health plan itself may be much smaller.',))
+        c.close()
+        box.client(signals=['plan_renewal'])
+        box.run('client_run.py', 'testco', '--preview')
+        A = by_ein(box.accounts(preview=True)['accounts'])
+        self.assertLess(A['900000304']['score_parts']['scale'], A['900000305']['score_parts']['scale'])

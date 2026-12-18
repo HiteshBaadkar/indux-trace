@@ -4,6 +4,8 @@ Every account a client sees rests on items a reviewer can check against a source
   E:<12 hex>                one event (the fact and its match to this company): common.event_review_key
   P:<plan key>:<year>:<fp>  the Form 5500 plan facts shown (participants, plan year start, funding label, firms);
                             the fingerprint changes when any of them does, so old verdicts stop counting (common.plan_review_key)
+  V:<EIN>:<8 hex>           one contact from the visa labor filings (name, title, phone, email; client_run.contact_key). It
+                            never holds an account back: the contact is simply not shown until it is cleared (18 Dec 2026)
 A reviewer marks each item ok, wrong or unsure; the verdicts go into tracer/private/ledger.csv (TRACER_LEDGER overrides it),
 latest per key and reviewer wins. client_run.py delivers an account only when each of its items has the client's
 'require_reviews' ok verdicts from different reviewers and no 'wrong'. A 'wrong' event is removed from the account.
@@ -16,6 +18,8 @@ Run:
                                                  append a filled verdicts file to the ledger (verdicts ok, wrong, unsure;
                                                  rows with an empty verdict are skipped). Checks the whole file first.
   python3 review.py status <slug>                cleared and pending counts, and what each pending account still needs.
+  python3 review.py lca-rows <out.csv> <EIN>...   the Labor Department's own LCA rows for these tax IDs, unchanged, from the
+                                                 quarterly files in ~/Downloads (TRACER_LCA_DIR): the reviewers' source for V: items
 How to review: verify/REVIEW_GUIDE.md.
 
 Dates in the packet. NJ and PA publish only the month a notice was posted or received: their events show "Notice: notice
@@ -30,7 +34,7 @@ from pathlib import Path
 from common import OUT, TODAY, LEDGER, LEDGER_COLUMNS, VERDICTS, SIGNAL_TYPES, load_client, ConfigError, read_ledger, db, csv_cell
 
 TEMPLATE_COLUMNS = ['key', 'ein', 'company', 'item', 'verdict', 'note']
-KEY_RE = re.compile(r'^(E:[0-9a-f]{12}|P:[0-9]{9}-[0-9A-Za-z]{1,4}:[0-9]{4}:[0-9a-f]{6})$')
+KEY_RE = re.compile(r'^(E:[0-9a-f]{12}|P:[0-9]{9}-[0-9A-Za-z]{1,4}:[0-9]{4}:[0-9a-f]{6}|V:[0-9]{9}:[0-9a-f]{8})$')
 
 OK_MEANS = {
     'warn': ('ok = the state WARN record at the link says this: same employer (filer name and site fit THIS company, not a '
@@ -160,8 +164,10 @@ def _plan_lines(a, p):
         L.append('  - The plan row is no longer in the graph DB: mark unsure and say so.')
     L += [f"  - Firms shown (firms only, never people): {'; '.join(a.get('firms') or []) or 'none'}",
           "  - People shown (named on the filing or a company release, in a work role): "
-          + ('; '.join(f"{k.get('name') or 'main number'} ({k.get('role')}; {k.get('phone') or 'no phone'})" for k in a.get('contacts') or []) or 'none')
-          + ". If a name is not on the filing it cites, say so in the note.",
+          + ('; '.join(f"{k.get('name') or 'main number'} ({k.get('role')}; {k.get('phone') or 'no phone'}; source: {k.get('source')})"
+                       for k in a.get('contacts') or [] if k.get('kind') != 'visa') or 'none')
+          + ". If a name is not on the filing it cites, say so in the note. (A contact from the visa labor filings is an item of its "
+          "own, further down: leave it out of this one.)",
           f"  - Source: {FORM5500_SOURCE.format(ein=a['ein'])}",
           f"  - {OK_MEANS['plan']}"]
     return L
@@ -207,6 +213,22 @@ def packet(slug, all_items=False):
             else: continue
             rows.append(dict(key=k, ein=a['ein'], company=a['name'], item=item, verdict='', note=''))
         md.append('')
+    # contacts from the visa labor filings, on any account in the slate (cleared or not): one item each
+    vis = [(a, k) for a in run['slate'] for k in a.get('_visa_open') or []]
+    if vis:
+        md += ['## Contacts from visa labor filings', '',
+               "Each is the person an employer named as its point of contact on its labor condition applications (Form ETA-9035), "
+               "matched by the employer's tax ID. Check each against lca_rows.csv in your folder: the Labor Department's own rows for "
+               "that tax ID, copied unchanged from its quarterly disclosure file (the file name and SHA-256 are on each row). "
+               "ok: a certified filing under that tax ID names this person as the employer's point of contact, with this job title, "
+               "phone and email (a phone may differ only in format). wrong: any part differs, or no filing names the person. "
+               "unsure: lca_rows.csv has no rows for that tax ID.", '']
+        for a, k in vis:
+            md += [f"- **{k['key']}**  {_md(a['name'])} (EIN {a['ein']}): {_md(k.get('name'))}, {_md(k.get('role'))}; "
+                   f"phone {_md(k.get('phone') or 'none')}; email {_md(k.get('email') or 'none')}; last filing {k.get('date') or 'not given'}",
+                   f"  - Source: {_md(k.get('source'))}"]
+            rows.append(dict(key=k['key'], ein=a['ein'], company=a['name'], item=f"visa filing contact: {k.get('name')}", verdict='', note=''))
+        md.append('')
     out = OUT / slug / 'review'; out.mkdir(parents=True, exist_ok=True)
     pf, tf = out / f'packet_{TODAY.isoformat()}.md', out / 'verdicts_template.csv'
     pf.write_text('\n'.join(md) + '\n', encoding='utf-8')
@@ -215,6 +237,31 @@ def packet(slug, all_items=False):
     print(f'{slug}: {len(pend)} accounts in review, {len(rows)} items to check')
     print(f'  wrote {pf}\n  wrote {tf}')
     return pf, tf
+
+
+def lca_rows(dest, eins, folder=None):
+    """the Labor Department's own LCA rows for these employer tax IDs, unchanged, from every quarterly disclosure file in
+    `folder` (TRACER_LCA_DIR or ~/Downloads), with the file name and its SHA-256 on each row: the reviewers' source for
+    contacts from the visa labor filings (the engine's own summary, cache/lca.json, is never their proof)"""
+    import hashlib, os, xlsx_stream
+    folder = Path(folder or os.environ.get('TRACER_LCA_DIR', Path.home() / 'Downloads'))
+    files = sorted(folder.glob('LCA_Disclosure_Data_FY*_Q*.xlsx'))
+    if not files: sys.exit(f'lca-rows: no LCA_Disclosure_Data_FY*_Q*.xlsx in {folder}; put the quarterly file back there first')
+    want = {re.sub(r'\D', '', e) for e in eins}
+    cols = ['CASE_NUMBER', 'CASE_STATUS', 'DECISION_DATE', 'EMPLOYER_NAME', 'EMPLOYER_FEIN', 'EMPLOYER_POC_LAST_NAME', 'EMPLOYER_POC_FIRST_NAME',
+            'EMPLOYER_POC_JOB_TITLE', 'EMPLOYER_POC_PHONE', 'EMPLOYER_POC_EMAIL', 'SOC_TITLE', 'TOTAL_WORKER_POSITIONS', 'NEW_EMPLOYMENT']
+    n = 0
+    with open(dest, 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f); w.writerow(['file', 'file_sha256'] + cols)
+        for x in files:
+            h = hashlib.sha256()
+            with open(x, 'rb') as b:
+                for chunk in iter(lambda: b.read(1 << 20), b''): h.update(chunk)
+            for r in xlsx_stream.records(x):
+                if re.sub(r'\D', '', r.get('EMPLOYER_FEIN') or '') in want:
+                    w.writerow([x.name, h.hexdigest()] + [_cell(r.get(c) or '') for c in cols]); n += 1
+    print(f'lca-rows: {n} rows for {len(want)} tax IDs from {len(files)} files -> {dest}')
+    return n
 
 
 def record(path, reviewer, ledger=None):
@@ -277,8 +324,11 @@ def status(slug):
 
 
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ('packet', 'record', 'status'): sys.exit(__doc__)
+    if len(argv) < 2 or argv[0] not in ('packet', 'record', 'status', 'lca-rows'): sys.exit(__doc__)
     try:
+        if argv[0] == 'lca-rows':
+            if len(argv) < 3: sys.exit('usage: review.py lca-rows <out.csv> <EIN>...')
+            lca_rows(argv[1], argv[2:]); return
         if argv[0] == 'packet': packet(argv[1], all_items='--all' in argv[2:])
         elif argv[0] == 'status': status(argv[1])
         else:

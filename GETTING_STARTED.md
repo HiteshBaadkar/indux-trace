@@ -62,6 +62,16 @@ Two people check every fact. They never see each other's answers.
 
 Close the tab when you finish, so the next person on this computer starts blank. Never mark ok on something you did not open. If a site asks for a login or shows a bot check, mark unsure. How to check each kind of claim: [verify/REVIEW_GUIDE.md](verify/REVIEW_GUIDE.md).
 
+## Send a prospect their sample (a demo link)
+
+A prospect gets one link of its own. It opens their sample with no sign-in, shows only accounts two reviewers have cleared, and has two buttons at the bottom: **Start a pilot** and **Ask a question**. Both open an email to xperience@indux.studio. You get a Mac notification when they open it or press a button.
+
+1. Make the link: `python3 tracer/demo.py add <client slug> "<Company name>"` (it lasts 45 days; add `--days 60` for longer). One link per prospect: never reuse one.
+2. See who opened what: `python3 tracer/demo.py list`.
+3. End a link: `python3 tracer/demo.py revoke <first 8 characters of it>`.
+
+The six links for the first emails are in `tracer/private/demo-links.txt`, and the emails with the links filled in are in `tracer/private/emails-ready.md`. Never paste a link into a file in the repo: the repo is public. They open at https://pipeline.indux.studio once the DNS record is in (`Send now/Email DNS records.md`); until then use the indux-pipeline.netlify.app version.
+
 ## Give a client's team their logins
 
 Each person at the client gets their own login: their email and a password. This needs the US server. Until it exists, no client gets access.
@@ -103,9 +113,11 @@ They only ever see their own company's dashboard. On a phone, an account opens f
 
 | What | Why |
 |---|---|
-| A permanent address | Hosting is on your Mac (December 14) with a temporary `trycloudflare.com` address that changes when the tunnel restarts. A fixed one (for example `pipeline.indux.studio`) needs a free Cloudflare account and the domain's DNS. Six WARN states also need a US network, which the Mac in Dubai isn't |
+| pipeline.indux.studio | The Mac's address is fixed since December 17 (Tailscale Funnel behind indux-pipeline.netlify.app). To use our own domain: add the `pipeline` CNAME in the indux.studio DNS (`Send now/Email DNS records.md`), then say yes to one Netlify change. Six WARN states also need a US network, which the Mac in Dubai isn't |
 | Contacts provider | Until you pick one, clients bring their own contacts. Apollo's terms likely bar resale. People Data Labs is built for this |
 | Postal address | Every cold email needs one by US law (CAN-SPAM) |
+| Your yes to each first email | `Send now/First emails v3.md`; copy the versions with links from `tracer/private/emails-ready.md` |
+| The visa-filing files | Put the four LCA_Disclosure_Data_FY2026 files back from the Trash into Downloads, so reviewers can check the named contacts from them |
 | SPF and DMARC on indux.studio | So our emails don't land in spam. The records: `Send now/Email DNS records.md` |
 | Deploy approvals | The public page (`tracer-site/dist`), the renamed team preview (`tracer-preview/dist`) and its address, and the server itself |
 | Client logins | Who at each client gets one, and the message that goes with it (draft in [deploy/README.md](deploy/README.md), section 4) |

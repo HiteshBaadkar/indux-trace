@@ -70,7 +70,10 @@ SUPPLEMENTAL = re.compile(r'METROPOLITAN LIFE|\bMETLIFE\b|RELIANCE STANDARD|TRAN
                           r'LINCOLN (NATIONAL|LIFE)|MUTUAL OF OMAHA|UNITED OF OMAHA|\bVOYA\b|FOUR EVER LIFE|NEW YORK LIFE|CHUBB|'
                           r'GLOBE LIFE|STANDARD INSURANCE|MADISON NATIONAL|CONTINENTAL AMERICAN|FIDELITY SECURITY LIFE|BOSTON MUTUAL|'
                           r'TRUSTMARK|SYMETRA|COMBINED INSURANCE|WASHINGTON NATIONAL|PROTECTIVE LIFE|AMERICAN UNITED LIFE|EQUITABLE|'
-                          r'LEGALSHIELD|PRE ?PAID LEGAL|PAN[ -]?AMERICAN LIFE')
+                          r'LEGALSHIELD|PRE ?PAID LEGAL|PAN[ -]?AMERICAN LIFE|'
+                          # retiree supplement, drug and dental carriers priced far below major medical (Woodward 2025: Elixir $1,550,
+                          # Companion Life $837 and Ameritas $866 a person on 415 retirees; reviews of December 18, round five)
+                          r'\bELIXIR\b|COMPANION LIFE|AMERITAS')
 
 def tick(r, box): return r.get(f'WLFR_BNFT_{box}_IND') == '1'
 
@@ -223,6 +226,9 @@ def build(year):
         code, fee_text = g(r, 'INS_BROKER_CODE'), g(r, 'INS_BROKER_FEES_PD_TEXT').upper()
         if code in ('1', '2', '5', '6', '7'): continue
         if not num(r.get('INS_BROKER_COMM_PD_AMT')) and re.search(r'ADMIN|TPA|CLAIMS|SOFTWARE|TECHNOLOGY|PLATFORM|ENROLL', fee_text) and code != '3': continue
+        # a carrier's general agency paid an override on the carrier's side, not the employer's broker (Indigo Insurance Services,
+        # a Blue Cross Blue Shield of Massachusetts agency, on Buitoni: 'GENERAL AGENT OVERRIDE'; reviews of December 18, round five)
+        if not num(r.get('INS_BROKER_COMM_PD_AMT')) and 'GENERAL AGENT OVERRIDE' in fee_text: continue
         brk[k][name] += num(r.get('INS_BROKER_COMM_PD_AMT')) + num(r.get('INS_BROKER_FEES_PD_AMT'))
         bloc[name] = (g(r, 'INS_BROKER_US_CITY').title(), g(r, 'INS_BROKER_US_STATE'))
     prov = collections.defaultdict(list)
