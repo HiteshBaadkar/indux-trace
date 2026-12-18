@@ -511,6 +511,14 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
 .int input[type=url],.copyrow input{width:100%;min-height:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface);font-size:13.5px;font-family:var(--mono)}
 .copyrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}.copyrow label{font-size:13px;font-weight:650;color:var(--ink-3)}
 .row-b{display:flex;flex-wrap:wrap;gap:8px}
+/* the demo link's bar (serve.py /d/<token>/): who the sample is for, and what to do next */
+.cta{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--ink);color:var(--surface);box-shadow:0 -8px 30px rgb(var(--sh)/.18);padding-bottom:env(safe-area-inset-bottom)}
+.cta-in{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;min-height:68px;padding-top:10px;padding-bottom:10px}
+.cta p{margin:0;display:flex;flex-direction:column;min-width:0;line-height:1.35}.cta b{font-size:15px;font-weight:650}.cta p span{font-size:13px;opacity:.78}
+.cta-b{display:flex;gap:8px;flex:none}.cta .btn{text-decoration:none;background:var(--accent);color:#17120a;border-color:transparent}
+.cta .btn.ghost{background:transparent;color:var(--surface);border-color:rgb(255 255 255/.35)}.cta .btn.ghost:hover{background:rgb(255 255 255/.1)}
+body.has-cta main{padding-bottom:110px}body.has-cta #toast{bottom:max(96px,calc(env(safe-area-inset-bottom) + 88px))}
+@media (max-width:640px){.cta-in{flex-direction:column;align-items:stretch;gap:10px}.cta p span{display:none}.cta-b>*{flex:1}body.has-cta main{padding-bottom:150px}body.has-cta #toast{bottom:150px}}
 /* pulse to confirm: a saved status rings once */
 .pulse{animation:pulse .65s var(--ease)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 10px color-mix(in oklab,var(--accent) 0%,transparent)}}
@@ -635,6 +643,10 @@ footer.asof{margin:18px 0 40px;font-size:12.5px;color:var(--ink-3);font-variant-
    <p class="mailto">Prefer email? Write to <a href="mailto:__EMAIL__">__EMAIL__</a>.</p></div></section>
 </div></section>
 </main>
+<aside class="cta" id="cta" aria-label="About this sample" hidden><div class="wrap cta-in">
+ <p><b id="cta-t">A sample from public filings</b><span id="cta-s">Every account was checked against its source by two reviewers.</span></p>
+ <div class="cta-b"><a class="btn ghost" id="cta-q">Ask a question</a><a class="btn" id="cta-p">Start a pilot</a></div>
+</div></aside>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 const C=__CONF__, D=__DATA__;
@@ -664,6 +676,7 @@ const A=arr(D.accounts).map((a,i)=>{const ev=arr(a.events);return{...a,i,ein:Str
 const BY=new Map(A.map(a=>[a.ein,a]));
 const hasDelivery=A.some(a=>a.delivery);
 const served=/^https?:$/.test(location.protocol);
+const DEMO=!!C.demo,live=served&&!DEMO;   /* a demo link: served, but read only (no account, no shared statuses, no thread) */
 
 /* statuses: keyed by EIN. Static file: this browser (localStorage). Served by serve.py: shared through api/status. */
 const LK='pipeline-status-'+(D.slug||C.slug);
@@ -813,7 +826,7 @@ function det(a){const el=$('det');
  ${a.fit_reasons.length?`<section class="dsec"><h3>Why it fits you</h3><ul class="fit">${a.fit_reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></section>`:''}
  <section class="dsec play"><div class="play-h"><h3>Play</h3><button type="button" class="btn quiet" id="cp"><span class="ix">${IC.copy.replace('class="i"','class="i cp"')}${IC.check.replace('class="i"','class="i ck"')}</span><span id="cp-t">Copy play</span></button></div><p class="play-b">${esc(play(a))}</p></section>
  ${a.first_seen?`<p class="d-foot">First delivered ${fd(a.first_seen)}</p>`:''}
- ${served?`<div class="report"><span>Something look wrong here?</span><button type="button" class="linkbtn" id="rep">${IC.flag}Report a problem</button></div>`:''}</div>`;
+ ${live?`<div class="report"><span>Something look wrong here?</span><button type="button" class="linkbtn" id="rep">${IC.flag}Report a problem</button></div>`:''}</div>`;
  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setStatus(a,b.dataset.s));
  $('back').onclick=()=>closeSheet();
  $('cp').onclick=()=>{const b=$('cp');if(!navigator.clipboard){toast('Could not copy. Select the play and copy it by hand.',true);return}
@@ -961,7 +974,7 @@ $('m-acc').innerHTML='<option value="">Pick an account</option>'+A.slice().sort(
 function errM(m){const el=$('m-err');el.className='msg'+(m?' err':'');el.innerHTML=m?IC.alert+'<span>'+esc(m)+'</span>':''}
 const cc=()=>{const n=$('m-body').value.length;$('m-cc').textContent=n>1700?`${2000-n} characters left`:''};
 $('m-body').addEventListener('input',()=>{cc();errM('')});
-async function loadMessages(){if(!served)return;
+async function loadMessages(){if(!live)return;
  try{const r=await fetch('api/messages',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
   if(r.status===401){if(ME)signInAgain();return}
   if(!r.ok||!(r.headers.get('content-type')||'').includes('application/json'))return;const j=await r.json();if(!j||!Array.isArray(j.messages))return;
@@ -984,11 +997,11 @@ $('compose').addEventListener('submit',async e=>{e.preventDefault();const body=$
  MSG.push(m);$('m-body').value='';cc();errM('');
  if(await send(m)){if(kind!=='question')setKind('question')}else if(!$('m-body').value){$('m-body').value=body;cc()}});
 $('thread').addEventListener('click',e=>{const b=e.target.closest('[data-retry]');if(!b)return;const m=MSG.find(x=>String(x.id)===b.dataset.retry);if(m)send(m)});
-function renderHelp(){if(!served){$('compose').hidden=true;$('thread').hidden=true;const o=$('m-off');o.hidden=false;
-  o.innerHTML='Messages work in your online dashboard.'+(EMAIL?` You can also email us at <a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>.`:'');return}
+function renderHelp(){if(!live){$('compose').hidden=true;$('thread').hidden=true;const o=$('m-off');o.hidden=false;
+  o.innerHTML=(DEMO?'This is a sample, so there is no message thread yet. Clients write to us here and we answer in the same place.':'Messages work in your online dashboard.')+(EMAIL?` ${DEMO?'For now, email':'You can also email'} us at <a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>.`:'');return}
  renderThread();if(!$('help-dot').hidden)markRead();loadMessages()}
 function report(a){show('help');setKind('account');$('m-acc').value=a.ein;$('compose').scrollIntoView({block:'center'});$('m-body').focus({preventScroll:true});pulse($('m-body'))}
-$('add-col').onclick=()=>{if(!served){if(EMAIL)location.href='mailto:'+EMAIL;return}setKind('login');$('compose').scrollIntoView({block:'center'});$('m-body').focus({preventScroll:true});pulse($('m-body'))};
+$('add-col').onclick=()=>{if(!live){if(EMAIL)location.href='mailto:'+EMAIL;return}setKind('login');$('compose').scrollIntoView({block:'center'});$('m-body').focus({preventScroll:true});pulse($('m-body'))};
 async function loadTeam(){try{const r=await fetch('api/team',{credentials:'same-origin',headers:{Accept:'application/json'}});if(!r.ok)return;const j=await r.json();const T=arr(j&&j.team);
  $('team').innerHTML=T.length?T.map(u=>`<li><b>${esc(u.name||u.email)}</b><span>${u.name?esc(u.email):''}</span></li>`).join(''):'<li class="muted">No logins yet.</li>'}catch(e){}}
 
@@ -1032,7 +1045,17 @@ $('crm-ask').onclick=()=>{show('help');setKind('change');$('m-body').value='We u
  $('asof').innerHTML=(asof.length?'Data as of: '+asof.map(([k,v])=>`${esc(k)} ${fd(v)}`).join(' · ')+'. ':'')+`Every fact links to its public source. ${esc(C.product_name)} by Indux Studio.`;
  $('asof2').innerHTML=asof.length?`<span class="lbl">Latest data</span><dl>${asof.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${fd(v)}</dd></div>`).join('')}</dl>`:'';})();
 smode();render();
-if(served){fetch('api/status',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(r=>r.ok&&(r.headers.get('content-type')||'').includes('application/json')?r.json():null).then(j=>{
+/* a demo link: say who the sample is for and offer the next step; each button tells us it was pressed */
+if(DEMO)fetch('api/demo',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(j=>{
+ const to=j&&typeof j.to==='string'?j.to.slice(0,80):'';if(j&&typeof j.email==='string')EMAIL=j.email;
+ if(to)$('cta-t').textContent='A sample built for '+to;
+ const mail=(subj,body)=>'mailto:'+EMAIL+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+ $('cta-p').href=mail('Pilot'+(to?' for '+to:''),'Hi Indux Studio team,\n\nWe looked at the sample'+(to?' for '+to:'')+' and would like to talk about a pilot.\n\n');
+ $('cta-q').href=mail('Question about the sample'+(to?' for '+to:''),'Hi Indux Studio team,\n\n');
+ const tell=w=>{try{fetch('api/cta',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({which:w})})}catch(e){}};
+ $('cta-p').addEventListener('click',()=>tell('pilot'));$('cta-q').addEventListener('click',()=>tell('question'));
+ $('cta').hidden=false;document.body.classList.add('has-cta')}).catch(()=>{});
+if(live){fetch('api/status',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(r=>r.ok&&(r.headers.get('content-type')||'').includes('application/json')?r.json():null).then(j=>{
  if(!j||typeof j!=='object'||Array.isArray(j))return;mode='team';const S=seed();ST={};
  Object.entries(j).forEach(([k,v])=>{if(v&&valid(v.status))ST[k]={status:v.status,at:String(v.at||''),by:v.by?String(v.by).slice(0,60):null}});
  Object.entries(S).forEach(([k,v])=>{const l=ST[k];if(!l||(v.at&&(!l.at||v.at>l.at)))ST[k]=v});smode();A.forEach(paint)}).catch(()=>{});
@@ -1096,14 +1119,20 @@ def build(slug, preview=False):
     # markup that ever slipped past esc() could not run code (no inline event handlers, no javascript: URLs, no new scripts).
     head_t, rest = HTML.split('<script>', 1)
     script_t, tail_t = rest.split('</script>', 1)
-    subs['__CSP__'] = ''
-    pat = re.compile('|'.join(map(re.escape, subs)))
-    def fill(t): return pat.sub(lambda m: subs[m.group(0)], t)   # one pass: a placeholder-like string in the data is never substituted
-    script = fill(script_t)
-    subs['__CSP__'] = (f"script-src 'sha256-{base64.b64encode(hashlib.sha256(script.encode('utf-8')).digest()).decode()}'; "
-                       "object-src 'none'; base-uri 'none'; form-action 'none'")
-    page = fill(head_t) + '<script>' + script + '</script>' + fill(tail_t)
+    def render(conf):
+        subs['__CONF__'], subs['__CSP__'] = safe_json(conf), ''
+        pat = re.compile('|'.join(map(re.escape, subs)))
+        def fill(t): return pat.sub(lambda m: subs[m.group(0)], t)   # one pass: a placeholder-like string in the data is never substituted
+        script = fill(script_t)
+        subs['__CSP__'] = (f"script-src 'sha256-{base64.b64encode(hashlib.sha256(script.encode('utf-8')).digest()).decode()}'; "
+                           "object-src 'none'; base-uri 'none'; form-action 'none'")
+        return fill(head_t) + '<script>' + script + '</script>' + fill(tail_t)
+    page = render(conf)
     (D / 'index.html').write_text(page, encoding='utf-8')
+    # the same page for a prospect's demo link (serve.py /d/<token>/, demo.py): no account, no message thread, and a bar
+    # that says who the sample is for with two buttons. Never built from a team preview.
+    if not preview: (D / 'demo.html').write_text(render(dict(conf, demo=True)), encoding='utf-8')
+    else: (D / 'demo.html').unlink(missing_ok=True)
     return D / 'index.html', page
 
 

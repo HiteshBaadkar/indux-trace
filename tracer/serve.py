@@ -79,7 +79,7 @@ import argparse, base64, contextlib, csv, datetime, hashlib, hmac, html, http.se
 import sqlite3, subprocess, sys, tempfile, threading, time, urllib.parse
 from pathlib import Path
 from common import ROOT, OUT, STATUSES, STATE_DB, state
-import common, dashboard, feedback, integrations, messages, review, run_week, users
+import common, dashboard, demo, feedback, integrations, messages, review, run_week, users
 
 try: import fcntl                     # the job lock file; Unix only (elsewhere the lock inside this server still holds)
 except ImportError: fcntl = None
@@ -95,7 +95,7 @@ CSP = ("default-src 'self'; script-src {scripts}; style-src 'self' 'unsafe-inlin
        "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")   # nothing from other sites
 INLINE_SCRIPT = re.compile(rb'<script>(.*?)</script>', re.S)
 CONTROL = {c: f'\\x{c:02x}' for c in [*range(32), 127]}      # escaped in the log: a request can't forge lines or terminal codes
-RESERVED = {'console', 'admin', 'login', 'logout'}   # never client slugs: /console/ is the console, 'admin' in the keys is
+RESERVED = {'console', 'admin', 'login', 'logout', 'd', 'feed'}   # never client slugs: /console/ is the console, 'admin' in the keys is
                                                     # the console's key, /login and /logout are the sign-in pages
 
 
@@ -984,7 +984,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def log_request(self, code='-', size='-'):
         path = urllib.parse.urlsplit(getattr(self, 'path', '') or '').path       # never the query: it may hold a key
-        path = re.sub(r'^/feed/[^/]*', '/feed/***', path)                          # nor a feed link's token
+        path = re.sub(r'^/(feed|d)/[^/]*', r'/\1/***', path)                      # nor a feed or demo link's token
         code = getattr(code, 'value', code)
         self.log_message('%s %s %s', getattr(self, 'command', '-'), path, code)
 
@@ -1152,6 +1152,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.is_console(): return self.console()
         if self.plain_path() in ACCOUNT_PATHS: return self.account()
         if self.plain_path().startswith('/feed/'): return self.feed()
+        if self.plain_path() == '/d' or self.plain_path().startswith('/d/'): return self.demo()
         r = self.route()
         if not r: return
         slug, rest, _, who = r
@@ -1188,6 +1189,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         if self.is_console(): return self.console()
         if self.plain_path() in ACCOUNT_PATHS: return self.account()
+        if self.plain_path().startswith('/d/'): return self.demo()
         r = self.route()
         if not r: return
         slug, rest, _, who = r
@@ -1247,6 +1249,46 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except OSError: return self.api(500, {'error': 'Could not save. Please try again.'})
         self.log_message('integrations %s for client %s', act, slug)
         return self.api(200, dict(ok=True, **self.integrations_state(slug)))
+
+    def demo(self):
+        """/d/<token>/: a prospect's sample dashboard from its own link (demo.py). No sign-in; the token is the key. Read
+        only: the page (dashboard/demo.html), its icon, GET api/demo (who the sample is for) and POST api/cta (a button was
+        pressed). Opens and buttons are logged and the team is told. A wrong or ended link waits like a wrong key."""
+        if not self.site_ok(): return
+        m = re.fullmatch(r'/d/([A-Za-z0-9_-]{20,64})(/.*)?', self.plain_path())
+        rec = demo.find(m.group(1)) if m else None
+        slug = rec['slug'] if rec else None
+        page = OUT / slug / 'dashboard' / 'demo.html' if slug else None
+        if not rec or not page.is_file() or run_kind(slug) == 'preview':
+            time.sleep(LOGIN_PAUSE)
+            return self.text(404, 'This link has ended or is not valid. Write to us and we will send a new one.')
+        tok, rest = m.group(1), (m.group(2) or '')
+        hdr = (('Cache-Control', 'no-store'), ('X-Robots-Tag', 'noindex, nofollow'))
+        if self.command == 'POST':
+            if rest != '/api/cta': return self.api(404, {'error': 'not found'})
+            if self.same_site_post(): return self.api(403, {'error': 'cross-site request'})
+            body, sent = self.read_json_body()
+            if sent: return
+            which = body.get('which')
+            if which not in ('pilot', 'question', 'call'): return self.api(422, {'error': 'unknown button'})
+            n, gap = demo.log(tok, 'cta:' + which)
+            if gap is None or gap > 600:
+                integrations.notify_team(f"{rec['to']} pressed {'Start a pilot' if which == 'pilot' else 'Ask a question' if which == 'question' else 'Book a call'}",
+                                         f"On their {slug} sample. Reply fast: they are looking at it now.")
+            return self.api(200, {'ok': True})
+        if self.command not in ('GET', 'HEAD'): return self.text(405, 'Method not allowed')
+        if rest == '': return self.text(301, 'Moved', extra=(('Location', f'/d/{tok}/'),))
+        if rest == '/favicon.svg':
+            return self.reply(200, (BRAND / 'icon.svg').read_bytes(), 'image/svg+xml', extra=(('Cache-Control', 'private, max-age=3600'),))
+        if rest == '/api/demo':
+            return self.api(200, {'to': rec['to'], 'expires': rec.get('expires'), 'email': common.SUPPORT_EMAIL})
+        if rest.startswith('/api/'): return self.api(404, {'error': 'not found'})
+        if rest != '/': return self.text(404, 'Not found')
+        if self.command == 'GET':
+            n, gap = demo.log(tok, 'open')
+            if gap is None or gap > 3600:
+                integrations.notify_team(f"{rec['to']} opened their sample", f"The {slug} demo link, visit {n}." if n > 1 else f"The {slug} demo link, first visit.")
+        return self.reply(200, page.read_bytes(), 'text/html; charset=utf-8', extra=hdr)
 
     def feed(self):
         """GET /feed/<token>.csv or .json: the client's cleared accounts with their statuses (integrations.py). The token
