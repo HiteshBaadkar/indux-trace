@@ -170,7 +170,10 @@ NOT_BROKER = re.compile(r'\b(TPA|ADMINISTRAT\w*|ADMIN|CLAIMS?|RX|PHARMAC\w*|LIFE
                         r'AMWINS|STEA?L?TH PARTNER\w*|NELLIGAN|INDIGO INSURANCE|HOORAY HEALTH|THE BENEFIT COMPANY|'
                         # an investment adviser to a health plan is no benefits broker ('Investment Consulting Services' on the
                         # Building Industry Health Plan; round seven)
-                        r'INVESTMENTS?)\b')
+                        r'INVESTMENTS?|'
+                        # round eight: Centro Benefits Research (a OneDigital wholesaler that works for brokers and carriers),
+                        # Alight Solutions (benefits administration), BevCap Management (a captive program manager brokers place into)
+                        r'CENTRO BENEFITS|ALIGHT|BEVCAP)\b')
 # what a Schedule C provider does for the plan, in its own words: these are not brokers ('PLAN SUPERVISOR' is a claims
 # administrator: Healthcare Solutions Group on Ledwell & Son; reviews of December 18, 2026)
 NOT_BROKER_ROLE = re.compile(r'SUPERVIS|ADMINISTRAT|\bTPA\b|CLAIM|RECORD ?KEEP|TRUSTEE|ACTUAR|AUDIT|ACCOUNT|LEGAL|ATTORNEY|CUSTOD|INVEST|PHARMAC|\bPBM\b|CARRIER|INSURER')
